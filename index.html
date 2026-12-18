@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0b1020">
+<title>Thataway</title>
+<style>
+  :root {
+    --bg: #0b1020; --panel: #151c33; --line: #2a3357; --text: #eef1ff; --dim: #97a0c7;
+    --accent: #ffb703; --truth: #4ade80; --p1: #fb923c; --p2: #38bdf8;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: radial-gradient(120% 80% at 50% 0%, #1a2350 0%, var(--bg) 60%);
+    color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-user-select: none; user-select: none; touch-action: manipulation; overflow: hidden;
+  }
+  .screen { display: none; position: fixed; inset: 0; padding: 24px 20px calc(20px + env(safe-area-inset-bottom));
+    flex-direction: column; gap: 16px; overflow-y: auto; }
+  .screen.on { display: flex; }
+  h1 { font-size: 44px; margin: 0; letter-spacing: -1px; }
+  h1 span { color: var(--accent); }
+  h2 { font-size: 26px; margin: 0; }
+  p { margin: 0; color: var(--dim); line-height: 1.45; font-size: 16px; }
+  .grow { flex: 1; }
+  .center { text-align: center; align-items: center; justify-content: center; }
+  button { font: inherit; color: #111; background: var(--accent); border: 0; border-radius: 16px;
+    padding: 18px 20px; font-size: 19px; font-weight: 700; width: 100%; }
+  button.ghost { background: transparent; color: var(--text); border: 2px solid var(--line); }
+  button:active { transform: scale(.98); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .row { display: flex; gap: 10px; }
+  .row > * { flex: 1; }
+  input, select { font: inherit; font-size: 17px; width: 100%; padding: 14px; border-radius: 12px;
+    border: 1px solid var(--line); background: #0e1430; color: var(--text); -webkit-user-select: text; user-select: text; }
+  .seg { display: flex; background: #0e1430; border: 1px solid var(--line); border-radius: 14px; padding: 4px; }
+  .seg button { background: transparent; color: var(--dim); padding: 12px; font-size: 16px; border-radius: 10px; }
+  .seg button.sel { background: var(--accent); color: #111; }
+  .warn { color: #fca5a5; font-size: 14px; }
+  .small { font-size: 14px; }
+  .tag { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: var(--dim); }
+
+  #aim { padding: 0; gap: 0; }
+  #aimTop { padding: 28px 20px 12px; text-align: center; }
+  #aimWho { font-size: 15px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+  #aimName { font-size: 46px; font-weight: 800; line-height: 1.05; margin: 10px 0 6px; letter-spacing: -1px; }
+  #aimHint { font-size: 15px; color: var(--dim); min-height: 20px; }
+  #aimRead { font-size: 17px; color: var(--text); margin-top: 14px; font-variant-numeric: tabular-nums; }
+  #lockBtn { flex: 1; width: auto; margin: 12px 16px calc(16px + env(safe-area-inset-bottom)); border-radius: 28px;
+    font-size: 34px; letter-spacing: 1px; display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 8px; }
+  #lockBtn small { font-size: 15px; font-weight: 500; opacity: .7; letter-spacing: 0; }
+  #lockBtn.counting { background: #fff; }
+
+  #revTitle { font-size: 30px; font-weight: 800; line-height: 1.1; }
+  #revTitle b { color: var(--truth); }
+  .shot { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .shot:last-child { border-bottom: 0; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+  .shot .who { flex: 1; }
+  .shot .who b { display: block; font-size: 17px; }
+  .shot .who span { font-size: 13px; color: var(--dim); }
+  .shot .err { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .shot .pts { font-size: 13px; color: var(--accent); text-align: right; }
+  #disc { width: 100%; max-width: 340px; aspect-ratio: 1; align-self: center; display: block; }
+  #discCap { text-align: center; font-size: 15px; min-height: 22px; }
+  #discCap.hit { color: var(--truth); font-weight: 700; }
+  .scoreline { display: flex; justify-content: space-between; font-size: 22px; font-weight: 700; padding: 8px 0; }
+  #rotate { display: none; position: fixed; inset: 0; background: var(--bg); z-index: 9; align-items: center;
+    justify-content: center; text-align: center; padding: 20px; font-size: 20px; }
+  @media (orientation: landscape) and (max-height: 520px) { #rotate { display: flex; } }
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<section class="screen on" id="home">
+  <div class="grow"></div>
+  <div class="tag">Point at the planet</div>
+  <h1>That<span>away</span></h1>
+  <p>We name a place. You point the <b style="color:var(--text)">top edge of your phone</b> straight at it — through walls, hills and the Earth itself. Closest aim wins.</p>
+  <div class="seg" id="modeSeg">
+    <button data-n="1" class="sel">Solo</button>
+    <button data-n="2">Head to head</button>
+  </div>
+  <div class="row" id="names" style="display:none">
+    <input id="n1" placeholder="Player 1" maxlength="12" autocomplete="off">
+    <input id="n2" placeholder="Player 2" maxlength="12" autocomplete="off">
+  </div>
+  <button id="goBtn">Start</button>
+  <p class="small" id="best"></p>
+  <div class="grow"></div>
+</section>
+
+<!-- SETUP -->
+<section class="screen" id="setup">
+  <div class="grow"></div>
+  <h2>Getting your bearings</h2>
+  <div class="card">
+    <p><b style="color:var(--text)">Compass &amp; tilt</b> — <span id="stSensor">waiting…</span></p>
+  </div>
+  <div class="card">
+    <p><b style="color:var(--text)">Where you are</b> — <span id="stLoc">waiting…</span></p>
+    <div id="manual" style="display:none; margin-top:12px">
+      <select id="citySel"></select>
+    </div>
+  </div>
+  <p class="small">Tip: wave the phone in a figure‑8 a few times to wake the compass up. Works best outdoors, away from metal.</p>
+  <p class="warn" id="setupWarn"></p>
+  <button id="setupGo" disabled>Play</button>
+  <div class="grow"></div>
+</section>
+
+<!-- AIM -->
+<section class="screen" id="aim">
+  <div id="aimTop">
+    <div id="aimWho"></div>
+    <div class="tag" id="aimRound"></div>
+    <div id="aimName"></div>
+    <div id="aimHint"></div>
+    <div id="aimRead"></div>
+  </div>
+  <button id="lockBtn"><span id="lockTxt">LOCK IN</span><small id="lockSub">Point the top of the phone, then tap anywhere here</small></button>
+</section>
+
+<!-- PASS -->
+<section class="screen center" id="pass">
+  <h2>Locked in 🔒</h2>
+  <p>No peeking. Hand the phone to</p>
+  <h1 id="passName"></h1>
+  <div style="height:20px"></div>
+  <button id="passGo">I'm ready</button>
+</section>
+
+<!-- REVEAL -->
+<section class="screen" id="reveal">
+  <div id="revTitle"></div>
+  <p id="revFact"></p>
+  <div class="card" id="shots"></div>
+  <canvas id="disc" width="680" height="680"></canvas>
+  <div id="discCap"></div>
+  <button id="nextBtn">Next</button>
+</section>
+
+<!-- FINAL -->
+<section class="screen center" id="final">
+  <div class="tag">Final score</div>
+  <h1 id="finTitle"></h1>
+  <div class="card" id="finScores" style="width:100%"></div>
+  <p id="finNote"></p>
+  <button id="againBtn">Play again</button>
+</section>
+
+<div id="rotate">Turn your phone upright to play 📱</div>
+
+<script>
+'use strict';
+const D = Math.PI / 180, EARTH = 6371;
+const $ = id => document.getElementById(id);
+const COLORS = ['#fb923c', '#38bdf8'];
+
+// name, lat, lon, optional hint shown while aiming
+const PLACES = [
+  ['Tokyo', 35.68, 139.69], ['New York', 40.71, -74.01], ['Sydney', -33.87, 151.21],
+  ['Rio de Janeiro', -22.91, -43.17], ['Cape Town', -33.92, 18.42], ['Moscow', 55.76, 37.62],
+  ['Los Angeles', 34.05, -118.24], ['Beijing', 39.90, 116.40], ['Cairo', 30.04, 31.24],
+  ['Mumbai', 19.08, 72.88], ['Singapore', 1.35, 103.82], ['Reykjavík', 64.15, -21.94],
+  ['Paris', 48.86, 2.35], ['Rome', 41.90, 12.50], ['London', 51.51, -0.13],
+  ['Dubai', 25.20, 55.27], ['Mexico City', 19.43, -99.13], ['Buenos Aires', -34.60, -58.38],
+  ['Honolulu', 21.31, -157.86], ['Auckland', -36.85, 174.76], ['Nairobi', -1.29, 36.82],
+  ['Toronto', 43.65, -79.38], ['Bangkok', 13.76, 100.50], ['Istanbul', 41.01, 28.98],
+  ['Mount Everest', 27.99, 86.93, 'Top of the world'],
+  ['The Titanic', 41.73, -49.95, 'Resting 3.8 km under the Atlantic'],
+  ['The Pyramids of Giza', 29.98, 31.13],
+  ['Machu Picchu', -13.16, -72.55, 'Inca city in the Andes'],
+  ['Mariana Trench', 11.35, 142.20, 'Deepest point of any ocean'],
+  ['Easter Island', -27.11, -109.35, 'The giant stone heads'],
+  ['Galápagos Islands', -0.83, -91.13],
+  ['Area 51', 37.24, -115.81, 'Nevada desert, allegedly aliens'],
+  ['Chernobyl', 51.39, 30.10],
+  ['Great Barrier Reef', -18.29, 147.70],
+  ['Timbuktu', 16.77, -3.01],
+  ['Stonehenge', 51.18, -1.83],
+  ['Loch Ness', 57.32, -4.42],
+  ['Niagara Falls', 43.08, -79.07],
+  ['Kilimanjaro', -3.07, 37.35, 'Africa\u2019s highest mountain'],
+  ['The Amazon rainforest', -3.47, -62.22],
+  ['McMurdo Station, Antarctica', -77.85, 166.67],
+  ['The Sahara Desert', 23.42, 12.50],
+  ['Kennedy Space Center', 28.57, -80.65, 'Where the Moon rockets launched'],
+  ['Hollywood sign', 34.13, -118.32],
+].map(([name, lat, lon, hint]) => ({ kind: 'place', name, lat, lon, hint }));
+
+const SPECIALS = [
+  { kind: 'sun', name: 'The Sun', hint: 'Even if it\u2019s night. Don\u2019t look, just point.' },
+  { kind: 'moon', name: 'The Moon', hint: 'It might be under your feet right now' },
+  { kind: 'centre', name: 'The centre of the Earth', hint: 'Easier than it sounds?' },
+  { kind: 'place', name: 'The North Pole', lat: 90, lon: 0, hint: 'Not the same as "north"…' },
+  { kind: 'place', name: 'The South Pole', lat: -90, lon: 0 },
+];
+
+const CITIES = [['London', 51.51, -0.13], ['Manchester', 53.48, -2.24], ['Edinburgh', 55.95, -3.19],
+  ['Cardiff', 51.48, -3.18], ['Belfast', 54.60, -5.93], ['Dublin', 53.35, -6.26], ['Paris', 48.86, 2.35],
+  ['Berlin', 52.52, 13.40], ['Madrid', 40.42, -3.70], ['New York', 40.71, -74.01], ['Chicago', 41.88, -87.63],
+  ['Los Angeles', 34.05, -118.24], ['Toronto', 43.65, -79.38], ['Sydney', -33.87, 151.21],
+  ['Auckland', -36.85, 174.76], ['Singapore', 1.35, 103.82], ['Delhi', 28.61, 77.21], ['Cape Town', -33.92, 18.42]];
+
+// ---------- astronomy (low precision, good to about a degree) ----------
+function sunMoonDir(kind, lat, lon, date) {
+  const d = date / 864e5 - 0.5 + 2440588 - 2451545, e = D * 23.4397;
+  const ra = (l, b) => Math.atan2(Math.sin(l) * Math.cos(e) - Math.tan(b) * Math.sin(e), Math.cos(l));
+  const dec = (l, b) => Math.asin(Math.sin(b) * Math.cos(e) + Math.cos(b) * Math.sin(e) * Math.sin(l));
+  let l, b;
+  if (kind === 'sun') {
+    const M = D * (357.5291 + 0.98560028 * d);
+    const C = D * (1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M));
+    l = M + C + D * 102.9372 + Math.PI; b = 0;
+  } else {
+    const L = D * (218.316 + 13.176396 * d), M = D * (134.963 + 13.064993 * d), F = D * (93.272 + 13.229350 * d);
+    l = L + D * 6.289 * Math.sin(M); b = D * 5.128 * Math.sin(F);
+  }
+  const phi = D * lat, H = D * (280.16 + 360.9856235 * d) + D * lon - ra(l, b), dc = dec(l, b);
+  const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(dc) * Math.cos(phi)) + Math.PI;
+  const alt = Math.asin(Math.sin(phi) * Math.sin(dc) + Math.cos(phi) * Math.cos(dc) * Math.cos(H));
+  return azAltVec(az, alt);
+}
+const azAltVec = (az, alt) => [Math.sin(az) * Math.cos(alt), Math.cos(az) * Math.cos(alt), Math.sin(alt)]; // east,north,up
+
+// ---------- geometry ----------
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const unit = v => { const m = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / m, v[1] / m, v[2] / m]; };
+const angle = (a, b) => Math.acos(Math.max(-1, Math.min(1, dot(a, b)))) / D;
+const ecef = (lat, lon) => [Math.cos(lat * D) * Math.cos(lon * D), Math.cos(lat * D) * Math.sin(lon * D), Math.sin(lat * D)];
+
+let me = null; // {lat, lon}
+
+// direction from the player to a target, as an [east, north, up] unit vector
+function targetDir(t) {
+  if (t.kind === 'centre') return [0, 0, -1];
+  if (t.kind === 'sun' || t.kind === 'moon') return sunMoonDir(t.kind, me.lat, me.lon, Date.now());
+  const u = ecef(me.lat, me.lon), p = ecef(t.lat, t.lon);
+  const d = [p[0] - u[0], p[1] - u[1], p[2] - u[2]];
+  const la = me.lat * D, lo = me.lon * D;
+  const east = [-Math.sin(lo), Math.cos(lo), 0];
+  const north = [-Math.sin(la) * Math.cos(lo), -Math.sin(la) * Math.sin(lo), Math.cos(la)];
+  return unit([dot(d, east), dot(d, north), dot(d, u)]);
+}
+const centralAngle = t => angle(ecef(me.lat, me.lon), ecef(t.lat, t.lon));
+const azOf = v => (Math.atan2(v[0], v[1]) / D + 360) % 360;
+const altOf = v => Math.asin(Math.max(-1, Math.min(1, v[2]))) / D;
+const COMPASS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+const compassName = az => COMPASS[Math.round(az / 22.5) % 16];
+function describe(v) {
+  const alt = altOf(v), a = Math.round(Math.abs(alt));
+  if (a >= 85) return alt > 0 ? 'straight up' : 'straight down';
+  const tilt = a < 3 ? 'level with the horizon' : a + '° ' + (alt > 0 ? 'above' : 'below') + ' the horizon';
+  return compassName(azOf(v)) + ', ' + tilt;
+}
+const km = n => Math.round(n / 10) * 10 >= 1000 ? (Math.round(n / 10) * 10).toLocaleString('en') + ' km' : Math.round(n) + ' km';
+
+// ---------- sensors ----------
+let R = null;            // device->world rotation matrix (rows)
+let aimVec = null;       // smoothed direction of the phone's top edge [e,n,u]
+let sensorMode = null;   // 'abs' | 'ios' | 'rel'
+let iosOff = null, haveAbs = false;
+
+function onOri(e) {
+  if (e.alpha == null || e.beta == null) return;
+  let a = e.alpha;
+  if (typeof e.webkitCompassHeading === 'number' && !isNaN(e.webkitCompassHeading)) {
+    // iOS: alpha is relative, so learn its offset from the compass while the phone is roughly flat
+    if (Math.abs(e.beta) < 65 && Math.abs(e.gamma) < 65) {
+      const off = ((360 - e.webkitCompassHeading - e.alpha) % 360 + 360) % 360;
+      if (iosOff == null) iosOff = off;
+      else { let d = ((off - iosOff + 540) % 360) - 180; iosOff = (iosOff + d * 0.08 + 360) % 360; }
+    }
+    if (iosOff == null) return;
+    a = e.alpha + iosOff; sensorMode = 'ios';
+  } else if (e.type === 'deviceorientationabsolute' || e.absolute) {
+    haveAbs = true; sensorMode = 'abs';
+  } else {
+    if (haveAbs) return;
+    sensorMode = 'rel';
+  }
+  const ca = Math.cos(a * D), sa = Math.sin(a * D), cb = Math.cos(e.beta * D), sb = Math.sin(e.beta * D),
+        cg = Math.cos((e.gamma || 0) * D), sg = Math.sin((e.gamma || 0) * D);
+  R = [[ca * cg - sa * sb * sg, -sa * cb, ca * sg + sa * sb * cg],
+       [sa * cg + ca * sb * sg,  ca * cb, sa * sg - ca * sb * cg],
+       [-cb * sg,                sb,      cb * cg]];
+  const top = [R[0][1], R[1][1], R[2][1]];
+  aimVec = aimVec ? unit([aimVec[0] * .75 + top[0] * .25, aimVec[1] * .75 + top[1] * .25, aimVec[2] * .75 + top[2] * .25]) : top;
+}
+const toDevice = w => [R[0][0] * w[0] + R[1][0] * w[1] + R[2][0] * w[2],
+                       R[0][1] * w[0] + R[1][1] * w[1] + R[2][1] * w[2],
+                       R[0][2] * w[0] + R[1][2] * w[1] + R[2][2] * w[2]];
+
+async function startSensors() {
+  let refused = false;
+  try {
+    if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') {
+      const r = await DeviceOrientationEvent.requestPermission();
+      if (r !== 'granted') refused = true;
+    }
+  } catch (err) { /* fall through and see whether events arrive */ }
+  addEventListener('deviceorientationabsolute', onOri);
+  addEventListener('deviceorientation', onOri);
+  setTimeout(() => {
+    if (!aimVec) {
+      $('stSensor').textContent = refused ? 'permission refused' : 'none found';
+      $('setupWarn').textContent = refused ? 'Motion access was refused. Close this tab, reopen the page and tap Allow when asked.'
+        : 'This device isn\u2019t reporting a compass. Open the page on a phone (over https).';
+    }
+  }, 2500);
+}
+
+// ---------- sound / haptics ----------
+let actx = null;
+function beep(freq, ms) {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = freq; o.connect(g); g.connect(actx.destination);
+    g.gain.setValueAtTime(.2, actx.currentTime); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + ms / 1000);
+    o.start(); o.stop(actx.currentTime + ms / 1000);
+  } catch (e) {}
+}
+const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+
+// ---------- game state ----------
+const G = { players: [], targets: [], round: 0, turn: 0, shots: [] };
+const ROUNDS = 5;
+let nPlayers = 1;
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+  $(id).scrollTop = 0;
+}
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function newGame() {
+  const far = PLACES.filter(p => centralAngle(p) > 0.5); // skip anything within ~50 km
+  const picks = shuffle(far.slice()).slice(0, ROUNDS - 1);
+  picks.push(shuffle(SPECIALS.slice())[0]);
+  G.targets = shuffle(picks); G.round = 0;
+  G.players.forEach(p => p.score = 0);
+  startRound();
+}
+function startRound() { G.turn = 0; G.shots = []; showAim(); }
+
+function showAim() {
+  const t = G.targets[G.round], p = G.players[G.turn];
+  $('aimWho').textContent = nPlayers > 1 ? p.name : '';
+  $('aimWho').style.color = COLORS[G.turn];
+  $('aimRound').textContent = 'Round ' + (G.round + 1) + ' of ' + ROUNDS + ' · point at';
+  $('aimName').textContent = t.name;
+  $('aimHint').textContent = t.hint || '';
+  $('lockTxt').textContent = 'LOCK IN'; $('lockSub').style.display = '';
+  $('lockBtn').classList.remove('counting'); locking = false;
+  show('aim');
+}
+
+let locking = false;
+$('lockBtn').onclick = () => {
+  if (locking || !aimVec) return;
+  locking = true;
+  $('lockBtn').classList.add('counting'); $('lockSub').style.display = 'none';
+  let n = 3;
+  const tick = () => {
+    if (n > 0) { $('lockTxt').textContent = n; beep(660, 90); buzz(30); n--; setTimeout(tick, 600); }
+    else {
+      G.shots[G.turn] = aimVec.slice(); beep(1100, 250); buzz([60, 40, 60]);
+      if (G.turn < nPlayers - 1) { G.turn++; $('passName').textContent = G.players[G.turn].name; $('passName').style.color = COLORS[G.turn]; show('pass'); }
+      else showReveal();
+    }
+  };
+  tick();
+};
+$('passGo').onclick = showAim;
+
+function points(err) { return err <= 3 ? 1000 : Math.max(0, Math.round(1000 * (1 - (err - 3) / 87))); }
+function verdict(err) {
+  return err < 5 ? 'Bullseye!' : err < 15 ? 'Seriously good' : err < 30 ? 'Not bad at all' : err < 50 ? 'Right sort of area'
+    : err < 90 ? 'Hmm. Wrong chunk of sky' : err < 140 ? 'Way off' : 'Almost exactly backwards';
+}
+
+let revealTarget = null;
+function showReveal() {
+  const t = G.targets[G.round], truth = targetDir(t);
+  revealTarget = t;
+  $('revTitle').innerHTML = esc(t.name) + '<br><b>' + describe(truth) + '</b>';
+  let fact = '';
+  if (t.kind === 'place') {
+    const ca = centralAngle(t), surf = ca * D * EARTH, chord = 2 * EARTH * Math.sin(ca * D / 2), depth = EARTH * (1 - Math.cos(ca * D / 2));
+    fact = km(surf) + ' away over the surface' + (ca > 8 ? ', or ' + km(chord) + ' in a straight line through the Earth — passing ' + km(depth) + ' underground on the way.' : '.');
+  } else if (t.kind === 'sun') fact = 'About 150 million km away. ' + (truth[2] < 0 ? 'It\u2019s below your horizon right now, so you\u2019re pointing through the planet.' : 'It\u2019s above your horizon right now.');
+  else if (t.kind === 'moon') fact = 'About 384,000 km away. ' + (truth[2] < 0 ? 'Right now it\u2019s on the far side of the Earth from you.' : 'It\u2019s up in your sky right now, even if you can\u2019t see it.');
+  else fact = '6,371 km straight down. Gravity was the clue.';
+  $('revFact').textContent = fact;
+
+  $('shots').innerHTML = G.players.map((p, i) => {
+    const err = angle(G.shots[i], truth), pts = points(err); p.score += pts;
+    return '<div class="shot"><div class="dot" style="background:' + COLORS[i] + '"></div><div class="who"><b>' +
+      esc(nPlayers > 1 ? p.name : verdict(err)) + '</b><span>' + (nPlayers > 1 ? verdict(err) + ' · ' : '') + 'pointed ' + describe(G.shots[i]) +
+      '</span></div><div><div class="err">' + Math.round(err) + '°</div><div class="pts">+' + pts + '</div></div></div>';
+  }).join('');
+  $('nextBtn').textContent = G.round < ROUNDS - 1 ? 'Next target' : 'See final score';
+  show('reveal');
+  requestAnimationFrame(drawDisc);
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// Live finder: centre = where the top of the phone points right now.
+let wasHit = false;
+function drawDisc() {
+  if (!$('reveal').classList.contains('on')) return;
+  const c = $('disc'), x = c.getContext('2d'), W = c.width, cx = W / 2, RAD = W / 2 - 16;
+  const rOf = deg => RAD * Math.pow(deg / 180, 0.55);
+  x.clearRect(0, 0, W, W);
+  x.lineWidth = 2; x.strokeStyle = '#2a3357'; x.fillStyle = '#0e1430';
+  x.beginPath(); x.arc(cx, cx, RAD, 0, 7); x.fill(); x.stroke();
+  x.font = '22px system-ui'; x.textAlign = 'left';
+  for (const deg of [10, 45, 90]) {
+    x.beginPath(); x.arc(cx, cx, rOf(deg), 0, 7); x.stroke();
+    x.fillStyle = '#5d679a'; x.fillText(deg + '°', cx + 6, cx - rOf(deg) - 6);
+  }
+  x.strokeStyle = '#97a0c7'; x.beginPath(); x.moveTo(cx - 18, cx); x.lineTo(cx + 18, cx); x.moveTo(cx, cx - 18); x.lineTo(cx, cx + 18); x.stroke();
+  if (R && revealTarget) {
+    const place = (w, color, rad, ring) => {
+      const d = toDevice(w), th = Math.acos(Math.max(-1, Math.min(1, d[1]))) / D, ph = Math.atan2(d[2], d[0]);
+      const px = cx + rOf(th) * Math.cos(ph), py = cx - rOf(th) * Math.sin(ph);
+      x.beginPath(); x.arc(px, py, rad, 0, 7);
+      if (ring) { x.strokeStyle = color; x.lineWidth = 5; x.stroke(); } else { x.fillStyle = color; x.fill(); }
+      return th;
+    };
+    G.shots.forEach((s, i) => place(s, COLORS[i], 13, false));
+    const err = place(targetDir(revealTarget), '#4ade80', 24, true);
+    place(targetDir(revealTarget), '#4ade80', 8, false);
+    const hit = err < 6;
+    $('discCap').textContent = hit ? 'That\u2019s it — you\u2019re pointing right at it!' : 'Swing the phone to bring the green ring to the centre · ' + Math.round(err) + '° off';
+    $('discCap').classList.toggle('hit', hit);
+    if (hit && !wasHit) { buzz(80); beep(880, 120); }
+    wasHit = hit;
+  }
+  requestAnimationFrame(drawDisc);
+}
+
+$('nextBtn').onclick = () => {
+  if (G.round < ROUNDS - 1) { G.round++; startRound(); return; }
+  const max = ROUNDS * 1000;
+  $('finScores').innerHTML = G.players.map((p, i) => '<div class="scoreline"><span style="color:' + COLORS[i] + '">' + esc(p.name) +
+    '</span><span>' + p.score.toLocaleString('en') + '</span></div>').join('');
+  if (nPlayers > 1) {
+    const [a, b] = G.players;
+    $('finTitle').textContent = a.score === b.score ? 'Dead heat!' : (a.score > b.score ? a.name : b.name) + ' wins';
+    $('finNote').textContent = 'Out of a possible ' + max.toLocaleString('en') + ' each.';
+  } else {
+    const s = G.players[0].score; let best = 0;
+    try { best = +localStorage.getItem('thataway-best') || 0; if (s > best) localStorage.setItem('thataway-best', s); } catch (e) {}
+    $('finTitle').textContent = s.toLocaleString('en');
+    $('finNote').textContent = (s > best && best ? 'New personal best! ' : best ? 'Your best is ' + Math.max(best, s).toLocaleString('en') + '. ' : '') + 'Out of a possible ' + max.toLocaleString('en') + '.';
+  }
+  show('final');
+};
+$('againBtn').onclick = newGame;
+
+// ---------- home & setup ----------
+document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => {
+  nPlayers = +b.dataset.n;
+  document.querySelectorAll('#modeSeg button').forEach(o => o.classList.toggle('sel', o === b));
+  $('names').style.display = nPlayers > 1 ? '' : 'none';
+});
+try { const b = +localStorage.getItem('thataway-best'); if (b) $('best').textContent = 'Solo best: ' + b.toLocaleString('en'); } catch (e) {}
+
+$('citySel').innerHTML = '<option value="">Pick your nearest city…</option>' + CITIES.map((c, i) => '<option value="' + i + '">' + c[0] + '</option>').join('');
+$('citySel').onchange = e => { const c = CITIES[e.target.value]; if (c) { me = { lat: c[1], lon: c[2] }; $('stLoc').textContent = 'near ' + c[0]; checkReady(); } };
+
+function checkReady() { $('setupGo').disabled = !(aimVec && me); }
+
+$('goBtn').onclick = () => {
+  G.players = nPlayers > 1
+    ? [{ name: $('n1').value.trim() || 'Player 1', score: 0 }, { name: $('n2').value.trim() || 'Player 2', score: 0 }]
+    : [{ name: 'You', score: 0 }];
+  beep(1, 1); // unlock audio on iOS inside the tap
+  try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {}
+  if (aimVec && me) { newGame(); return; }
+  show('setup');
+  startSensors();
+  const noGeo = () => { $('stLoc').textContent = 'couldn\u2019t get a fix — choose below'; $('manual').style.display = ''; };
+  if (navigator.geolocation) navigator.geolocation.getCurrentPosition(
+    p => { me = { lat: p.coords.latitude, lon: p.coords.longitude }; $('stLoc').textContent = 'got it ✓'; checkReady(); },
+    noGeo, { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 });
+  else noGeo();
+  const poll = setInterval(() => {
+    if (aimVec) {
+      $('stSensor').textContent = 'working ✓';
+      if (sensorMode === 'rel') $('setupWarn').textContent = 'Your phone is giving tilt but no true compass, so left/right aim may be off.';
+      checkReady();
+    }
+    if ($('aim').classList.contains('on')) clearInterval(poll);
+  }, 300);
+};
+$('setupGo').onclick = newGame;
+
+// live readout while aiming
+setInterval(() => { if (aimVec && $('aim').classList.contains('on')) $('aimRead').textContent = 'You\u2019re pointing ' + describe(aimVec); }, 150);
+</script>
+</body>
+</html>
