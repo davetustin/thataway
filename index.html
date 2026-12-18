@@ -77,6 +77,11 @@
   #dailyScore { font-size: 40px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
   #dailyMarks { font-size: 24px; margin: 2px 0 4px; }
   #home h1 { font-size: 40px; }
+  #dailyMeta { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .metaline { display: flex; justify-content: space-between; align-items: baseline; font-size: 16px; }
+  .bar { height: 6px; background: #0e1430; border-radius: 3px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+  #finExtra { color: var(--text); font-size: 17px; line-height: 1.5; }
   #decErr { font-size: 84px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
   .splitv { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; margin: 4px 0; }
   .badge { display: inline-block; font-size: 11px; border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; margin-left: 6px; color: var(--dim); font-weight: 600; vertical-align: 2px; }
@@ -120,6 +125,7 @@
       <div id="dailyMarks"></div>
       <p class="small" id="dailyNext"></p>
     </div>
+    <div id="dailyMeta" style="display:none"></div>
     <button id="dailyBtn"></button>
   </div>
   <div class="tag" style="margin-top:6px">Practice · play as much as you like</div>
@@ -221,6 +227,7 @@
   <h1 id="finTitle"></h1>
   <div class="card" id="finScores" style="width:100%"></div>
   <p id="finNote"></p>
+  <p id="finExtra"></p>
   <button id="shareBtn" style="display:none">Share result</button>
   <button id="againBtn">Play again</button>
 </section>
@@ -325,8 +332,36 @@ const markEmoji = p => p >= 900 ? '🎯' : p >= 650 ? '🟢' : p >= 400 ? '🟡'
 function dailyResult() { // today's finished daily, if any
   try { const r = JSON.parse(localStorage.getItem('thataway-daily')); return r && r.n === today().n ? r : null; } catch (e) { return null; }
 }
+// ---------- streak and rank, both worked out from the log of finished dailies ----------
+function dailyLog() { try { return JSON.parse(localStorage.getItem('thataway-daily-log') || '{}') || {}; } catch (e) { return {}; } }
+const MAX_FREEZES = 2, FREEZE_EVERY = 5;
+// Replays the log day by day. A missed day uses a freeze if one is held; a freeze is earned back for every 5 dailies played.
+function streakInfo(log = dailyLog(), n = today().n) {
+  const days = Object.keys(log).map(Number).filter(d => d <= n).sort((a, b) => a - b);
+  let streak = 0, freezes = MAX_FREEZES, best = 0, run = 0, frozenDay = 0, earnedDay = 0;
+  const last = log[n] ? n : n - 1; // today only counts as missed once it's over
+  for (let d = days.length ? days[0] : last + 1; d <= last; d++) {
+    if (log[d]) { streak++; run++; if (run % FREEZE_EVERY === 0 && freezes < MAX_FREEZES) { freezes++; earnedDay = d; } }
+    else if (streak > 0 && freezes > 0) { freezes--; frozenDay = d; }
+    else { streak = 0; run = 0; }
+    best = Math.max(best, streak);
+  }
+  return { streak, freezes, best, playedToday: !!log[n], frozeYesterday: streak > 0 && frozenDay === n - 1, earnedToday: earnedDay === n };
+}
+const RANKS = [['Lost Tourist', 0], ['Day Tripper', 1200], ['Explorer', 2200], ['Navigator', 3000], ['Pathfinder', 3600], ['Master Navigator', 4100], ['Human Compass', 4500]];
+const RANK_AFTER = 3; // dailies needed before a rank is given
+// Rank comes from your average daily score over your last 5 dailies, and is kept at the highest level you have reached.
+function rankInfo(log = dailyLog()) {
+  const sc = Object.keys(log).map(Number).sort((a, b) => a - b).map(d => log[d].s);
+  let peak = -1, form = 0;
+  for (let i = RANK_AFTER - 1; i < sc.length; i++) { const w = sc.slice(Math.max(0, i - 4), i + 1); form = w.reduce((a, b) => a + b, 0) / w.length; peak = Math.max(peak, form); }
+  if (peak < 0) return { played: sc.length, idx: -1 };
+  let idx = 0; RANKS.forEach((r, i) => { if (peak >= r[1]) idx = i; });
+  const next = RANKS[idx + 1] || null;
+  return { played: sc.length, idx, name: RANKS[idx][0], form: Math.round(form), next, progress: next ? (peak - RANKS[idx][1]) / (next[1] - RANKS[idx][1]) : 1 };
+}
 function shareText(r) {
-  return 'Thataway #' + r.n + ' · ' + r.theme + '\n' + r.score.toLocaleString('en') + ' / ' + (ROUNDS * 1000).toLocaleString('en') + '\n' +
+  return 'Thataway #' + r.n + ' · ' + r.theme + '\n' + r.score.toLocaleString('en') + ' / ' + (ROUNDS * 1000).toLocaleString('en') + (streakInfo().streak > 1 ? ' · 🔥' + streakInfo().streak : '') + '\n' +
     r.marks.map(m => markEmoji(m.p)).join('') + '\n' + location.origin + location.pathname;
 }
 async function shareDaily(btn) {
@@ -468,6 +503,7 @@ const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e)
 
 // ---------- game state ----------
 const G = { players: [], targets: [], round: 0, turn: 0, shots: [], marks: [] };
+let rankWas = -1;
 let daily = false; // playing today's daily five (one attempt) rather than a practice game
 let nPlayers = 1;
 
@@ -523,6 +559,13 @@ function refreshHome() {
   // daily card
   const t = today(), done = dailyResult(), ds = loadSave(true);
   $('dailyTag').textContent = 'Daily #' + t.n + ' · ' + t.theme.name;
+  const st = streakInfo(), rk = rankInfo(), num = v => v.toLocaleString('en'); let meta = '';
+  if (st.streak > 0) meta += '<div class="metaline"><span>🔥 <b>' + st.streak + '-day streak</b>' + (st.playedToday ? '' : ' · play today to keep it') + '</span><span title="Streak freezes">' + '❄️'.repeat(st.freezes) + '</span></div>';
+  if (st.frozeYesterday && !st.playedToday) meta += '<p class="small">A freeze covered the day you missed. ' + (st.freezes ? st.freezes + ' left.' : 'None left, so don\u2019t miss today.') + '</p>';
+  if (rk.idx >= 0) meta += '<div class="metaline"><span>🧭 <b>' + rk.name + '</b></span><span class="small">avg ' + num(rk.form) + '</span></div>' +
+    (rk.next ? '<div class="bar"><i style="width:' + Math.round(Math.max(.04, rk.progress) * 100) + '%"></i></div><p class="small">' + esc(rk.next[0]) + ' at a ' + num(rk.next[1]) + ' average over 5 dailies</p>' : '<p class="small">Top rank reached.</p>');
+  else if (rk.played > 0) meta += '<p class="small">🧭 ' + (RANK_AFTER - rk.played) + ' more ' + (RANK_AFTER - rk.played === 1 ? 'daily' : 'dailies') + ' to earn your first rank</p>';
+  $('dailyMeta').innerHTML = meta; $('dailyMeta').style.display = meta ? '' : 'none';
   $('dailyDone').style.display = done ? '' : 'none';
   if (done) {
     $('dailyScore').textContent = done.score.toLocaleString('en');
@@ -706,6 +749,7 @@ function showReveal() {
   else {
     clearSave();
     if (daily) try { // today's one attempt is now used; keep the result and a running log for streaks and ranks
+      rankWas = rankInfo().idx;
       const t = today(), r = { n: t.n, theme: t.theme.name, score: G.players[0].score, marks: G.marks };
       localStorage.setItem('thataway-daily', JSON.stringify(r));
       const log = JSON.parse(localStorage.getItem('thataway-daily-log') || '{}'); log[t.n] = { s: r.score, e: G.marks.map(m => m.e) };
@@ -831,12 +875,19 @@ $('nextBtn').onclick = () => {
   $('finScores').innerHTML = G.players.map((p, i) => '<div class="scoreline"><span style="color:' + COLORS[i] + '">' + esc(p.name) +
     '</span><span>' + p.score.toLocaleString('en') + '</span></div>').join('');
   $('shareBtn').style.display = daily ? '' : 'none'; $('shareBtn').textContent = 'Share result';
-  $('againBtn').style.display = daily ? 'none' : '';
+  $('againBtn').style.display = daily ? 'none' : ''; $('finExtra').innerHTML = '';
   $('finTag').textContent = daily ? 'Daily #' + today().n + ' · ' + today().theme.name : 'Final score';
   if (daily) {
     $('finTitle').textContent = G.players[0].score.toLocaleString('en');
     $('finScores').innerHTML = '<div style="font-size:30px;letter-spacing:6px;text-align:center">' + G.marks.map(m => markEmoji(m.p)).join('') + '</div>';
     $('finNote').textContent = 'Out of a possible ' + max.toLocaleString('en') + '. That’s your one go for today — a new five arrives at midnight.';
+    const st = streakInfo(), rk = rankInfo(), lines = [];
+    lines.push('🔥 ' + (st.streak > 1 ? st.streak + '-day streak' : 'Streak started') + (st.streak > 2 && st.streak === st.best ? ' — your longest yet' : ''));
+    if (st.earnedToday) lines.push('❄️ Freeze earned for ' + FREEZE_EVERY + ' dailies played');
+    if (rk.idx >= 0 && rk.idx > rankWas) lines.push((rankWas < 0 ? '🧭 Your first rank: ' : '⬆️ New rank: ') + rk.name);
+    else if (rk.idx < 0) lines.push('🧭 ' + (RANK_AFTER - rk.played) + ' more to earn your first rank');
+    if (st.streak <= 2) lines.push('<span class="small" style="color:var(--dim)">Miss a day and a freeze ❄️ covers it. You hold ' + st.freezes + ', and earn one back for every ' + FREEZE_EVERY + ' dailies played.</span>');
+    $('finExtra').innerHTML = lines.join('<br>');
   } else if (nPlayers > 1) {
     const [a, b] = G.players;
     $('finTitle').textContent = a.score === b.score ? 'Dead heat!' : (a.score > b.score ? a.name : b.name) + ' wins';
