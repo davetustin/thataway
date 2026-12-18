@@ -54,6 +54,17 @@
   #globe { display: block; width: 100%; max-width: 250px; aspect-ratio: 1; margin: 0 auto; touch-action: none; cursor: grab; }
   #tutText { font-size: 17px; }
   #tutLink { background: none; border: 0; color: var(--dim); font-size: 15px; font-weight: 500; padding: 6px; text-decoration: underline; }
+  /* compact aim screen while the globe is open, so Lock In always stays on screen */
+  #lockBtn { position: sticky; bottom: calc(16px + env(safe-area-inset-bottom)); }
+  #aim.globe #aimTop { padding: 14px 16px 6px; }
+  #aim.globe #aimName { font-size: 30px; margin: 4px 0 0; }
+  #aim.globe #aimHint { display: none; }
+  #aim.globe #mapBox { margin-top: 8px; }
+  #aim.globe #mapBox p { font-size: 12px; padding-bottom: 6px; }
+  #aim.globe #globe { width: max(110px, min(250px, calc(100vh - 345px))); width: max(110px, min(250px, calc(100dvh - 345px))); }
+  #aim.globe #aimRead { margin-top: 8px; font-size: 15px; }
+  #aim.globe #lockBtn { min-height: 110px; margin-top: 6px; font-size: 28px; }
+  #aim.globe #lockSub { display: none; }
   #decErr { font-size: 84px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
   .splitv { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; margin: 4px 0; }
   .badge { display: inline-block; font-size: 11px; border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; margin-left: 6px; color: var(--dim); font-weight: 600; vertical-align: 2px; }
@@ -455,7 +466,7 @@ function drawGlobe() {
 function showGlobe(t) {
   globeTarget = t;
   globeSpin = (azOf(targetDir(t)) - 120) * D; // start with the target on the near side, off to the right
-  $('mapBox').style.display = 'block'; $('mapBtn').style.display = 'none';
+  $('mapBox').style.display = 'block'; $('mapBtn').style.display = 'none'; $('aim').classList.add('globe');
   drawGlobe();
 }
 (() => { // drag to spin
@@ -468,7 +479,7 @@ $('mapBtn').onclick = () => { usedMap = true; showGlobe(G.targets[G.round]); };
 
 function showAim(again) {
   const t = G.targets[G.round], p = G.players[G.turn];
-  if (again !== true) { usedMap = false; secondShot = false; $('mapBox').style.display = 'none'; }
+  if (again !== true) { usedMap = false; secondShot = false; $('mapBox').style.display = 'none'; $('aim').classList.remove('globe'); }
   $('mapBtn').style.display = t.kind === 'place' && !usedMap ? '' : 'none';
   $('aimWho').textContent = nPlayers > 1 ? p.name : '';
   $('aimWho').style.color = COLORS[G.turn];
