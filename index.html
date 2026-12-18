@@ -3,57 +3,70 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#0b1020">
+<meta name="theme-color" content="#FFD23F">
 <title>Yonder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@500;700&display=swap">
 <style>
   :root {
-    --bg: #0b1020; --panel: #151c33; --line: #2a3357; --text: #eef1ff; --dim: #97a0c7;
-    --accent: #ffb703; --truth: #4ade80; --p1: #fb923c; --p2: #38bdf8;
+    /* Signpost look: sunny ground, ink outlines, hard shadows */
+    --bg: #FFD23F; --panel: #fff; --line: #1A1A2E; --text: #1A1A2E; --dim: #4B4760;
+    --accent: #FF5A3C; --blue: #2456E0; --truth: #1FA45A; --truthText: #0F7A40; --cream: #FFF6D1;
+    --display: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --body: Figtree, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; margin: 0; }
   body {
-    background: radial-gradient(120% 80% at 50% 0%, #1a2350 0%, var(--bg) 60%);
-    color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text); font-family: var(--body); font-weight: 500;
     -webkit-user-select: none; user-select: none; touch-action: manipulation; overflow: hidden;
   }
   .screen { display: none; position: fixed; inset: 0; padding: 24px 20px calc(20px + env(safe-area-inset-bottom));
     flex-direction: column; gap: 16px; overflow-y: auto; }
   .screen.on { display: flex; }
-  h1 { font-size: 44px; margin: 0; letter-spacing: -1px; }
-  h1 span { color: var(--accent); }
-  h2 { font-size: 26px; margin: 0; }
+  h1 { font-family: var(--display); font-weight: 800; font-size: 44px; margin: 0; letter-spacing: -1.5px; line-height: 1.05; }
+  h2 { font-family: var(--display); font-weight: 800; font-size: 28px; margin: 0; letter-spacing: -.5px; line-height: 1.1; }
+  .sign { align-self: flex-start; transform: rotate(-4deg); filter: drop-shadow(5px 5px 0 var(--line)); margin: 0 0 4px 2px; }
+  .sign h1 { background: var(--line); padding: 3px 5px 3px 3px; clip-path: polygon(0 0, calc(100% - 30px) 0, 100% 50%, calc(100% - 30px) 100%, 0 100%); }
+  .sign h1 span { display: block; background: #fff; padding: 0 42px 6px 14px; font-size: 62px; clip-path: polygon(0 0, calc(100% - 29px) 0, 100% 50%, calc(100% - 29px) 100%, 0 100%); }
+  .sign i { display: block; width: 10px; height: 26px; background: var(--line); margin-left: 64px; }
   p { margin: 0; color: var(--dim); line-height: 1.45; font-size: 16px; }
   .grow { flex: 1; }
   .center { text-align: center; align-items: center; justify-content: center; }
-  button { font: inherit; color: #111; background: var(--accent); border: 0; border-radius: 16px;
-    padding: 18px 20px; font-size: 19px; font-weight: 700; width: 100%; }
-  button.ghost { background: transparent; color: var(--text); border: 2px solid var(--line); }
-  button:active { transform: scale(.98); }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  button { font: inherit; font-family: var(--display); color: var(--text); background: var(--accent); border: 3px solid var(--line); border-radius: 14px;
+    box-shadow: 4px 4px 0 var(--line); padding: 15px 20px; font-size: 20px; font-weight: 800; width: 100%; flex: none; }
+  button.ghost { background: #fff; }
+  button:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--line); }
+  button:disabled { background: #e9dfb4; color: var(--dim); box-shadow: none; }
+  .card { background: var(--panel); border: 3px solid var(--line); border-radius: 18px; padding: 16px; box-shadow: 6px 6px 0 var(--line); }
   .row { display: flex; gap: 10px; }
   .row > * { flex: 1; }
   input, select { font: inherit; font-size: 17px; width: 100%; padding: 14px; border-radius: 12px;
-    border: 1px solid var(--line); background: #0e1430; color: var(--text); -webkit-user-select: text; user-select: text; }
-  .seg { display: flex; background: #0e1430; border: 1px solid var(--line); border-radius: 14px; padding: 4px; }
-  .seg button { background: transparent; color: var(--dim); padding: 12px; font-size: 16px; border-radius: 10px; }
-  .seg button.sel { background: var(--accent); color: #111; }
-  .warn { color: #fca5a5; font-size: 14px; }
+    border: 3px solid var(--line); background: #fff; color: var(--text); -webkit-user-select: text; user-select: text; }
+  .seg { display: flex; background: #fff; border: 3px solid var(--line); border-radius: 14px; overflow: hidden; flex: none; }
+  .seg button { flex: 1; width: auto; background: transparent; color: var(--text); padding: 12px; font-family: var(--body); font-size: 16px; font-weight: 700; border: 0; border-radius: 0; box-shadow: none; }
+  .seg button:active { transform: none; }
+  .seg button.sel { background: var(--line); color: #fff; }
+  .warn { color: #B3261E; font-size: 14px; font-weight: 700; }
   .small { font-size: 14px; }
-  .tag { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: var(--dim); }
+  .tag { font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text); }
 
   #aim { padding: 0; gap: 0; }
   #aimTop { padding: 28px 20px 12px; text-align: center; }
-  #aimWho { font-size: 15px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
-  #aimName { font-size: 46px; font-weight: 800; line-height: 1.05; margin: 10px 0 6px; letter-spacing: -1px; }
+  #aimWho { display: inline-block; font-size: 14px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 5px 12px; border: 3px solid var(--line); border-radius: 999px; margin-bottom: 8px; }
+  #aimWho:empty { display: none; }
+  #passName { padding: 4px 18px 8px; border: 3px solid var(--line); border-radius: 16px; box-shadow: 5px 5px 0 var(--line); transform: rotate(-2deg); }
+  #aimName { font-family: var(--display); font-size: 46px; font-weight: 800; line-height: 1.05; margin: 10px 0 6px; letter-spacing: -1px; padding: 0 30px; }
   #aimHint { font-size: 15px; color: var(--dim); min-height: 20px; }
   #aimRead { font-size: 17px; color: var(--text); margin-top: 14px; font-variant-numeric: tabular-nums; }
-  #mapBtn { width: auto; padding: 10px 16px; font-size: 15px; font-weight: 600; margin-top: 14px; border-radius: 12px; }
-  #mapBox { display: none; margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #0e1430; }
+  #mapBtn { width: auto; padding: 9px 16px; font-family: var(--body); font-size: 15px; font-weight: 700; margin-top: 14px; border-radius: 12px; box-shadow: 3px 3px 0 var(--line); }
+  #mapBox { display: none; margin-top: 12px; border: 3px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--cream); }
   #mapBox p { font-size: 13px; padding: 0 10px 10px; }
   #globe { display: block; width: 100%; max-width: 250px; aspect-ratio: 1; margin: 0 auto; touch-action: none; cursor: grab; }
   #tutText { font-size: 17px; }
-  #tutLink { background: none; border: 0; color: var(--dim); font-size: 15px; font-weight: 500; padding: 6px; text-decoration: underline; }
+  #tutLink { background: none; border: 0; box-shadow: none; color: var(--text); font-family: var(--body); font-size: 15px; font-weight: 700; padding: 6px; text-decoration: underline; }
   /* compact aim screen while the globe is open, so Lock In always stays on screen */
   #lockBtn { position: sticky; bottom: calc(16px + env(safe-area-inset-bottom)); }
   #aim.globe #aimTop { padding: 14px 16px 6px; }
@@ -65,46 +78,49 @@
   #aim.globe #aimRead { margin-top: 8px; font-size: 15px; }
   #aim.globe #lockBtn { min-height: 110px; margin-top: 6px; font-size: 28px; }
   #aim.globe #lockSub { display: none; }
-  #exitBtn { display: none; position: fixed; top: calc(8px + env(safe-area-inset-top)); right: 10px; z-index: 5; width: 40px; height: 40px;
-    padding: 0; border-radius: 50%; background: rgba(255,255,255,.09); color: var(--dim); font-size: 18px; font-weight: 500; }
-  #reveal { padding-top: 52px; }
+  #exitBtn { display: none; position: fixed; top: calc(8px + env(safe-area-inset-top)); right: 10px; z-index: 5; width: 44px; height: 44px;
+    padding: 0; border-radius: 50%; background: #fff; box-shadow: none; font-family: var(--body); font-size: 17px; font-weight: 700; }
+  #reveal { padding-top: 58px; }
   #contBtn { display: none; }
-  #confirm { display: none; position: fixed; inset: 0; z-index: 8; background: rgba(5,8,20,.8); align-items: center; justify-content: center; padding: 20px; }
+  #confirm { display: none; position: fixed; inset: 0; z-index: 8; background: rgba(26,26,46,.65); align-items: center; justify-content: center; padding: 20px; }
   #confirm.on { display: flex; }
   #confirm .card { display: flex; flex-direction: column; gap: 14px; max-width: 360px; width: 100%; padding: 22px; }
-  #dailyCard { display: flex; flex-direction: column; gap: 10px; border-color: var(--accent); }
-  #dailyCard .tag { color: var(--accent); }
-  #dailyScore { font-size: 40px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  #dailyCard { display: flex; flex-direction: column; gap: 10px; }
+  #dailyCard .tag { color: var(--blue); }
+  #home { gap: 12px; }
+  #home button { padding-top: 13px; padding-bottom: 13px; }
+  #home .seg button { padding: 11px; }
+  #dailyScore { font-family: var(--display); font-size: 40px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
   #dailyMarks { font-size: 24px; margin: 2px 0 4px; }
-  #home h1 { font-size: 40px; }
-  #dailyMeta { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); padding-top: 10px; }
+    #dailyMeta { display: flex; flex-direction: column; gap: 6px; border-top: 2px solid var(--line); padding-top: 10px; }
   .metaline { display: flex; justify-content: space-between; align-items: baseline; font-size: 16px; }
-  .bar { height: 6px; background: #0e1430; border-radius: 3px; overflow: hidden; }
-  .bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+  .bar { height: 10px; background: var(--cream); border: 2px solid var(--line); border-radius: 5px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--blue); }
   #finExtra { color: var(--text); font-size: 17px; line-height: 1.5; }
-  #decErr { font-size: 84px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
-  .splitv { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; margin: 4px 0; }
-  .badge { display: inline-block; font-size: 11px; border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; margin-left: 6px; color: var(--dim); font-weight: 600; vertical-align: 2px; }
-  #lockBtn { flex: 1; min-height: 180px; width: auto; margin: 12px 16px calc(16px + env(safe-area-inset-bottom)); border-radius: 28px;
+  #decErr { font-family: var(--display); font-size: 84px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+  .splitv { font-family: var(--display); font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; margin: 4px 0; }
+  .badge { display: inline-block; font-size: 11px; border: 2px solid var(--line); border-radius: 6px; padding: 1px 6px; margin-left: 6px; color: var(--dim); font-weight: 600; vertical-align: 2px; }
+  #lockBtn { flex: 1; min-height: 180px; width: auto; margin: 12px 22px calc(16px + env(safe-area-inset-bottom)) 16px; border-radius: 24px; box-shadow: 6px 6px 0 var(--line);
     font-size: 34px; letter-spacing: 1px; display: flex; align-items: center; justify-content: center;
     flex-direction: column; gap: 8px; }
-  #lockBtn small { font-size: 15px; font-weight: 500; opacity: .7; letter-spacing: 0; }
+  #lockBtn small { font-family: var(--body); font-size: 15px; font-weight: 500; letter-spacing: 0; }
   #lockBtn.counting { background: #fff; }
 
-  #revTitle { font-size: 30px; font-weight: 800; line-height: 1.1; }
-  #revTitle b { color: var(--truth); }
-  .shot { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  #revTitle { font-family: var(--display); font-size: 30px; font-weight: 800; line-height: 1.1; }
+  #revTitle b { color: var(--truthText); }
+  .shot { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 2px solid rgba(26,26,46,.15); }
   .shot:last-child { border-bottom: 0; }
-  .dot { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+  .dot { width: 16px; height: 16px; border-radius: 50%; flex: none; border: 2px solid var(--line); }
   .shot .who { flex: 1; }
   .shot .who b { display: block; font-size: 17px; }
   .shot .who span { font-size: 13px; color: var(--dim); }
-  .shot .err { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
-  .shot .pts { font-size: 13px; color: var(--accent); text-align: right; }
+  .shot .err { font-family: var(--display); font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .shot .pts { font-size: 13px; font-weight: 700; color: var(--blue); text-align: right; }
   #disc, #tutDisc { width: 100%; max-width: 340px; aspect-ratio: 1; align-self: center; display: block; }
   #discCap, #tutCap { text-align: center; font-size: 15px; min-height: 22px; }
-  #discCap.hit, #tutCap.hit { color: var(--truth); font-weight: 700; }
-  .scoreline { display: flex; justify-content: space-between; font-size: 22px; font-weight: 700; padding: 8px 0; }
+  #discCap, #tutCap { font-weight: 700; }
+  #discCap.hit, #tutCap.hit { color: var(--truthText); }
+  .scoreline { display: flex; justify-content: space-between; font-family: var(--display); font-size: 22px; font-weight: 800; padding: 8px 0; }
   #rotate { display: none; position: fixed; inset: 0; background: var(--bg); z-index: 9; align-items: center;
     justify-content: center; text-align: center; padding: 20px; font-size: 20px; }
   @media (orientation: landscape) and (max-height: 520px) { #rotate { display: flex; } }
@@ -115,7 +131,7 @@
 <!-- HOME -->
 <section class="screen on" id="home">
   <div class="grow"></div>
-  <h1>Yon<span>der</span></h1>
+  <div class="sign"><h1><span>Yonder</span></h1><i></i></div>
   <p>We name a place. You point the <b style="color:var(--text)">top edge of your phone</b> straight at it, through the Earth itself.</p>
   <div class="card" id="dailyCard">
     <div class="tag" id="dailyTag"></div>
@@ -245,7 +261,7 @@
 'use strict';
 const D = Math.PI / 180, EARTH = 6371;
 const $ = id => document.getElementById(id);
-const COLORS = ['#fb923c', '#38bdf8'];
+const COLORS = ['#FF5A3C', '#2456E0'], ON_COLOR = ['#1A1A2E', '#fff'], INK = '#1A1A2E';
 const ROUNDS = 5;
 
 // name, lat, lon, tags, optional hint shown while aiming
@@ -619,35 +635,36 @@ function drawGlobe() {
   // -> [screenX, screenY, depth]; depth < 0 is the side facing the viewer
   const proj = v => { const xr = v[0] * cs - v[1] * sn, d = v[0] * sn + v[1] * cs; return [cx + RAD * xr, cy - RAD * (v[2] * cp + d * sp), d * cp - v[2] * sp]; };
   x.clearRect(0, 0, W, W);
-  const g = x.createRadialGradient(cx - RAD * .3, cy - RAD * .4, RAD * .1, cx, cy, RAD);
-  g.addColorStop(0, '#18214a'); g.addColorStop(1, '#0b1026');
-  x.fillStyle = g; x.strokeStyle = '#33407a'; x.lineWidth = 2; x.beginPath(); x.arc(cx, cy, RAD, 0, 7); x.fill(); x.stroke();
+  x.fillStyle = '#2456E0'; x.strokeStyle = INK; x.lineWidth = 5; x.beginPath(); x.arc(cx, cy, RAD, 0, 7); x.fill(); x.stroke();
   const pts = globeDots.map(proj);
-  x.fillStyle = '#28315e'; for (const p of pts) if (p[2] >= 0) x.fillRect(p[0] - 2, p[1] - 2, 4, 4);
-  x.fillStyle = '#7b8be0'; for (const p of pts) if (p[2] < 0) x.fillRect(p[0] - 2.5, p[1] - 2.5, 5, 5);
+  x.fillStyle = '#4b76ea'; for (const p of pts) if (p[2] >= 0) x.fillRect(p[0] - 2, p[1] - 2, 4, 4);
+  x.fillStyle = '#fff'; for (const p of pts) if (p[2] < 0) x.fillRect(p[0] - 2.5, p[1] - 2.5, 5, 5);
   // compass points on the ground around the player
-  x.font = '700 24px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = '700 24px Figtree, system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle';
   const a = 20 * D;
-  x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 1.5; x.beginPath();
+  x.strokeStyle = 'rgba(255,255,255,.6)'; x.lineWidth = 2; x.beginPath();
   for (let b = 0; b <= 360; b += 10) { const p = proj([Math.sin(b * D) * Math.sin(a * .72), Math.cos(b * D) * Math.sin(a * .72), Math.cos(a * .72)]); b ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]); }
   x.stroke();
   [['N', 0], ['E', 90], ['S', 180], ['W', 270]].forEach(([l, b]) => {
     const p = proj([Math.sin(b * D) * Math.sin(a), Math.cos(b * D) * Math.sin(a), Math.cos(a)]);
-    x.fillStyle = l === 'N' ? '#ffb703' : '#c5cbea'; x.fillText(l, p[0], p[1]);
+    x.fillStyle = l === 'N' ? '#FFD23F' : '#fff'; x.fillText(l, p[0], p[1]);
   });
   // the player, standing on top
   const foot = proj([0, 0, 1]), head = proj([0, 0, 1.2]);
-  x.strokeStyle = '#fff'; x.lineWidth = 4; x.beginPath(); x.moveTo(foot[0], foot[1]); x.lineTo(head[0], head[1]); x.stroke();
-  x.fillStyle = '#fff'; x.beginPath(); x.arc(head[0], head[1], 9, 0, 7); x.fill();
-  x.textAlign = 'left'; x.font = '600 22px system-ui'; x.fillText('You', head[0] + 16, head[1]);
+  x.strokeStyle = INK; x.lineWidth = 5; x.beginPath(); x.moveTo(foot[0], foot[1]); x.lineTo(head[0], head[1]); x.stroke();
+  x.fillStyle = INK; x.beginPath(); x.arc(head[0], head[1], 10, 0, 7); x.fill();
+  x.textAlign = 'left'; x.font = '700 22px Figtree, system-ui'; x.fillText('You', head[0] + 16, head[1]);
   // the target
   const t = globeTarget, tp = proj(toLocal(ecef(t.lat, t.lon))), back = tp[2] >= 0;
-  x.strokeStyle = '#4ade80'; x.lineWidth = 4; x.fillStyle = back ? 'rgba(74,222,128,.25)' : '#4ade80';
+  x.strokeStyle = INK; x.lineWidth = 4; x.fillStyle = back ? 'rgba(74,222,128,.35)' : '#4ade80';
   x.beginPath(); x.arc(tp[0], tp[1], 11, 0, 7); x.fill(); x.stroke();
-  const left = tp[0] > cx + RAD * .25; x.textAlign = left ? 'right' : 'left'; x.font = '700 22px system-ui';
-  const label = t.name.replace(/^The /, '') + (back ? ' (far side)' : '');
-  x.lineWidth = 6; x.strokeStyle = '#0b1026'; x.strokeText(label, tp[0] + (left ? -20 : 20), tp[1]);
-  x.fillStyle = '#4ade80'; x.fillText(label, tp[0] + (left ? -20 : 20), tp[1]);
+  x.font = '700 22px Figtree, system-ui';
+  const label = t.name.replace(/^The /, '') + (back ? ' (far side)' : ''), lw = x.measureText(label).width;
+  let left = tp[0] > cx + RAD * .25; if ((left ? tp[0] : W - tp[0]) - 24 < lw) left = tp[0] > W / 2;
+  const room = (left ? tp[0] : W - tp[0]) - 24;
+  x.textAlign = left ? 'right' : 'left';
+  x.lineWidth = 7; x.lineJoin = 'round'; x.strokeStyle = '#fff'; x.strokeText(label, tp[0] + (left ? -20 : 20), tp[1], room);
+  x.fillStyle = INK; x.fillText(label, tp[0] + (left ? -20 : 20), tp[1], room);
 }
 function showGlobe(t) {
   globeTarget = t;
@@ -669,7 +686,7 @@ function showAim(again) {
   $('mapBtn').style.display = t.kind === 'place' && !usedMap ? '' : 'none';
   if (again === true && usedMap && t.kind === 'place' && $('mapBox').style.display !== 'block') showGlobe(t); // e.g. resumed game
   $('aimWho').textContent = nPlayers > 1 ? p.name : '';
-  $('aimWho').style.color = COLORS[G.turn];
+  $('aimWho').style.background = COLORS[G.turn]; $('aimWho').style.color = ON_COLOR[G.turn];
   $('aimRound').textContent = secondShot ? 'Second shot · point at' : 'Round ' + (G.round + 1) + ' of ' + ROUNDS + ' · point at';
   $('aimName').textContent = t.name;
   $('aimHint').textContent = t.hint || '';
@@ -711,7 +728,7 @@ function commit(vec) {
   if (G.turn < nPlayers - 1) { G.turn++; usedMap = false; secondShot = false; pending = null; showPass(); }
   else showReveal();
 }
-function showPass() { $('passName').textContent = G.players[G.turn].name; $('passName').style.color = COLORS[G.turn]; show('pass'); saveGame('pass'); }
+function showPass() { $('passName').textContent = G.players[G.turn].name; $('passName').style.background = COLORS[G.turn]; $('passName').style.color = ON_COLOR[G.turn]; show('pass'); saveGame('pass'); }
 $('passGo').onclick = () => showAim();
 
 function points(err) { return err <= 3 ? 1000 : Math.max(0, Math.round(1000 * (1 - (err - 3) / 87))); }
@@ -766,25 +783,26 @@ function drawFinder(c, target, shots) {
   const x = c.getContext('2d'), W = c.width, cx = W / 2, RAD = W / 2 - 16;
   const rOf = deg => RAD * Math.pow(deg / 180, 0.55);
   x.clearRect(0, 0, W, W);
-  x.lineWidth = 2; x.strokeStyle = '#2a3357'; x.fillStyle = '#0e1430';
+  x.lineWidth = 6; x.strokeStyle = INK; x.fillStyle = '#FFF6D1';
   x.beginPath(); x.arc(cx, cx, RAD, 0, 7); x.fill(); x.stroke();
-  x.font = '22px system-ui'; x.textAlign = 'left';
+  x.lineWidth = 3; x.setLineDash([4, 12]);
+  x.font = '700 22px Figtree, system-ui'; x.textAlign = 'left';
   for (const deg of [10, 45, 90]) {
     x.beginPath(); x.arc(cx, cx, rOf(deg), 0, 7); x.stroke();
-    x.fillStyle = '#5d679a'; x.fillText(deg + '°', cx + 6, cx - rOf(deg) - 6);
+    x.fillStyle = '#4B4760'; x.fillText(deg + '°', cx + 6, cx - rOf(deg) - 6);
   }
-  x.strokeStyle = '#97a0c7'; x.beginPath(); x.moveTo(cx - 18, cx); x.lineTo(cx + 18, cx); x.moveTo(cx, cx - 18); x.lineTo(cx, cx + 18); x.stroke();
+  x.setLineDash([]); x.strokeStyle = INK; x.lineWidth = 4; x.beginPath(); x.moveTo(cx - 18, cx); x.lineTo(cx + 18, cx); x.moveTo(cx, cx - 18); x.lineTo(cx, cx + 18); x.stroke();
   if (!R) return null;
   const place = (w, color, rad, ring) => {
     const d = toDevice(w), th = Math.acos(Math.max(-1, Math.min(1, d[1]))) / D, ph = Math.atan2(d[2], d[0]);
     const px = cx + rOf(th) * Math.cos(ph), py = cx - rOf(th) * Math.sin(ph);
     x.beginPath(); x.arc(px, py, rad, 0, 7);
-    if (ring) { x.strokeStyle = color; x.lineWidth = 5; x.stroke(); } else { x.fillStyle = color; x.fill(); }
+    if (ring) { x.strokeStyle = INK; x.lineWidth = 12; x.stroke(); x.strokeStyle = color; x.lineWidth = 6; x.stroke(); } else { x.fillStyle = color; x.fill(); x.strokeStyle = INK; x.lineWidth = 4; x.stroke(); }
     return th;
   };
   shots.forEach((s, i) => place(s.vec, COLORS[i], 13, false));
-  place(target, '#4ade80', 8, false);
-  return place(target, '#4ade80', 24, true);
+  place(target, '#1FA45A', 8, false);
+  return place(target, '#1FA45A', 24, true);
 }
 let wasHit = false;
 function drawDisc() {
