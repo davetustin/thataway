@@ -53,6 +53,7 @@
   #mapBox svg { display: block; width: 100%; height: auto; }
   #mapBox text { font: 600 7px system-ui, sans-serif; paint-order: stroke; stroke: #0e1430; stroke-width: 2px; }
   #decErr { font-size: 84px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+  .splitv { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; margin: 4px 0; }
   .badge { display: inline-block; font-size: 11px; border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; margin-left: 6px; color: var(--dim); font-weight: 600; vertical-align: 2px; }
   #lockBtn { flex: 1; min-height: 180px; width: auto; margin: 12px 16px calc(16px + env(safe-area-inset-bottom)); border-radius: 28px;
     font-size: 34px; letter-spacing: 1px; display: flex; align-items: center; justify-content: center;
@@ -137,6 +138,10 @@
 <section class="screen center" id="decide">
   <div class="tag">Locked in · you were</div>
   <div id="decErr"></div>
+  <div class="row" id="decSplit" style="width:100%">
+    <div class="card"><div class="tag">Turn</div><div class="splitv" id="decTurn"></div><p class="small">left / right</p></div>
+    <div class="card"><div class="tag">Tilt</div><div class="splitv" id="decTilt"></div><p class="small">up / down</p></div>
+  </div>
   <p id="decPts"></p>
   <div style="height:12px"></div>
   <button id="keepBtn">Keep it</button>
@@ -418,8 +423,12 @@ $('lockBtn').onclick = () => {
   tick();
 };
 function showDecide() {
-  const err = angle(pending, targetDir(G.targets[G.round]));
+  const truth = targetDir(G.targets[G.round]), err = angle(pending, truth);
   $('decErr').textContent = Math.round(err) + '° off';
+  // split the miss into compass turn and tilt, without saying which way
+  const turn = Math.abs(((azOf(pending) - azOf(truth) + 540) % 360) - 180);
+  $('decTurn').textContent = Math.abs(altOf(truth)) > 80 ? '–' : Math.round(turn) + '°';
+  $('decTilt').textContent = Math.round(Math.abs(altOf(pending) - altOf(truth))) + '°';
   $('decPts').textContent = 'Worth ' + Math.round(points(err) * turnMult()) + ' points' + (usedMap ? ' (map hint used)' : '') + '. Keep it, or have one more go for 30% less?';
   show('decide');
 }
