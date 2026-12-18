@@ -69,6 +69,9 @@
     padding: 0; border-radius: 50%; background: rgba(255,255,255,.09); color: var(--dim); font-size: 18px; font-weight: 500; }
   #reveal { padding-top: 52px; }
   #contBtn { display: none; }
+  #confirm { display: none; position: fixed; inset: 0; z-index: 8; background: rgba(5,8,20,.8); align-items: center; justify-content: center; padding: 20px; }
+  #confirm.on { display: flex; }
+  #confirm .card { display: flex; flex-direction: column; gap: 14px; max-width: 360px; width: 100%; padding: 22px; }
   #decErr { font-size: 84px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
   .splitv { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; margin: 4px 0; }
   .badge { display: inline-block; font-size: 11px; border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; margin-left: 6px; color: var(--dim); font-weight: 600; vertical-align: 2px; }
@@ -206,6 +209,12 @@
   <button id="againBtn">Play again</button>
 </section>
 
+<div id="confirm"><div class="card">
+  <h2>Start a new game?</h2>
+  <p id="confirmText"></p>
+  <button id="confirmKeep">Keep my saved game</button>
+  <button id="confirmNew" class="ghost">Start new game</button>
+</div></div>
 <button id="exitBtn" aria-label="Exit to home">✕</button>
 <div id="rotate">Turn your phone upright to play 📱</div>
 
@@ -643,13 +652,13 @@ function drawDisc() {
 }
 
 // ---------- practice round ----------
-let tutSteps = [], tutI = 0, tutHold = 0, tutDone = false, forceTut = false;
+let tutSteps = [], tutI = 0, tutHold = 0, tutDone = false;
 const tutSeen = () => { try { return !!localStorage.getItem('thataway-tut'); } catch (e) { return false; } };
 let tutStepAt = 0;
 function begin() {
   if (startMode === 'resume' && resumeGame()) return;
   const seen = tutSeen();
-  if (forceTut || !seen) { forceTut = false; startTut(); } else newGame();
+  if (startMode === 'practice' || !seen) startTut(); else newGame();
 }
 function startTut() {
   const far = ['Tokyo', 'New York', 'Sydney', 'Cape Town', 'Rio de Janeiro'].map(n => PLACES.find(p => p.name === n))
@@ -672,7 +681,8 @@ function setTut() {
   $('tutTitle').textContent = s.title; $('tutText').textContent = s.text;
   $('tutDisc').style.display = s.end ? 'none' : ''; $('tutCap').textContent = ''; $('tutCap').classList.remove('hit');
   // first-timers must finish the practice; anyone who has done it before can skip
-  $('tutSkip').textContent = s.end ? 'Start playing' : 'Skip practice'; $('tutSkip').classList.toggle('ghost', !s.end);
+  const replay = startMode === 'practice';
+  $('tutSkip').textContent = s.end ? (replay ? 'Done' : 'Start playing') : (replay ? 'Exit practice' : 'Skip practice'); $('tutSkip').classList.toggle('ghost', !s.end);
   $('tutSkip').style.display = s.end || tutSeen() ? '' : 'none';
   tutHold = 0; tutDone = false; tutStepAt = performance.now();
 }
@@ -705,10 +715,10 @@ $('tutSkip').onclick = () => {
   const s = tutSteps[tutI];
   if (!s.end && !tutSeen()) { tutI++; setTut(); return; } // "Skip this step" for a stuck first-timer
   if (s.end) { try { localStorage.setItem('thataway-tut', '1'); } catch (e) {} }
-  newGame();
+  if (startMode === 'practice') { refreshHome(); show('home'); } else newGame();
 };
 if (!tutSeen()) $('tutLink').style.display = 'none'; // new players get the practice automatically
-$('tutLink').onclick = () => { forceTut = true; $('goBtn').click(); };
+$('tutLink').onclick = () => { startMode = 'practice'; launch(); }; // practice only: returns home, leaves any saved game alone
 
 $('nextBtn').onclick = () => {
   if (G.round < ROUNDS - 1) { G.round++; startRound(); return; }
@@ -743,7 +753,14 @@ $('citySel').onchange = e => { const c = CITIES[e.target.value]; if (c) { me = {
 function checkReady() { $('setupGo').disabled = !(aimVec && me); }
 
 let startMode = 'new';
-$('goBtn').onclick = () => { startMode = 'new'; launch(); };
+$('goBtn').onclick = () => {
+  const s = loadSave();
+  if (!s) { startMode = 'new'; launch(); return; }
+  $('confirmText').textContent = 'Your saved game (round ' + (s.round + 1) + ' of ' + ROUNDS + (s.nPlayers > 1 ? ', ' + s.players.map(p => p.name).join(' v ') : '') + ') will be lost.';
+  $('confirm').classList.add('on');
+};
+$('confirmKeep').onclick = () => $('confirm').classList.remove('on');
+$('confirmNew').onclick = () => { $('confirm').classList.remove('on'); startMode = 'new'; launch(); };
 $('contBtn').onclick = () => { startMode = 'resume'; launch(); };
 function launch() {
   if (startMode === 'new') G.players = nPlayers > 1
