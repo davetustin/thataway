@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0b1020">
-<title>Thataway</title>
+<title>Yonder</title>
 <style>
   :root {
     --bg: #0b1020; --panel: #151c33; --line: #2a3357; --text: #eef1ff; --dim: #97a0c7;
@@ -115,7 +115,7 @@
 <!-- HOME -->
 <section class="screen on" id="home">
   <div class="grow"></div>
-  <h1>That<span>away</span></h1>
+  <h1>Yon<span>der</span></h1>
   <p>We name a place. You point the <b style="color:var(--text)">top edge of your phone</b> straight at it, through the Earth itself.</p>
   <div class="card" id="dailyCard">
     <div class="tag" id="dailyTag"></div>
@@ -361,7 +361,7 @@ function rankInfo(log = dailyLog()) {
   return { played: sc.length, idx, name: RANKS[idx][0], form: Math.round(form), next, progress: next ? (peak - RANKS[idx][1]) / (next[1] - RANKS[idx][1]) : 1 };
 }
 function shareText(r) {
-  return 'Thataway #' + r.n + ' · ' + r.theme + '\n' + r.score.toLocaleString('en') + ' / ' + (ROUNDS * 1000).toLocaleString('en') + (streakInfo().streak > 1 ? ' · 🔥' + streakInfo().streak : '') + '\n' +
+  return 'Yonder #' + r.n + ' · ' + r.theme + '\n' + r.score.toLocaleString('en') + ' / ' + (ROUNDS * 1000).toLocaleString('en') + (streakInfo().streak > 1 ? ' · 🔥' + streakInfo().streak : '') + '\n' +
     r.marks.map(m => markEmoji(m.p)).join('') + '\n' + location.origin + location.pathname;
 }
 async function shareDaily(btn) {
