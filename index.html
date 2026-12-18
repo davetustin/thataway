@@ -72,6 +72,11 @@
   #confirm { display: none; position: fixed; inset: 0; z-index: 8; background: rgba(5,8,20,.8); align-items: center; justify-content: center; padding: 20px; }
   #confirm.on { display: flex; }
   #confirm .card { display: flex; flex-direction: column; gap: 14px; max-width: 360px; width: 100%; padding: 22px; }
+  #dailyCard { display: flex; flex-direction: column; gap: 10px; border-color: var(--accent); }
+  #dailyCard .tag { color: var(--accent); }
+  #dailyScore { font-size: 40px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  #dailyMarks { font-size: 24px; margin: 2px 0 4px; }
+  #home h1 { font-size: 40px; }
   #decErr { font-size: 84px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
   .splitv { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; margin: 4px 0; }
   .badge { display: inline-block; font-size: 11px; border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; margin-left: 6px; color: var(--dim); font-weight: 600; vertical-align: 2px; }
@@ -105,9 +110,19 @@
 <!-- HOME -->
 <section class="screen on" id="home">
   <div class="grow"></div>
-  <div class="tag">Point at the planet</div>
   <h1>That<span>away</span></h1>
-  <p>We name a place. You point the <b style="color:var(--text)">top edge of your phone</b> straight at it — through walls, hills and the Earth itself. Closest aim wins.</p>
+  <p>We name a place. You point the <b style="color:var(--text)">top edge of your phone</b> straight at it, through the Earth itself.</p>
+  <div class="card" id="dailyCard">
+    <div class="tag" id="dailyTag"></div>
+    <p class="small" id="dailyInfo">Five targets, the same for everyone, one go a day.</p>
+    <div id="dailyDone" style="display:none">
+      <div id="dailyScore"></div>
+      <div id="dailyMarks"></div>
+      <p class="small" id="dailyNext"></p>
+    </div>
+    <button id="dailyBtn"></button>
+  </div>
+  <div class="tag" style="margin-top:6px">Practice · play as much as you like</div>
   <div class="seg" id="modeSeg">
     <button data-n="1" class="sel">Solo</button>
     <button data-n="2">Head to head</button>
@@ -202,10 +217,11 @@
 
 <!-- FINAL -->
 <section class="screen center" id="final">
-  <div class="tag">Final score</div>
+  <div class="tag" id="finTag">Final score</div>
   <h1 id="finTitle"></h1>
   <div class="card" id="finScores" style="width:100%"></div>
   <p id="finNote"></p>
+  <button id="shareBtn" style="display:none">Share result</button>
   <button id="againBtn">Play again</button>
 </section>
 
@@ -223,38 +239,58 @@
 const D = Math.PI / 180, EARTH = 6371;
 const $ = id => document.getElementById(id);
 const COLORS = ['#fb923c', '#38bdf8'];
+const ROUNDS = 5;
 
-// name, lat, lon, optional hint shown while aiming
+// name, lat, lon, tags, optional hint shown while aiming
+// tags pick the daily themes: c capital, l landmark, w wild place, i island, s space, x extreme
 const PLACES = [
-  ['Tokyo', 35.68, 139.69], ['New York', 40.71, -74.01], ['Sydney', -33.87, 151.21],
-  ['Rio de Janeiro', -22.91, -43.17], ['Cape Town', -33.92, 18.42], ['Moscow', 55.76, 37.62],
-  ['Los Angeles', 34.05, -118.24], ['Beijing', 39.90, 116.40], ['Cairo', 30.04, 31.24],
-  ['Mumbai', 19.08, 72.88], ['Singapore', 1.35, 103.82], ['Reykjavík', 64.15, -21.94],
-  ['Paris', 48.86, 2.35], ['Rome', 41.90, 12.50], ['London', 51.51, -0.13],
-  ['Dubai', 25.20, 55.27], ['Mexico City', 19.43, -99.13], ['Buenos Aires', -34.60, -58.38],
-  ['Honolulu', 21.31, -157.86], ['Auckland', -36.85, 174.76], ['Nairobi', -1.29, 36.82],
-  ['Toronto', 43.65, -79.38], ['Bangkok', 13.76, 100.50], ['Istanbul', 41.01, 28.98],
-  ['Mount Everest', 27.99, 86.93, 'Top of the world'],
-  ['The Titanic', 41.73, -49.95, 'Resting 3.8 km under the Atlantic'],
-  ['The Pyramids of Giza', 29.98, 31.13],
-  ['Machu Picchu', -13.16, -72.55, 'Inca city in the Andes'],
-  ['Mariana Trench', 11.35, 142.20, 'Deepest point of any ocean'],
-  ['Easter Island', -27.11, -109.35, 'The giant stone heads'],
-  ['Galápagos Islands', -0.83, -91.13],
-  ['Area 51', 37.24, -115.81, 'Nevada desert, allegedly aliens'],
-  ['Chernobyl', 51.39, 30.10],
-  ['Great Barrier Reef', -18.29, 147.70],
-  ['Timbuktu', 16.77, -3.01],
-  ['Stonehenge', 51.18, -1.83],
-  ['Loch Ness', 57.32, -4.42],
-  ['Niagara Falls', 43.08, -79.07],
-  ['Kilimanjaro', -3.07, 37.35, 'Africa\u2019s highest mountain'],
-  ['The Amazon rainforest', -3.47, -62.22],
-  ['McMurdo Station, Antarctica', -77.85, 166.67],
-  ['The Sahara Desert', 23.42, 12.50],
-  ['Kennedy Space Center', 28.57, -80.65, 'Where the Moon rockets launched'],
-  ['Hollywood sign', 34.13, -118.32],
-].map(([name, lat, lon, hint]) => ({ kind: 'place', name, lat, lon, hint }));
+  ['Tokyo', 35.68, 139.69, 'c'], ['London', 51.51, -0.13, 'c'], ['Paris', 48.86, 2.35, 'c'], ['Rome', 41.90, 12.50, 'c'],
+  ['Moscow', 55.76, 37.62, 'c'], ['Beijing', 39.90, 116.40, 'c'], ['Cairo', 30.04, 31.24, 'c'], ['Nairobi', -1.29, 36.82, 'c'],
+  ['Mexico City', 19.43, -99.13, 'c'], ['Buenos Aires', -34.60, -58.38, 'c'], ['Bangkok', 13.76, 100.50, 'c'],
+  ['Reykjavík', 64.15, -21.94, 'c'], ['Singapore', 1.35, 103.82, 'c'], ['Washington DC', 38.91, -77.04, 'c'],
+  ['Ottawa', 45.42, -75.70, 'c'], ['Canberra', -35.28, 149.13, 'c'], ['Wellington', -41.29, 174.78, 'c'],
+  ['New Delhi', 28.61, 77.21, 'c'], ['Brasília', -15.79, -47.88, 'c'], ['Lima', -12.05, -77.04, 'c'], ['Madrid', 40.42, -3.70, 'c'],
+  ['Berlin', 52.52, 13.40, 'c'], ['Athens', 37.98, 23.73, 'c'], ['Oslo', 59.91, 10.75, 'c'], ['Seoul', 37.57, 126.98, 'c'],
+  ['Jakarta', -6.21, 106.85, 'c'], ['Kathmandu', 27.72, 85.32, 'c'], ['Havana', 23.11, -82.37, 'c'], ['Santiago', -33.45, -70.67, 'c'],
+  ['Ulaanbaatar', 47.89, 106.91, 'c'], ['Addis Ababa', 9.03, 38.74, 'c'], ['Riyadh', 24.71, 46.68, 'c'], ['Tehran', 35.69, 51.39, 'c'],
+  ['Kyiv', 50.45, 30.52, 'c'], ['Lisbon', 38.72, -9.14, 'c'], ['Dublin', 53.35, -6.26, 'c'],
+  ['New York', 40.71, -74.01, ''], ['Sydney', -33.87, 151.21, ''], ['Rio de Janeiro', -22.91, -43.17, ''], ['Cape Town', -33.92, 18.42, ''],
+  ['Los Angeles', 34.05, -118.24, ''], ['Mumbai', 19.08, 72.88, ''], ['Dubai', 25.20, 55.27, ''], ['Auckland', -36.85, 174.76, ''],
+  ['Toronto', 43.65, -79.38, ''], ['Istanbul', 41.01, 28.98, ''],
+  ['The Pyramids of Giza', 29.98, 31.13, 'l'], ['Machu Picchu', -13.16, -72.55, 'l', 'Inca city in the Andes'],
+  ['Stonehenge', 51.18, -1.83, 'l'], ['The Eiffel Tower', 48.86, 2.29, 'l'], ['The Statue of Liberty', 40.69, -74.04, 'l'],
+  ['The Taj Mahal', 27.17, 78.04, 'l'], ['The Great Wall of China', 40.36, 116.02, 'l'], ['The Colosseum', 41.89, 12.49, 'l'],
+  ['Sydney Opera House', -33.86, 151.21, 'l'], ['Christ the Redeemer', -22.95, -43.21, 'l', 'The statue above Rio'],
+  ['Petra', 30.33, 35.44, 'l', 'City carved into rock, Jordan'], ['Angkor Wat', 13.41, 103.87, 'l', 'Temple city in Cambodia'],
+  ['The Golden Gate Bridge', 37.82, -122.48, 'l'], ['Chichén Itzá', 20.68, -88.57, 'l', 'Maya pyramid, Mexico'],
+  ['The Burj Khalifa', 25.20, 55.27, 'l', 'World\u2019s tallest building'], ['The Hollywood sign', 34.13, -118.32, 'l'],
+  ['Mount Rushmore', 43.88, -103.46, 'l'], ['The Titanic', 41.73, -49.95, 'l', 'Resting 3.8 km under the Atlantic'],
+  ['Chernobyl', 51.39, 30.10, 'l'], ['Timbuktu', 16.77, -3.01, 'l'], ['Loch Ness', 57.32, -4.42, 'l'],
+  ['Mount Everest', 27.99, 86.93, 'wx', 'Top of the world'], ['Kilimanjaro', -3.07, 37.35, 'w', 'Africa\u2019s highest mountain'],
+  ['The Amazon rainforest', -3.47, -62.22, 'w'], ['The Sahara Desert', 23.42, 12.50, 'w'], ['The Great Barrier Reef', -18.29, 147.70, 'w'],
+  ['The Grand Canyon', 36.11, -112.11, 'w'], ['Victoria Falls', -17.92, 25.86, 'w'], ['Uluru', -25.34, 131.04, 'w', 'The red rock at Australia\u2019s heart'],
+  ['Mount Fuji', 35.36, 138.73, 'w'], ['Yellowstone', 44.43, -110.59, 'w', 'Supervolcano under a national park'],
+  ['The Serengeti', -2.33, 34.83, 'w'], ['Lake Baikal', 53.5, 108.0, 'w', 'Deepest lake on Earth, Siberia'],
+  ['Angel Falls', 5.97, -62.54, 'wx', 'Tallest waterfall on Earth'], ['Mont Blanc', 45.83, 6.87, 'w'], ['Niagara Falls', 43.08, -79.07, 'w'],
+  ['Krakatoa', -6.10, 105.42, 'w', 'The volcano heard 4,800 km away'], ['Mount Etna', 37.75, 14.99, 'w'],
+  ['The Dead Sea', 31.5, 35.5, 'wx', 'Lowest land on Earth'], ['Death Valley', 36.5, -116.9, 'wx', 'Hottest place on Earth'],
+  ['The Mariana Trench', 11.35, 142.20, 'x', 'Deepest point of any ocean'],
+  ['Easter Island', -27.11, -109.35, 'i', 'The giant stone heads'], ['The Galápagos Islands', -0.83, -91.13, 'i'],
+  ['Honolulu, Hawaii', 21.31, -157.86, 'i'], ['Madagascar', -18.9, 47.5, 'i'], ['Tasmania', -42.0, 146.6, 'i'], ['Bali', -8.41, 115.19, 'i'],
+  ['Fiji', -17.71, 178.07, 'i'], ['Tahiti', -17.65, -149.43, 'i'], ['Sri Lanka', 7.87, 80.77, 'i'], ['Greenland', 72, -40, 'i'],
+  ['The Falkland Islands', -51.8, -59.5, 'i'], ['Svalbard', 78.2, 15.6, 'i', 'Arctic islands with more polar bears than people'],
+  ['The Maldives', 3.2, 73.2, 'i'], ['Jamaica', 18.1, -77.3, 'i'], ['St Helena', -15.97, -5.71, 'i', 'Where Napoleon was exiled'],
+  ['Sicily', 37.6, 14.0, 'i'], ['Zanzibar', -6.16, 39.20, 'i'], ['Mauritius', -20.3, 57.6, 'i'], ['The Isle of Skye', 57.3, -6.2, 'i'],
+  ['Alcatraz', 37.83, -122.42, 'i'], ['Tristan da Cunha', -37.11, -12.28, 'ix', 'Most remote inhabited island on Earth'],
+  ['Kennedy Space Center', 28.57, -80.65, 's', 'Where the Moon rockets launched'], ['Baikonur Cosmodrome', 45.92, 63.34, 's', 'Where the first human left Earth'],
+  ['Mauna Kea Observatories', 19.82, -155.47, 's', 'Telescopes on a Hawaiian volcano'], ['Meteor Crater, Arizona', 35.03, -111.02, 's'],
+  ['Tunguska', 60.9, 101.9, 's', 'Flattened by an exploding asteroid in 1908'], ['Jodrell Bank telescope', 53.24, -2.31, 's'],
+  ['Mission Control, Houston', 29.55, -95.10, 's'], ['Chicxulub crater', 21.3, -89.5, 's', 'Where the dinosaur-killing asteroid hit'],
+  ['The ALMA telescope, Atacama', -23.02, -67.75, 'sx', 'In the driest desert on Earth'], ['Area 51', 37.24, -115.81, 's', 'Nevada desert, allegedly aliens'],
+  ['Point Nemo', -48.88, -123.39, 'sx', 'Farthest point from any land; where spacecraft are crashed'],
+  ['Vostok Station', -78.46, 106.84, 'x', 'Coldest place ever recorded'], ['McMurdo Station, Antarctica', -77.85, 166.67, 'x'],
+  ['Mount Chimborazo', -1.47, -78.82, 'x', 'Its summit is the farthest point from Earth\u2019s centre'],
+].map(([name, lat, lon, tags, hint]) => ({ kind: 'place', name, lat, lon, tags, hint }));
 
 const SPECIALS = [
   { kind: 'sun', name: 'The Sun', hint: 'Even if it\u2019s night. Don\u2019t look, just point.' },
@@ -263,6 +299,43 @@ const SPECIALS = [
   { kind: 'place', name: 'The North Pole', lat: 90, lon: 0, hint: 'Not the same as "north"…' },
   { kind: 'place', name: 'The South Pole', lat: -90, lon: 0 },
 ];
+
+// ---------- daily five: same targets for everyone, picked from the date ----------
+const THEMES = [ // indexed by weekday, 0 = Sunday
+  { name: 'Extreme Sunday', tag: 'x' }, { name: 'Capitals Monday', tag: 'c' }, { name: 'Landmark Tuesday', tag: 'l' },
+  { name: 'Wild Wednesday', tag: 'w' }, { name: 'Island Thursday', tag: 'i' }, { name: 'Mystery Friday', tag: '' }, { name: 'Space Saturday', tag: 's' },
+];
+function today() { // day number (launch day = 1) and theme, by the phone's local date
+  const d = new Date();
+  return { n: Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 11, 18)) / 864e5) + 1, theme: THEMES[d.getDay()] };
+}
+function dailyTargets(t) {
+  let a = (t.n * 2654435761) >>> 0; // mulberry32, seeded by the day number so every phone agrees
+  const rnd = () => { a = (a + 0x6D2B79F5) >>> 0; let x = Math.imul(a ^ (a >>> 15), 1 | a); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+  const mix = arr => { arr = arr.slice(); for (let i = arr.length - 1; i > 0; i--) { const j = rnd() * (i + 1) | 0; [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+  const tag = t.theme.tag, pool = tag ? PLACES.filter(p => p.tags.includes(tag)) : PLACES;
+  let picks;
+  if (tag === 's') picks = [mix(SPECIALS.slice(0, 2))[0]].concat(mix(pool).slice(0, ROUNDS - 1));        // Sun or Moon + four space places
+  else if (tag === 'x') picks = mix(pool.concat(SPECIALS.slice(2))).slice(0, ROUNDS);                    // poles and the centre join in
+  else if (!tag) picks = [mix(SPECIALS)[0]].concat(mix(pool).slice(0, ROUNDS - 1));
+  else picks = mix(pool).slice(0, ROUNDS);
+  return mix(picks);
+}
+const markEmoji = p => p >= 900 ? '🎯' : p >= 650 ? '🟢' : p >= 400 ? '🟡' : p >= 150 ? '🟠' : '🔴';
+function dailyResult() { // today's finished daily, if any
+  try { const r = JSON.parse(localStorage.getItem('thataway-daily')); return r && r.n === today().n ? r : null; } catch (e) { return null; }
+}
+function shareText(r) {
+  return 'Thataway #' + r.n + ' · ' + r.theme + '\n' + r.score.toLocaleString('en') + ' / ' + (ROUNDS * 1000).toLocaleString('en') + '\n' +
+    r.marks.map(m => markEmoji(m.p)).join('') + '\n' + location.origin + location.pathname;
+}
+async function shareDaily(btn) {
+  const r = dailyResult(); if (!r) return;
+  const text = shareText(r);
+  try { if (navigator.share) { await navigator.share({ text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied — paste it in your chat ✓'; }
+  catch (e) { btn.textContent = 'Couldn\u2019t copy on this phone'; }
+}
 
 const CITIES = [['London', 51.51, -0.13], ['Manchester', 53.48, -2.24], ['Edinburgh', 55.95, -3.19],
   ['Cardiff', 51.48, -3.18], ['Belfast', 54.60, -5.93], ['Dublin', 53.35, -6.26], ['Paris', 48.86, 2.35],
@@ -394,8 +467,8 @@ function beep(freq, ms) {
 const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 
 // ---------- game state ----------
-const G = { players: [], targets: [], round: 0, turn: 0, shots: [] };
-const ROUNDS = 5;
+const G = { players: [], targets: [], round: 0, turn: 0, shots: [], marks: [] };
+let daily = false; // playing today's daily five (one attempt) rather than a practice game
 let nPlayers = 1;
 
 function show(id) {
@@ -406,30 +479,38 @@ function show(id) {
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
 function newGame() {
-  const far = PLACES.filter(p => centralAngle(p) > 0.5); // skip anything within ~50 km
-  const picks = shuffle(far.slice()).slice(0, ROUNDS - 1);
-  picks.push(shuffle(SPECIALS.slice())[0]);
-  G.targets = shuffle(picks); G.round = 0;
+  if (daily) G.targets = dailyTargets(today());
+  else {
+    const far = PLACES.filter(p => centralAngle(p) > 0.5); // skip anything within ~50 km
+    const picks = shuffle(far.slice()).slice(0, ROUNDS - 1);
+    picks.push(shuffle(SPECIALS.slice())[0]);
+    G.targets = shuffle(picks);
+  }
+  G.round = 0; G.marks = [];
   G.players.forEach(p => p.score = 0);
   startRound();
 }
 function startRound() { G.turn = 0; G.shots = []; showAim(); }
 
 // ---------- save & resume (one game in progress, kept on this phone) ----------
-const SAVE = () => 'thataway-game-' + nPlayers; // solo and head-to-head each keep their own saved game
+const SAVE = (d = daily) => 'thataway-game-' + (d ? 'daily' : nPlayers); // the daily, solo and head-to-head each keep their own saved game
 function saveGame(phase, over) {
   try {
-    localStorage.setItem(SAVE(), JSON.stringify(Object.assign({ v: 1, at: Date.now(), nPlayers, players: G.players, targets: G.targets, round: G.round,
+    localStorage.setItem(SAVE(), JSON.stringify(Object.assign({ v: 1, at: Date.now(), daily, day: today().n, marks: G.marks, nPlayers, players: G.players, targets: G.targets, round: G.round,
       turn: G.turn, shots: G.shots, usedMap, secondShot, pending, phase }, over || {})));
   } catch (e) {}
 }
 function clearSave() { try { localStorage.removeItem(SAVE()); } catch (e) {} }
-function loadSave() {
-  try { const s = JSON.parse(localStorage.getItem(SAVE())); return s && s.v === 1 && s.nPlayers === nPlayers && s.targets && s.targets.length === ROUNDS && s.players ? s : null; } catch (e) { return null; }
+function loadSave(d = daily) {
+  try {
+    const s = JSON.parse(localStorage.getItem(SAVE(d)));
+    const ok = s && s.v === 1 && s.targets && s.targets.length === ROUNDS && s.players && (d ? s.daily && s.day === today().n : s.nPlayers === nPlayers);
+    return ok ? s : null; // a daily left unfinished yesterday is not resumed
+  } catch (e) { return null; }
 }
 function resumeGame() {
   const s = loadSave(); if (!s) return false;
-  nPlayers = s.nPlayers; G.players = s.players; G.targets = s.targets; G.round = s.round; G.turn = s.turn; G.shots = s.shots || [];
+  nPlayers = s.nPlayers; G.players = s.players; G.targets = s.targets; G.round = s.round; G.turn = s.turn; G.shots = s.shots || []; G.marks = s.marks || [];
   usedMap = !!s.usedMap; secondShot = !!s.secondShot; pending = s.pending || null;
   if (s.phase === 'decide' && pending) showDecide();
   else if (s.phase === 'pass') showPass();
@@ -439,7 +520,20 @@ function resumeGame() {
 function refreshHome() {
   document.querySelectorAll('#modeSeg button').forEach(o => o.classList.toggle('sel', +o.dataset.n === nPlayers));
   $('names').style.display = nPlayers > 1 ? '' : 'none';
-  const s = loadSave();
+  // daily card
+  const t = today(), done = dailyResult(), ds = loadSave(true);
+  $('dailyTag').textContent = 'Daily #' + t.n + ' · ' + t.theme.name;
+  $('dailyDone').style.display = done ? '' : 'none';
+  if (done) {
+    $('dailyScore').textContent = done.score.toLocaleString('en');
+    $('dailyMarks').textContent = done.marks.map(m => markEmoji(m.p)).join(' ');
+    const now = new Date(), mins = Math.ceil((new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now) / 6e4);
+    $('dailyNext').textContent = 'Next five in ' + (mins >= 60 ? Math.floor(mins / 60) + 'h ' : '') + (mins % 60) + 'm';
+  }
+  $('dailyBtn').textContent = done ? 'Share result' : ds ? 'Continue today’s five · round ' + (ds.round + 1) + ' of ' + ROUNDS : 'Play today’s five';
+  $('dailyInfo').style.display = done ? 'none' : '';
+  // practice
+  const s = loadSave(false);
   $('contBtn').style.display = s ? 'block' : 'none';
   if (s) $('contBtn').textContent = 'Continue · round ' + (s.round + 1) + ' of ' + ROUNDS + (s.nPlayers > 1 ? ' · ' + s.players.map(p => p.name).join(' v ') : '');
   $('goBtn').textContent = s ? 'New game' : 'Start'; $('goBtn').classList.toggle('ghost', !!s);
@@ -599,6 +693,7 @@ function showReveal() {
 
   $('shots').innerHTML = G.players.map((p, i) => {
     const s = G.shots[i], err = angle(s.vec, truth), pts = Math.round(points(err) * s.mult); p.score += pts;
+    if (i === 0) G.marks[G.round] = { p: pts, e: Math.round(err) };
     const tags = (s.map ? '<span class="badge">globe</span>' : '') + (s.second ? '<span class="badge">2nd shot</span>' : '');
     return '<div class="shot"><div class="dot" style="background:' + COLORS[i] + '"></div><div class="who"><b>' +
       esc(nPlayers > 1 ? p.name : verdict(err)) + tags + '</b><span>' + (nPlayers > 1 ? verdict(err) + ' · ' : '') + 'pointed ' + describe(s.vec) +
@@ -608,7 +703,15 @@ function showReveal() {
   show('reveal');
   // the round is scored, so a saved game picks up at the next round (or is over)
   if (G.round < ROUNDS - 1) saveGame('aim', { round: G.round + 1, turn: 0, shots: [], usedMap: false, secondShot: false, pending: null });
-  else clearSave();
+  else {
+    clearSave();
+    if (daily) try { // today's one attempt is now used; keep the result and a running log for streaks and ranks
+      const t = today(), r = { n: t.n, theme: t.theme.name, score: G.players[0].score, marks: G.marks };
+      localStorage.setItem('thataway-daily', JSON.stringify(r));
+      const log = JSON.parse(localStorage.getItem('thataway-daily-log') || '{}'); log[t.n] = { s: r.score, e: G.marks.map(m => m.e) };
+      localStorage.setItem('thataway-daily-log', JSON.stringify(log));
+    } catch (e) {}
+  }
   requestAnimationFrame(drawDisc);
 }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -658,7 +761,7 @@ let tutSteps = [], tutI = 0, tutHold = 0, tutDone = false;
 const tutSeen = () => { try { return !!localStorage.getItem('thataway-tut'); } catch (e) { return false; } };
 let tutStepAt = 0;
 function begin() {
-  if (startMode === 'resume' && resumeGame()) return;
+  if ((startMode === 'resume' || startMode === 'daily') && resumeGame()) return;
   const seen = tutSeen();
   if (startMode === 'practice' || !seen) startTut(); else newGame();
 }
@@ -727,7 +830,14 @@ $('nextBtn').onclick = () => {
   const max = ROUNDS * 1000;
   $('finScores').innerHTML = G.players.map((p, i) => '<div class="scoreline"><span style="color:' + COLORS[i] + '">' + esc(p.name) +
     '</span><span>' + p.score.toLocaleString('en') + '</span></div>').join('');
-  if (nPlayers > 1) {
+  $('shareBtn').style.display = daily ? '' : 'none'; $('shareBtn').textContent = 'Share result';
+  $('againBtn').style.display = daily ? 'none' : '';
+  $('finTag').textContent = daily ? 'Daily #' + today().n + ' · ' + today().theme.name : 'Final score';
+  if (daily) {
+    $('finTitle').textContent = G.players[0].score.toLocaleString('en');
+    $('finScores').innerHTML = '<div style="font-size:30px;letter-spacing:6px;text-align:center">' + G.marks.map(m => markEmoji(m.p)).join('') + '</div>';
+    $('finNote').textContent = 'Out of a possible ' + max.toLocaleString('en') + '. That’s your one go for today — a new five arrives at midnight.';
+  } else if (nPlayers > 1) {
     const [a, b] = G.players;
     $('finTitle').textContent = a.score === b.score ? 'Dead heat!' : (a.score > b.score ? a.name : b.name) + ' wins';
     $('finNote').textContent = 'Out of a possible ' + max.toLocaleString('en') + ' each.';
@@ -740,6 +850,7 @@ $('nextBtn').onclick = () => {
   show('final');
 };
 $('againBtn').onclick = () => newGame();
+$('shareBtn').onclick = () => shareDaily($('shareBtn'));
 
 // ---------- home & setup ----------
 document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => {
@@ -753,8 +864,9 @@ $('citySel').onchange = e => { const c = CITIES[e.target.value]; if (c) { me = {
 function checkReady() { $('setupGo').disabled = !(aimVec && me); }
 
 let startMode = 'new';
+$('dailyBtn').onclick = () => { if (dailyResult()) { shareDaily($('dailyBtn')); return; } startMode = 'daily'; launch(); };
 $('goBtn').onclick = () => {
-  const s = loadSave();
+  const s = loadSave(false);
   if (!s) { startMode = 'new'; launch(); return; }
   $('confirmText').textContent = 'Your saved game (round ' + (s.round + 1) + ' of ' + ROUNDS + (s.nPlayers > 1 ? ', ' + s.players.map(p => p.name).join(' v ') : '') + ') will be lost.';
   $('confirm').classList.add('on');
@@ -763,6 +875,8 @@ $('confirmKeep').onclick = () => $('confirm').classList.remove('on');
 $('confirmNew').onclick = () => { $('confirm').classList.remove('on'); startMode = 'new'; launch(); };
 $('contBtn').onclick = () => { startMode = 'resume'; launch(); };
 function launch() {
+  if (startMode !== 'practice') daily = startMode === 'daily';
+  if (daily && startMode === 'daily') { nPlayers = 1; G.players = [{ name: 'You', score: 0 }]; }
   if (startMode === 'new') G.players = nPlayers > 1
     ? [{ name: $('n1').value.trim() || 'Player 1', score: 0 }, { name: $('n2').value.trim() || 'Player 2', score: 0 }]
     : [{ name: 'You', score: 0 }];
