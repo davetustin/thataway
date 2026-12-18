@@ -50,8 +50,10 @@
   #aimRead { font-size: 17px; color: var(--text); margin-top: 14px; font-variant-numeric: tabular-nums; }
   #mapBtn { width: auto; padding: 10px 16px; font-size: 15px; font-weight: 600; margin-top: 14px; border-radius: 12px; }
   #mapBox { display: none; margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #0e1430; }
-  #mapBox svg { display: block; width: 100%; height: auto; }
-  #mapBox text { font: 600 7px system-ui, sans-serif; paint-order: stroke; stroke: #0e1430; stroke-width: 2px; }
+  #mapBox p { font-size: 13px; padding: 0 10px 10px; }
+  #globe { display: block; width: 100%; max-width: 250px; aspect-ratio: 1; margin: 0 auto; touch-action: none; cursor: grab; }
+  #tutText { font-size: 17px; }
+  #tutLink { background: none; border: 0; color: var(--dim); font-size: 15px; font-weight: 500; padding: 6px; text-decoration: underline; }
   #decErr { font-size: 84px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
   .splitv { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; margin: 4px 0; }
   .badge { display: inline-block; font-size: 11px; border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; margin-left: 6px; color: var(--dim); font-weight: 600; vertical-align: 2px; }
@@ -71,9 +73,9 @@
   .shot .who span { font-size: 13px; color: var(--dim); }
   .shot .err { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
   .shot .pts { font-size: 13px; color: var(--accent); text-align: right; }
-  #disc { width: 100%; max-width: 340px; aspect-ratio: 1; align-self: center; display: block; }
-  #discCap { text-align: center; font-size: 15px; min-height: 22px; }
-  #discCap.hit { color: var(--truth); font-weight: 700; }
+  #disc, #tutDisc { width: 100%; max-width: 340px; aspect-ratio: 1; align-self: center; display: block; }
+  #discCap, #tutCap { text-align: center; font-size: 15px; min-height: 22px; }
+  #discCap.hit, #tutCap.hit { color: var(--truth); font-weight: 700; }
   .scoreline { display: flex; justify-content: space-between; font-size: 22px; font-weight: 700; padding: 8px 0; }
   #rotate { display: none; position: fixed; inset: 0; background: var(--bg); z-index: 9; align-items: center;
     justify-content: center; text-align: center; padding: 20px; font-size: 20px; }
@@ -97,6 +99,7 @@
     <input id="n2" placeholder="Player 2" maxlength="12" autocomplete="off">
   </div>
   <button id="goBtn">Start</button>
+  <button id="tutLink">How to play · practice round</button>
   <p class="small" id="best"></p>
   <div class="grow"></div>
 </section>
@@ -120,6 +123,17 @@
   <div class="grow"></div>
 </section>
 
+<!-- PRACTICE -->
+<section class="screen" id="tut">
+  <div class="tag" id="tutStep"></div>
+  <h2 id="tutTitle"></h2>
+  <p id="tutText"></p>
+  <canvas id="tutDisc" width="680" height="680"></canvas>
+  <div id="tutCap"></div>
+  <div class="grow"></div>
+  <button id="tutSkip" class="ghost">Skip practice</button>
+</section>
+
 <!-- AIM -->
 <section class="screen" id="aim">
   <div id="aimTop">
@@ -127,8 +141,8 @@
     <div class="tag" id="aimRound"></div>
     <div id="aimName"></div>
     <div id="aimHint"></div>
-    <button id="mapBtn" class="ghost">🗺️ Map hint · costs 30%</button>
-    <div id="mapBox"></div>
+    <button id="mapBtn" class="ghost">🌍 Globe hint · costs 30%</button>
+    <div id="mapBox"><canvas id="globe" width="600" height="600"></canvas><p>You’re standing on top of the world. Drag to spin it.</p></div>
     <div id="aimRead"></div>
   </div>
   <button id="lockBtn"><span id="lockTxt">LOCK IN</span><small id="lockSub">Point the top of the phone, then tap anywhere here</small></button>
@@ -379,19 +393,78 @@ const HELP_COST = 0.7;
 let usedMap = false, secondShot = false, pending = null;
 const turnMult = () => (usedMap ? HELP_COST : 1) * (secondShot ? HELP_COST : 1);
 
-function drawMap(t) {
-  const X = lon => (lon + 180).toFixed(1), Y = lat => (90 - lat).toFixed(1);
-  const pin = (lat, lon, color, label) => {
-    const x = +X(lon), y = +Y(Math.max(-88, Math.min(88, lat))), left = x > 300;
-    return '<circle cx="' + x + '" cy="' + y + '" r="3.2" fill="' + color + '" stroke="#0e1430" stroke-width="1"/>' +
-      '<text x="' + (left ? x - 6 : x + 6) + '" y="' + (y + 2.5) + '" fill="' + color + '" text-anchor="' + (left ? 'end' : 'start') + '">' + esc(label) + '</text>';
-  };
-  $('mapBox').innerHTML = '<svg viewBox="0 0 360 180"><path d="' + LAND + '" fill="#2f3a6b"/>' +
-    '<path d="M0 90H360" stroke="#2a3357" stroke-width=".5" stroke-dasharray="2 3"/>' +
-    pin(t.lat, t.lon, '#4ade80', t.name.replace(/^The /, '')) + pin(me.lat, me.lon, '#ffffff', 'You') + '</svg>';
-  $('mapBox').style.display = 'block'; $('mapBtn').style.display = 'none';
+// Globe hint: the Earth drawn with the player standing on top, land as dots, far side showing through.
+let globeDots = null, globeFor = '', globeSpin = 0, globeTarget = null;
+function toLocal(p) { // unit ECEF vector -> [east, north, up] in the player's frame
+  const la = me.lat * D, lo = me.lon * D;
+  return [dot(p, [-Math.sin(lo), Math.cos(lo), 0]),
+          dot(p, [-Math.sin(la) * Math.cos(lo), -Math.sin(la) * Math.sin(lo), Math.cos(la)]),
+          dot(p, ecef(me.lat, me.lon))];
 }
-$('mapBtn').onclick = () => { usedMap = true; drawMap(G.targets[G.round]); };
+function buildGlobeDots() {
+  const c = document.createElement('canvas'); c.width = 360; c.height = 180;
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fill(new Path2D(LAND));
+  const px = x.getImageData(0, 0, 360, 180).data, dots = [];
+  for (let lat = -87.5; lat <= 87.5; lat += 2.5) {
+    const n = Math.max(1, Math.round(144 * Math.cos(lat * D)));
+    for (let i = 0; i < n; i++) {
+      const lon = -180 + 360 * (i + .5) / n;
+      if (px[(Math.min(179, Math.floor(90 - lat)) * 360 + Math.min(359, Math.floor(lon + 180))) * 4 + 3] > 127) dots.push(toLocal(ecef(lat, lon)));
+    }
+  }
+  return dots;
+}
+function drawGlobe() {
+  const key = me.lat + ',' + me.lon;
+  if (globeFor !== key) { globeDots = buildGlobeDots(); globeFor = key; }
+  const c = $('globe'), x = c.getContext('2d'), W = c.width, cx = W / 2, cy = W / 2 + 26, RAD = W / 2 - 62, tiltCam = 24 * D;
+  const cs = Math.cos(globeSpin), sn = Math.sin(globeSpin), cp = Math.cos(tiltCam), sp = Math.sin(tiltCam);
+  // -> [screenX, screenY, depth]; depth < 0 is the side facing the viewer
+  const proj = v => { const xr = v[0] * cs - v[1] * sn, d = v[0] * sn + v[1] * cs; return [cx + RAD * xr, cy - RAD * (v[2] * cp + d * sp), d * cp - v[2] * sp]; };
+  x.clearRect(0, 0, W, W);
+  const g = x.createRadialGradient(cx - RAD * .3, cy - RAD * .4, RAD * .1, cx, cy, RAD);
+  g.addColorStop(0, '#18214a'); g.addColorStop(1, '#0b1026');
+  x.fillStyle = g; x.strokeStyle = '#33407a'; x.lineWidth = 2; x.beginPath(); x.arc(cx, cy, RAD, 0, 7); x.fill(); x.stroke();
+  const pts = globeDots.map(proj);
+  x.fillStyle = '#28315e'; for (const p of pts) if (p[2] >= 0) x.fillRect(p[0] - 2, p[1] - 2, 4, 4);
+  x.fillStyle = '#7b8be0'; for (const p of pts) if (p[2] < 0) x.fillRect(p[0] - 2.5, p[1] - 2.5, 5, 5);
+  // compass points on the ground around the player
+  x.font = '700 24px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  const a = 20 * D;
+  x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 1.5; x.beginPath();
+  for (let b = 0; b <= 360; b += 10) { const p = proj([Math.sin(b * D) * Math.sin(a * .72), Math.cos(b * D) * Math.sin(a * .72), Math.cos(a * .72)]); b ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]); }
+  x.stroke();
+  [['N', 0], ['E', 90], ['S', 180], ['W', 270]].forEach(([l, b]) => {
+    const p = proj([Math.sin(b * D) * Math.sin(a), Math.cos(b * D) * Math.sin(a), Math.cos(a)]);
+    x.fillStyle = l === 'N' ? '#ffb703' : '#c5cbea'; x.fillText(l, p[0], p[1]);
+  });
+  // the player, standing on top
+  const foot = proj([0, 0, 1]), head = proj([0, 0, 1.2]);
+  x.strokeStyle = '#fff'; x.lineWidth = 4; x.beginPath(); x.moveTo(foot[0], foot[1]); x.lineTo(head[0], head[1]); x.stroke();
+  x.fillStyle = '#fff'; x.beginPath(); x.arc(head[0], head[1], 9, 0, 7); x.fill();
+  x.textAlign = 'left'; x.font = '600 22px system-ui'; x.fillText('You', head[0] + 16, head[1]);
+  // the target
+  const t = globeTarget, tp = proj(toLocal(ecef(t.lat, t.lon))), back = tp[2] >= 0;
+  x.strokeStyle = '#4ade80'; x.lineWidth = 4; x.fillStyle = back ? 'rgba(74,222,128,.25)' : '#4ade80';
+  x.beginPath(); x.arc(tp[0], tp[1], 11, 0, 7); x.fill(); x.stroke();
+  const left = tp[0] > cx + RAD * .25; x.textAlign = left ? 'right' : 'left'; x.font = '700 22px system-ui';
+  const label = t.name.replace(/^The /, '') + (back ? ' (far side)' : '');
+  x.lineWidth = 6; x.strokeStyle = '#0b1026'; x.strokeText(label, tp[0] + (left ? -20 : 20), tp[1]);
+  x.fillStyle = '#4ade80'; x.fillText(label, tp[0] + (left ? -20 : 20), tp[1]);
+}
+function showGlobe(t) {
+  globeTarget = t;
+  globeSpin = (azOf(targetDir(t)) - 120) * D; // start with the target on the near side, off to the right
+  $('mapBox').style.display = 'block'; $('mapBtn').style.display = 'none';
+  drawGlobe();
+}
+(() => { // drag to spin
+  const c = $('globe'); let lastX = null;
+  c.addEventListener('pointerdown', e => { lastX = e.clientX; try { c.setPointerCapture(e.pointerId); } catch (err) {} });
+  c.addEventListener('pointermove', e => { if (lastX == null || !globeTarget) return; globeSpin += (e.clientX - lastX) * 0.012; lastX = e.clientX; drawGlobe(); });
+  const end = () => { lastX = null; }; c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+})();
+$('mapBtn').onclick = () => { usedMap = true; showGlobe(G.targets[G.round]); };
 
 function showAim(again) {
   const t = G.targets[G.round], p = G.players[G.turn];
@@ -429,7 +502,7 @@ function showDecide() {
   const turn = Math.abs(((azOf(pending) - azOf(truth) + 540) % 360) - 180);
   $('decTurn').textContent = Math.abs(altOf(truth)) > 80 ? '–' : Math.round(turn) + '°';
   $('decTilt').textContent = Math.round(Math.abs(altOf(pending) - altOf(truth))) + '°';
-  $('decPts').textContent = 'Worth ' + Math.round(points(err) * turnMult()) + ' points' + (usedMap ? ' (map hint used)' : '') + '. Keep it, or have one more go for 30% less?';
+  $('decPts').textContent = 'Worth ' + Math.round(points(err) * turnMult()) + ' points' + (usedMap ? ' (globe hint used)' : '') + '. Keep it, or have one more go for 30% less?';
   show('decide');
 }
 $('keepBtn').onclick = () => commit(pending);
@@ -463,7 +536,7 @@ function showReveal() {
 
   $('shots').innerHTML = G.players.map((p, i) => {
     const s = G.shots[i], err = angle(s.vec, truth), pts = Math.round(points(err) * s.mult); p.score += pts;
-    const tags = (s.map ? '<span class="badge">map</span>' : '') + (s.second ? '<span class="badge">2nd shot</span>' : '');
+    const tags = (s.map ? '<span class="badge">globe</span>' : '') + (s.second ? '<span class="badge">2nd shot</span>' : '');
     return '<div class="shot"><div class="dot" style="background:' + COLORS[i] + '"></div><div class="who"><b>' +
       esc(nPlayers > 1 ? p.name : verdict(err)) + tags + '</b><span>' + (nPlayers > 1 ? verdict(err) + ' · ' : '') + 'pointed ' + describe(s.vec) +
       '</span></div><div><div class="err">' + Math.round(err) + '°</div><div class="pts">+' + pts + '</div></div></div>';
@@ -475,10 +548,9 @@ function showReveal() {
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // Live finder: centre = where the top of the phone points right now.
-let wasHit = false;
-function drawDisc() {
-  if (!$('reveal').classList.contains('on')) return;
-  const c = $('disc'), x = c.getContext('2d'), W = c.width, cx = W / 2, RAD = W / 2 - 16;
+// Finder disc: centre = where the top of the phone points right now. Returns degrees off target.
+function drawFinder(c, target, shots) {
+  const x = c.getContext('2d'), W = c.width, cx = W / 2, RAD = W / 2 - 16;
   const rOf = deg => RAD * Math.pow(deg / 180, 0.55);
   x.clearRect(0, 0, W, W);
   x.lineWidth = 2; x.strokeStyle = '#2a3357'; x.fillStyle = '#0e1430';
@@ -489,17 +561,23 @@ function drawDisc() {
     x.fillStyle = '#5d679a'; x.fillText(deg + '°', cx + 6, cx - rOf(deg) - 6);
   }
   x.strokeStyle = '#97a0c7'; x.beginPath(); x.moveTo(cx - 18, cx); x.lineTo(cx + 18, cx); x.moveTo(cx, cx - 18); x.lineTo(cx, cx + 18); x.stroke();
-  if (R && revealTarget) {
-    const place = (w, color, rad, ring) => {
-      const d = toDevice(w), th = Math.acos(Math.max(-1, Math.min(1, d[1]))) / D, ph = Math.atan2(d[2], d[0]);
-      const px = cx + rOf(th) * Math.cos(ph), py = cx - rOf(th) * Math.sin(ph);
-      x.beginPath(); x.arc(px, py, rad, 0, 7);
-      if (ring) { x.strokeStyle = color; x.lineWidth = 5; x.stroke(); } else { x.fillStyle = color; x.fill(); }
-      return th;
-    };
-    G.shots.forEach((s, i) => place(s.vec, COLORS[i], 13, false));
-    const err = place(targetDir(revealTarget), '#4ade80', 24, true);
-    place(targetDir(revealTarget), '#4ade80', 8, false);
+  if (!R) return null;
+  const place = (w, color, rad, ring) => {
+    const d = toDevice(w), th = Math.acos(Math.max(-1, Math.min(1, d[1]))) / D, ph = Math.atan2(d[2], d[0]);
+    const px = cx + rOf(th) * Math.cos(ph), py = cx - rOf(th) * Math.sin(ph);
+    x.beginPath(); x.arc(px, py, rad, 0, 7);
+    if (ring) { x.strokeStyle = color; x.lineWidth = 5; x.stroke(); } else { x.fillStyle = color; x.fill(); }
+    return th;
+  };
+  shots.forEach((s, i) => place(s.vec, COLORS[i], 13, false));
+  place(target, '#4ade80', 8, false);
+  return place(target, '#4ade80', 24, true);
+}
+let wasHit = false;
+function drawDisc() {
+  if (!$('reveal').classList.contains('on')) return;
+  const err = revealTarget ? drawFinder($('disc'), targetDir(revealTarget), G.shots) : null;
+  if (err != null) {
     const hit = err < 6;
     $('discCap').textContent = hit ? 'That\u2019s it — you\u2019re pointing right at it!' : 'Swing the phone to bring the green ring to the centre · ' + Math.round(err) + '° off';
     $('discCap').classList.toggle('hit', hit);
@@ -508,6 +586,59 @@ function drawDisc() {
   }
   requestAnimationFrame(drawDisc);
 }
+
+// ---------- practice round ----------
+let tutSteps = [], tutI = 0, tutHold = 0, tutDone = false, forceTut = false;
+function begin() {
+  let seen = false; try { seen = !!localStorage.getItem('thataway-tut'); } catch (e) {}
+  if (forceTut || !seen) { forceTut = false; startTut(); } else newGame();
+}
+function startTut() {
+  const far = ['Tokyo', 'New York', 'Sydney', 'Cape Town', 'Rio de Janeiro'].map(n => PLACES.find(p => p.name === n))
+    .find(p => { const a = centralAngle(p); return a > 55 && a < 125; }) || PLACES[0];
+  tutSteps = [
+    { title: 'Your phone is the pointer', dir: () => [0, 1, 0],
+      text: 'Hold it flat, like a TV remote. The top edge is what you aim with. Try it: point at the horizon, due north. Swing the phone until the green ring sits in the middle.' },
+    { title: 'Now point straight down', dir: () => [0, 0, -1],
+      text: 'Tip the top edge down until it aims at your feet. That\u2019s the centre of the Earth.' },
+    { title: 'Far away means down', dir: () => targetDir(far),
+      text: far.name + ' isn\u2019t out past the horizon. The Earth curves away beneath you, so the straight line to it goes down through the ground. Find it with the ring.' },
+    { title: 'That\u2019s the game', end: true,
+      text: 'From here there\u2019s no ring to guide you. Work out where the place is, point, and lock in. Stuck? The globe hint shows where it is on the planet, and you can take a second shot — each costs 30% of the round.' },
+  ];
+  tutI = 0; setTut(); show('tut'); requestAnimationFrame(tutLoop);
+}
+function setTut() {
+  const s = tutSteps[tutI];
+  $('tutStep').textContent = s.end ? 'Ready' : 'Practice ' + (tutI + 1) + ' of 3';
+  $('tutTitle').textContent = s.title; $('tutText').textContent = s.text;
+  $('tutDisc').style.display = s.end ? 'none' : ''; $('tutCap').textContent = ''; $('tutCap').classList.remove('hit');
+  $('tutSkip').textContent = s.end ? 'Start playing' : 'Skip practice'; $('tutSkip').classList.toggle('ghost', !s.end);
+  tutHold = 0; tutDone = false;
+}
+function tutLoop() {
+  if (!$('tut').classList.contains('on')) return;
+  const s = tutSteps[tutI];
+  if (!s.end) {
+    const err = drawFinder($('tutDisc'), s.dir(), []);
+    if (err != null && !tutDone) {
+      if (err < 10) {
+        tutHold = tutHold || performance.now();
+        $('tutCap').textContent = 'Hold it there…'; $('tutCap').classList.add('hit');
+        if (performance.now() - tutHold > 700) {
+          tutDone = true; $('tutCap').textContent = 'Got it!'; beep(880, 150); buzz(80);
+          setTimeout(() => { if ($('tut').classList.contains('on')) { tutI++; setTut(); } }, 900);
+        }
+      } else {
+        tutHold = 0; $('tutCap').classList.remove('hit');
+        $('tutCap').textContent = Math.round(err) + '° off · you\u2019re pointing ' + describe(aimVec);
+      }
+    }
+  }
+  requestAnimationFrame(tutLoop);
+}
+$('tutSkip').onclick = () => { try { localStorage.setItem('thataway-tut', '1'); } catch (e) {} newGame(); };
+$('tutLink').onclick = () => { forceTut = true; $('goBtn').click(); };
 
 $('nextBtn').onclick = () => {
   if (G.round < ROUNDS - 1) { G.round++; startRound(); return; }
@@ -547,7 +678,7 @@ $('goBtn').onclick = () => {
     : [{ name: 'You', score: 0 }];
   beep(1, 1); // unlock audio on iOS inside the tap
   try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {}
-  if (aimVec && me) { newGame(); return; }
+  if (aimVec && me) { begin(); return; }
   show('setup');
   startSensors();
   const noGeo = () => { $('stLoc').textContent = 'couldn\u2019t get a fix — choose below'; $('manual').style.display = ''; };
@@ -564,7 +695,7 @@ $('goBtn').onclick = () => {
     if ($('aim').classList.contains('on')) clearInterval(poll);
   }, 300);
 };
-$('setupGo').onclick = () => newGame();
+$('setupGo').onclick = begin;
 
 // live readout while aiming
 setInterval(() => { if (aimVec && $('aim').classList.contains('on')) $('aimRead').textContent = 'You\u2019re pointing ' + describe(aimVec); }, 150);
