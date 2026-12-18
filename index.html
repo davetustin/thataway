@@ -110,7 +110,7 @@
     <input id="n2" placeholder="Player 2" maxlength="12" autocomplete="off">
   </div>
   <button id="goBtn">Start</button>
-  <button id="tutLink">How to play · practice round</button>
+  <button id="tutLink">Replay the practice round</button>
   <p class="small" id="best"></p>
   <div class="grow"></div>
 </section>
@@ -600,8 +600,10 @@ function drawDisc() {
 
 // ---------- practice round ----------
 let tutSteps = [], tutI = 0, tutHold = 0, tutDone = false, forceTut = false;
+const tutSeen = () => { try { return !!localStorage.getItem('thataway-tut'); } catch (e) { return false; } };
+let tutStepAt = 0;
 function begin() {
-  let seen = false; try { seen = !!localStorage.getItem('thataway-tut'); } catch (e) {}
+  const seen = tutSeen();
   if (forceTut || !seen) { forceTut = false; startTut(); } else newGame();
 }
 function startTut() {
@@ -624,13 +626,19 @@ function setTut() {
   $('tutStep').textContent = s.end ? 'Ready' : 'Practice ' + (tutI + 1) + ' of 3';
   $('tutTitle').textContent = s.title; $('tutText').textContent = s.text;
   $('tutDisc').style.display = s.end ? 'none' : ''; $('tutCap').textContent = ''; $('tutCap').classList.remove('hit');
+  // first-timers must finish the practice; anyone who has done it before can skip
   $('tutSkip').textContent = s.end ? 'Start playing' : 'Skip practice'; $('tutSkip').classList.toggle('ghost', !s.end);
-  tutHold = 0; tutDone = false;
+  $('tutSkip').style.display = s.end || tutSeen() ? '' : 'none';
+  tutHold = 0; tutDone = false; tutStepAt = performance.now();
 }
 function tutLoop() {
   if (!$('tut').classList.contains('on')) return;
   const s = tutSteps[tutI];
   if (!s.end) {
+    // safety net: if a step can't be completed (e.g. a faulty compass), offer a way past it after 45s
+    if (!tutSeen() && performance.now() - tutStepAt > 45000 && $('tutSkip').style.display === 'none') {
+      $('tutSkip').textContent = 'Skip this step'; $('tutSkip').style.display = '';
+    }
     const err = drawFinder($('tutDisc'), s.dir(), []);
     if (err != null && !tutDone) {
       if (err < 10) {
@@ -648,7 +656,13 @@ function tutLoop() {
   }
   requestAnimationFrame(tutLoop);
 }
-$('tutSkip').onclick = () => { try { localStorage.setItem('thataway-tut', '1'); } catch (e) {} newGame(); };
+$('tutSkip').onclick = () => {
+  const s = tutSteps[tutI];
+  if (!s.end && !tutSeen()) { tutI++; setTut(); return; } // "Skip this step" for a stuck first-timer
+  if (s.end) { try { localStorage.setItem('thataway-tut', '1'); } catch (e) {} }
+  newGame();
+};
+if (!tutSeen()) $('tutLink').style.display = 'none'; // new players get the practice automatically
 $('tutLink').onclick = () => { forceTut = true; $('goBtn').click(); };
 
 $('nextBtn').onclick = () => {
