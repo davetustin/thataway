@@ -7,7 +7,7 @@
 <title>Yonder</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@500;700&display=swap">
 <style>
   :root {
     /* Signpost look: sunny ground, ink outlines, hard shadows */
@@ -90,6 +90,8 @@
   #home { gap: 12px; }
   #home button { padding-top: 13px; padding-bottom: 13px; }
   #home .seg button { padding: 11px; }
+  #pracTag { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 12px; margin-top: 6px; }
+  #best { color: var(--blue); }
   #dailyScore { font-family: var(--display); font-size: 40px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
   #dailyMarks { font-size: 24px; margin: 2px 0 4px; }
     #dailyMeta { display: flex; flex-direction: column; gap: 6px; border-top: 2px solid var(--line); padding-top: 10px; }
@@ -106,6 +108,9 @@
   #lockBtn small { font-family: var(--body); font-size: 15px; font-weight: 500; letter-spacing: 0; }
   #lockBtn.counting { background: #fff; }
 
+  #quip { flex: none; background: var(--line); color: #fff; border-radius: 18px; padding: 14px 18px; margin: 2px 4px 0 0; transform: rotate(-1.5deg);
+    font-family: var(--display); font-weight: 500; font-size: 19px; line-height: 1.3; }
+  #quip:empty { display: none; }
   #revTitle { font-family: var(--display); font-size: 30px; font-weight: 800; line-height: 1.1; }
   #revTitle b { color: var(--truthText); }
   .shot { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 2px solid rgba(26,26,46,.15); }
@@ -144,7 +149,7 @@
     <div id="dailyMeta" style="display:none"></div>
     <button id="dailyBtn"></button>
   </div>
-  <div class="tag" style="margin-top:6px">Practice · play as much as you like</div>
+  <div class="tag" id="pracTag"><span>Practice · play all you like</span><span id="best"></span></div>
   <div class="seg" id="modeSeg">
     <button data-n="1" class="sel">Solo</button>
     <button data-n="2">Head to head</button>
@@ -156,7 +161,6 @@
   <button id="contBtn"></button>
   <button id="goBtn">Start</button>
   <button id="tutLink">Replay the practice round</button>
-  <p class="small" id="best"></p>
   <div class="grow"></div>
 </section>
 
@@ -232,6 +236,7 @@
   <div id="revTitle"></div>
   <p id="revFact"></p>
   <div class="card" id="shots"></div>
+  <div id="quip"></div>
   <canvas id="disc" width="680" height="680"></canvas>
   <div id="discCap"></div>
   <button id="nextBtn">Next</button>
@@ -597,7 +602,7 @@ function refreshHome() {
   if (s) $('contBtn').textContent = 'Continue · round ' + (s.round + 1) + ' of ' + ROUNDS + (s.nPlayers > 1 ? ' · ' + s.players.map(p => p.name).join(' v ') : '');
   $('goBtn').textContent = s ? 'New game' : 'Start'; $('goBtn').classList.toggle('ghost', !!s);
   if (tutSeen()) $('tutLink').style.display = '';
-  try { const b = +localStorage.getItem('thataway-best'); if (b) $('best').textContent = 'Solo best: ' + b.toLocaleString('en'); } catch (e) {}
+  try { const b = +localStorage.getItem('thataway-best'); if (b) $('best').textContent = 'Best ' + b.toLocaleString('en'); } catch (e) {}
 }
 $('exitBtn').onclick = () => { locking = false; refreshHome(); show('home'); };
 
@@ -737,6 +742,40 @@ function verdict(err) {
     : err < 90 ? 'Hmm. Wrong chunk of sky' : err < 140 ? 'Way off' : 'Almost exactly backwards';
 }
 
+// A dry one-liner for the reveal. Situational lines only say things we know are true.
+const QUIPS = [
+  [5, ['Bullseye. Are you part pigeon?', 'Dead on. Did you peek at a map?', 'Nailed it. Your satnav is nervous.']],
+  [15, ['So close you could wave at it.', 'A whisker out. Still counts as showing off.', 'Near enough to smell the place.']],
+  [30, ['Right country, wrong postcode.', 'Not bad. Pack sandwiches for the detour.', 'Close. It\u2019s a long walk from there, mind.']],
+  [50, ['Right general direction. Very general.', 'Warm. Lukewarm. Tepid, really.', 'You\u2019d get there eventually. With a map.']],
+  [90, ['Bold guess. Wrong, but bold.', 'Somewhere, a geography teacher just sighed.', 'That\u2019s a different chunk of the planet entirely.']],
+  [140, ['Way off. Was the phone upside down?', 'You\u2019ve discovered a new place. It isn\u2019t this one.', 'Not even the right half of the world.']],
+  [181, ['Almost exactly backwards. Impressive, in its way.', 'Turn around. No, all the way round.', 'Perfect aim, wrong side of the planet.']]
+];
+function quip(err, shot, truth, seed) {
+  const sa = altOf(shot), ta = altOf(truth);
+  if (err >= 30 && err < 140) {
+    if (ta < -85) return 'It\u2019s straight down. The one direction you can\u2019t get lost in.';
+    if (ta < -5 && sa > 5) return 'That\u2019s the sky. This one is under your feet.';
+    if (ta > 5 && sa < -5) return 'It\u2019s up in the sky. You pointed at the floor.';
+    if (Math.abs(sa) < 70 && Math.abs(ta) < 70) {
+      const turn = Math.abs(((azOf(shot) - azOf(truth) + 540) % 360) - 180);
+      if (turn < 15) return sa > ta ? 'Right direction, nowhere near deep enough. The Earth curves more than you think.' : 'Right direction, but you\u2019ve dug far too deep.';
+      if (Math.abs(sa - ta) < 10) return 'The tilt was spot on. The compass bit, less so.';
+    }
+  }
+  const pool = QUIPS.find(q => err < q[0])[1];
+  return pool[(seed + Math.round(err)) % pool.length];
+}
+function roundQuip(truth) {
+  const errs = G.shots.map(s => angle(s.vec, truth));
+  if (nPlayers < 2) return quip(errs[0], G.shots[0].vec, truth, G.round);
+  if (errs[0] < 5 && errs[1] < 5) return 'Two bullseyes. Are you two sharing a compass?';
+  if (Math.abs(errs[0] - errs[1]) < 3) return 'Nothing in it. Suspiciously close, you two.';
+  const w = errs[0] > errs[1] ? 1 : 0; // talk to whoever was further off
+  return G.players[1 - w].name + ': ' + quip(errs[1 - w], G.shots[1 - w].vec, truth, G.round);
+}
+
 let revealTarget = null;
 function showReveal() {
   const t = G.targets[G.round], truth = targetDir(t);
@@ -759,6 +798,7 @@ function showReveal() {
       esc(nPlayers > 1 ? p.name : verdict(err)) + tags + '</b><span>' + (nPlayers > 1 ? verdict(err) + ' · ' : '') + 'pointed ' + describe(s.vec) +
       '</span></div><div><div class="err">' + Math.round(err) + '°</div><div class="pts">+' + pts + '</div></div></div>';
   }).join('');
+  $('quip').textContent = roundQuip(truth);
   $('nextBtn').textContent = G.round < ROUNDS - 1 ? 'Next target' : 'See final score';
   show('reveal');
   // the round is scored, so a saved game picks up at the next round (or is over)
@@ -925,7 +965,7 @@ $('shareBtn').onclick = () => shareDaily($('shareBtn'));
 document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => {
   nPlayers = +b.dataset.n; refreshHome();
 });
-try { const b = +localStorage.getItem('thataway-best'); if (b) $('best').textContent = 'Solo best: ' + b.toLocaleString('en'); } catch (e) {}
+try { const b = +localStorage.getItem('thataway-best'); if (b) $('best').textContent = 'Best ' + b.toLocaleString('en'); } catch (e) {}
 
 $('citySel').innerHTML = '<option value="">Pick your nearest city…</option>' + CITIES.map((c, i) => '<option value="' + i + '">' + c[0] + '</option>').join('');
 $('citySel').onchange = e => { const c = CITIES[e.target.value]; if (c) { me = { lat: c[1], lon: c[2] }; $('stLoc').textContent = 'near ' + c[0]; checkReady(); } };
