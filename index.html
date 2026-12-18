@@ -819,23 +819,31 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 
 // Live finder: centre = where the top of the phone points right now.
 // Finder disc: centre = where the top of the phone points right now. Returns degrees off target.
+// Even scale: every degree off-centre is the same distance on the disc, so two markers keep their spacing as the phone moves.
+// The rim is FINDER_EDGE degrees off; anything further round is pinned to the rim in its true direction.
+const FINDER_EDGE = 90;
+function finderPos(w, RAD) {
+  const d = toDevice(w), th = Math.acos(Math.max(-1, Math.min(1, d[1]))) / D, ph = Math.atan2(d[2], d[0]);
+  const r = RAD * Math.min(1, th / FINDER_EDGE);
+  return { x: r * Math.cos(ph), y: r * Math.sin(ph), th, off: th > FINDER_EDGE };
+}
 function drawFinder(c, target, shots) {
   const x = c.getContext('2d'), W = c.width, cx = W / 2, RAD = W / 2 - 16;
-  const rOf = deg => RAD * Math.pow(deg / 180, 0.55);
+  const rOf = deg => RAD * deg / FINDER_EDGE;
   x.clearRect(0, 0, W, W);
   x.lineWidth = 6; x.strokeStyle = INK; x.fillStyle = '#FFF6D1';
   x.beginPath(); x.arc(cx, cx, RAD, 0, 7); x.fill(); x.stroke();
   x.lineWidth = 3; x.setLineDash([4, 12]);
   x.font = '700 22px Figtree, system-ui'; x.textAlign = 'left';
-  for (const deg of [10, 45, 90]) {
+  for (const deg of [15, 30, 60]) {
     x.beginPath(); x.arc(cx, cx, rOf(deg), 0, 7); x.stroke();
     x.fillStyle = '#4B4760'; x.fillText(deg + '°', cx + 6, cx - rOf(deg) - 6);
   }
   x.setLineDash([]); x.strokeStyle = INK; x.lineWidth = 4; x.beginPath(); x.moveTo(cx - 18, cx); x.lineTo(cx + 18, cx); x.moveTo(cx, cx - 18); x.lineTo(cx, cx + 18); x.stroke();
   if (!R) return null;
   const place = (w, color, rad, ring) => {
-    const d = toDevice(w), th = Math.acos(Math.max(-1, Math.min(1, d[1]))) / D, ph = Math.atan2(d[2], d[0]);
-    const px = cx + rOf(th) * Math.cos(ph), py = cx - rOf(th) * Math.sin(ph);
+    const q = finderPos(w, RAD), th = q.th, px = cx + q.x, py = cx - q.y;
+    if (q.off) rad *= .6; // beyond the rim: smaller, parked on the edge
     x.beginPath(); x.arc(px, py, rad, 0, 7);
     if (ring) { x.strokeStyle = INK; x.lineWidth = 12; x.stroke(); x.strokeStyle = color; x.lineWidth = 6; x.stroke(); } else { x.fillStyle = color; x.fill(); x.strokeStyle = INK; x.lineWidth = 4; x.stroke(); }
     return th;
