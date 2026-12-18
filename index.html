@@ -416,16 +416,16 @@ function newGame() {
 function startRound() { G.turn = 0; G.shots = []; showAim(); }
 
 // ---------- save & resume (one game in progress, kept on this phone) ----------
-const SAVE = 'thataway-game';
+const SAVE = () => 'thataway-game-' + nPlayers; // solo and head-to-head each keep their own saved game
 function saveGame(phase, over) {
   try {
-    localStorage.setItem(SAVE, JSON.stringify(Object.assign({ v: 1, nPlayers, players: G.players, targets: G.targets, round: G.round,
+    localStorage.setItem(SAVE(), JSON.stringify(Object.assign({ v: 1, at: Date.now(), nPlayers, players: G.players, targets: G.targets, round: G.round,
       turn: G.turn, shots: G.shots, usedMap, secondShot, pending, phase }, over || {})));
   } catch (e) {}
 }
-function clearSave() { try { localStorage.removeItem(SAVE); } catch (e) {} }
+function clearSave() { try { localStorage.removeItem(SAVE()); } catch (e) {} }
 function loadSave() {
-  try { const s = JSON.parse(localStorage.getItem(SAVE)); return s && s.v === 1 && s.targets && s.targets.length === ROUNDS && s.players ? s : null; } catch (e) { return null; }
+  try { const s = JSON.parse(localStorage.getItem(SAVE())); return s && s.v === 1 && s.nPlayers === nPlayers && s.targets && s.targets.length === ROUNDS && s.players ? s : null; } catch (e) { return null; }
 }
 function resumeGame() {
   const s = loadSave(); if (!s) return false;
@@ -437,6 +437,8 @@ function resumeGame() {
   return true;
 }
 function refreshHome() {
+  document.querySelectorAll('#modeSeg button').forEach(o => o.classList.toggle('sel', +o.dataset.n === nPlayers));
+  $('names').style.display = nPlayers > 1 ? '' : 'none';
   const s = loadSave();
   $('contBtn').style.display = s ? 'block' : 'none';
   if (s) $('contBtn').textContent = 'Continue · round ' + (s.round + 1) + ' of ' + ROUNDS + (s.nPlayers > 1 ? ' · ' + s.players.map(p => p.name).join(' v ') : '');
@@ -741,9 +743,7 @@ $('againBtn').onclick = () => newGame();
 
 // ---------- home & setup ----------
 document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => {
-  nPlayers = +b.dataset.n;
-  document.querySelectorAll('#modeSeg button').forEach(o => o.classList.toggle('sel', o === b));
-  $('names').style.display = nPlayers > 1 ? '' : 'none';
+  nPlayers = +b.dataset.n; refreshHome();
 });
 try { const b = +localStorage.getItem('thataway-best'); if (b) $('best').textContent = 'Solo best: ' + b.toLocaleString('en'); } catch (e) {}
 
@@ -785,6 +785,13 @@ function launch() {
     if (!$('setup').classList.contains('on')) clearInterval(poll);
   }, 300);
 }
+try { // move a save from the old single slot into its own mode's slot, then open on the mode played most recently
+  const old = JSON.parse(localStorage.getItem('thataway-game'));
+  if (old && old.nPlayers) { const k = 'thataway-game-' + old.nPlayers; if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(old)); }
+  localStorage.removeItem('thataway-game');
+  const at = n => { try { return (JSON.parse(localStorage.getItem('thataway-game-' + n)) || {}).at || (localStorage.getItem('thataway-game-' + n) ? 1 : 0); } catch (e) { return 0; } };
+  if (at(2) > at(1)) nPlayers = 2;
+} catch (e) {}
 refreshHome();
 $('setupGo').onclick = begin;
 
