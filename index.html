@@ -173,11 +173,11 @@
   /* ---------- reveal ---------- */
   #revHead { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   #revHeadL { min-width: 0; }
-  #revVerdict { display: flex; align-items: center; gap: 8px; margin-bottom: -6px; }
+  #revVerdict { display: flex; align-items: center; gap: 10px; margin: 4px 0 2px; }
   #revVerdict:empty { display: none; }
-  #revVerdict b { display: inline-block; background: var(--green); color: var(--ink); border: 3px solid var(--ink); border-radius: 999px; padding: 3px 12px; font-size: 14px; font-weight: 800; transform: rotate(-3deg); }
+  #revVerdict b { display: inline-block; background: var(--green); color: var(--ink); border: 3px solid var(--ink); border-radius: 999px; padding: 6px 16px; font-size: 15px; line-height: 1.2; font-weight: 800; transform: rotate(-3deg); }
   #revVerdict b.ok { background: #fff; } #revVerdict b.poor { background: var(--accent); }
-  .badge { display: inline-block; font-size: 13px; border: 2px solid currentColor; border-radius: 999px; padding: 1px 8px; font-weight: 700; white-space: nowrap; }
+  .badge { display: inline-block; font-size: 13px; border: 2px solid currentColor; border-radius: 999px; padding: 3px 10px; font-weight: 700; white-space: nowrap; }
   #revTitle h1 { font-size: 46px; line-height: 1.05; letter-spacing: -.04em; overflow-wrap: anywhere; }
   #revTitle h1.m { font-size: 34px; letter-spacing: -.03em; } #revTitle h1.l { font-size: 26px; letter-spacing: -.02em; }
   #revTitle b { display: block; font-size: 16px; line-height: 22px; font-weight: 700; color: var(--truthText); }
@@ -293,7 +293,7 @@
   #reveal.t1 #quip { font-size: 14px; line-height: 19px; padding: 8px 14px; } #reveal.t1 #nextBtn { height: 52px; }
   #reveal.t1 #revKnow { font-size: 15px; padding: 10px 14px; } #reveal.t1 #revFactCard, #reveal.t1 #revFactCard p { font-size: 14px; } #reveal.t1 #revFactCard { padding: 10px 14px; }
   #reveal.t2 #revTabs button { height: 36px; font-size: 14px; } #reveal.t2 .shot .who span.d { display: none; } 
-  #reveal.t2 #revVerdict b { font-size: 13px; padding: 1px 10px; }
+  #reveal.t2 #revVerdict b { font-size: 14px; padding: 4px 12px; } #reveal.t2 #revVerdict { margin: 0; }
   #final.t1 #finTitle { font-size: 68px; } #final.t1 .frow { height: 36px; } #final.t1 .frow i { width: 22px; height: 22px; } #final.t1 .tile { padding: 7px 12px 9px; } #final.t1 .tile b { font-size: 18px; }
   #final.t1 button:not(.link) { height: 52px; } #final.t1 .link { height: 44px; }
   #final.t2 #finExtra, #final.t2 #finMid { display: none; } #final.t2 #finTitle { font-size: 56px; } #final.t2 .frow { height: 32px; } #final.t2 .frow span { font-size: 15px; }
