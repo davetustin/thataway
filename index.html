@@ -32,6 +32,7 @@
   .sign h1 { background: var(--line); padding: 3px 5px 3px 3px; clip-path: polygon(0 0, calc(100% - 30px) 0, 100% 50%, calc(100% - 30px) 100%, 0 100%); }
   .sign h1 span { display: block; background: #fff; padding: 0 42px 6px 14px; font-size: 62px; clip-path: polygon(0 0, calc(100% - 29px) 0, 100% 50%, calc(100% - 29px) 100%, 0 100%); }
   .sign i { display: block; width: 10px; height: 26px; background: var(--line); margin-left: 64px; }
+  #homeIntro b { color: var(--text); }
   p { margin: 0; color: var(--dim); line-height: 1.45; font-size: 16px; }
   .grow { flex: 1; }
   .center { text-align: center; align-items: center; justify-content: center; }
@@ -83,7 +84,7 @@
   #aim.globe #lockSub { display: none; }
   #exitBtn { display: none; position: fixed; top: calc(8px + env(safe-area-inset-top)); right: 10px; z-index: 5; width: 44px; height: 44px;
     padding: 0; border-radius: 50%; background: #fff; box-shadow: none; font-family: var(--body); font-size: 17px; font-weight: 700; }
-  #reveal { padding-top: 58px; }
+  #reveal { padding-top: 14px; }
   #contBtn { display: none; }
   #confirm { display: none; position: fixed; inset: 0; z-index: 8; background: rgba(26,26,46,.65); align-items: center; justify-content: center; padding: 20px; }
   #confirm.on { display: flex; }
@@ -134,6 +135,40 @@
   #discCap, #tutCap { font-weight: 700; }
   #discCap.hit, #tutCap.hit { color: var(--truthText); }
   .scoreline { display: flex; justify-content: space-between; font-family: var(--display); font-size: 22px; font-weight: 800; padding: 8px 0; }
+  /* ---------- Christmas theme: switched on by date (see XMAS in the script) ---------- */
+  body.xmas { --bg: #0F4D3A; --text: #fff; --dim: #D6E6DF; --accent: #E5383B; --blue: #FFD23F; --truthText: #FFD23F;
+    background-image: radial-gradient(rgba(255,255,255,.5) 2px, transparent 3px), radial-gradient(rgba(255,255,255,.28) 3px, transparent 4px);
+    background-size: 86px 104px, 132px 148px; background-position: 10px 20px, 50px 70px; }
+  body.xmas button, body.xmas .card, body.xmas .seg, body.xmas input, body.xmas select, body.xmas #mapBox, body.xmas .sign {
+    --text: #1A1A2E; --dim: #4B4760; --blue: #B3261E; --truthText: #0F7A40; color: var(--text); }
+  body.xmas #tutLink { --text: #fff; }
+  body.xmas .warn { color: #FFC9C0; }
+  body.xmas::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: 36px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='36' viewBox='0 0 132 36'%3E%3Cpath d='M0 8 Q 33 30 66 12 T 132 8' fill='none' stroke='%231A1A2E' stroke-width='3'/%3E%3Ccircle cx='22' cy='22' r='7' fill='%23FFD23F' stroke='%231A1A2E' stroke-width='3'/%3E%3Ccircle cx='66' cy='17' r='7' fill='%23E5383B' stroke='%231A1A2E' stroke-width='3'/%3E%3Ccircle cx='108' cy='10' r='7' fill='%235BC0EB' stroke='%231A1A2E' stroke-width='3'/%3E%3C/svg%3E") repeat-x; z-index: 4; pointer-events: none; }
+  body.xmas::before { background-color: #0F4D3A; z-index: 5; }
+  body.xmas .screen { padding-top: 50px; }
+  body.xmas #aim { padding-top: 0; }
+  body.xmas #aimTop { padding-top: 46px; }
+  body.xmas #aim.globe #aimTop { padding-top: 38px; }
+  body.xmas #aim.globe #globe { width: max(110px, min(250px, calc(100vh - 394px))); width: max(110px, min(250px, calc(100dvh - 394px))); }
+  body.xmas #exitBtn { top: calc(34px + env(safe-area-inset-top)); }
+  body.xmas #reveal { padding-top: 42px; }
+  body.xmas .sign { position: relative; margin-top: 8px; }
+  body.xmas .sign::before, body.xmas #dailyCard::before, body.xmas #shots::before, body.xmas #finScores::before { content: ''; position: absolute; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -4 244 46' preserveAspectRatio='none'%3E%3Cpath d='M6 20 C6 8 18 2 34 4 C60 -2 90 6 120 3 C160 -2 200 6 226 6 C238 8 240 18 234 24 C230 30 222 28 220 22 C216 34 204 36 200 24 C194 30 180 30 176 22 C170 40 152 40 150 24 C140 30 120 30 114 22 C108 34 92 36 88 24 C80 30 62 30 58 22 C52 38 36 38 34 24 C26 30 10 32 6 20 Z' fill='%23fff' stroke='%231A1A2E' stroke-width='3' stroke-linejoin='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat; pointer-events: none; z-index: 1; }
+  body.xmas .sign::before { left: -8px; top: -15px; width: calc(100% - 20px); height: 42px; }
+  body.xmas #dailyCard, body.xmas #shots, body.xmas #finScores { position: relative; padding-top: 24px; margin-top: 8px; }
+  body.xmas #dailyCard::before, body.xmas #shots::before, body.xmas #finScores::before { left: 10px; right: 10px; top: -15px; height: 32px; }
+  body.xmas .sign i { width: 12px; box-sizing: border-box; border: 3px solid var(--line); border-top: 0; background: repeating-linear-gradient(-45deg, #E5383B 0 6px, #fff 6px 12px); }
+  body.xmas #quip { background: var(--accent); color: #1A1A2E; border: 3px solid var(--line); }
+  #revProg { display: flex; align-items: center; gap: 7px; height: 44px; margin-bottom: -8px; flex: none; font-size: 13px; font-weight: 700; }
+  #revProg i { width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--line); box-sizing: border-box; position: relative; }
+  #revProg i.good { background: #4ade80; } #revProg i.ok { background: #fff; } #revProg i.poor { background: #FF5A3C; } #revProg i.done { background: var(--line); }
+  body.xmas #revProg i { border-radius: 50%; }
+  body.xmas #revProg i:not(.good):not(.ok):not(.poor):not(.done) { background: #1B6B52; }
+  body.xmas #revProg i::before { content: ''; position: absolute; top: -7px; left: 50%; margin-left: -4px; width: 4px; height: 3px; background: #FFD23F; border: 2px solid var(--line); border-radius: 2px; }
+  #advent { display: flex; flex-direction: column; gap: 6px; }
+  #advent .doors { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; }
+  #advent .doors b { height: 32px; border-radius: 8px; border: 2px solid var(--line); background: #fff; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+  #advent .doors b.open { background: #FFD23F; } #advent .doors b.missed { background: #ddd; color: #666; } #advent .doors b.eve { background: #E5383B; } #advent .doors b.now { border-width: 4px; border-color: #B3261E; }
   #rotate { display: none; position: fixed; inset: 0; background: var(--bg); z-index: 9; align-items: center;
     justify-content: center; text-align: center; padding: 20px; font-size: 20px; }
   @media (orientation: landscape) and (max-height: 520px) { #rotate { display: flex; } }
@@ -145,7 +180,7 @@
 <section class="screen on" id="home">
   <div class="grow"></div>
   <div class="sign"><h1><span>Yonder</span></h1><i></i></div>
-  <p>We name a place. You turn the <b style="color:var(--text)">top edge of your phone</b> to face it, then tilt down for how far away it is.</p>
+  <p id="homeIntro">We name a place. You turn the <b>top edge of your phone</b> to face it, then tilt down for how far away it is.</p>
   <div class="card" id="dailyCard">
     <div class="tag" id="dailyTag"></div>
     <p class="small" id="dailyInfo">Five targets, the same for everyone, one go a day. Played in Map mode.</p>
@@ -247,6 +282,7 @@
 
 <!-- REVEAL -->
 <section class="screen" id="reveal">
+  <div id="revProg"></div>
   <div id="revTitle"></div>
   <p id="revFact"></p>
   <div class="card" id="shots"></div>
@@ -348,25 +384,44 @@ const SPECIALS = [
 ];
 
 // ---------- daily five: same targets for everyone, picked from the date ----------
+// Christmas: on from 1 to 26 December by the phone's date. Add ?xmas=1 or ?xmas=0 to the address to force it on or off.
+const XMAS = (() => { try { const q = new URLSearchParams(location.search).get('xmas'); if (q != null) return q !== '0'; } catch (e) {} const d = new Date(); return d.getMonth() === 11 && d.getDate() <= 26; })();
+if (XMAS) { document.body.classList.add('xmas'); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = '#0F4D3A'; }
+const FESTIVE = [
+  ['Rovaniemi, Lapland', 66.50, 25.73, 'Santa\u2019s official home town, right on the Arctic Circle'],
+  ['Korvatunturi, Lapland', 68.07, 29.32, 'The Finnish fell where Santa is said to live'],
+  ['Bethlehem', 31.70, 35.20, 'Where the Christmas story is set'],
+  ['Nazareth', 32.70, 35.30],
+  ['Christmas Island', -10.45, 105.69, 'In the Indian Ocean; named on Christmas Day 1643'],
+  ['Kiritimati (Christmas Island), Kiribati', 1.87, -157.43, 'A Pacific atoll that is among the first places to reach Christmas Day'],
+  ['North Pole, Alaska', 64.75, -147.35, 'A real town near Fairbanks. Not the actual pole'],
+  ['Santa Claus, Indiana', 38.12, -86.91, 'A real town in the USA'],
+  ['Nuremberg', 49.45, 11.08, 'Home of one of the oldest Christmas markets'],
+  ['Oberndorf, Austria', 47.95, 12.94, 'Where Silent Night was first sung, in 1818'],
+  ['Demre, Turkey', 36.24, 29.98, 'Ancient Myra, where the real St Nicholas was bishop'],
+  ['Troms\u00f8', 69.65, 18.96, 'Arctic Norway, dark all day at Christmas'],
+  ['Bondi Beach, Sydney', -33.89, 151.27, 'Christmas on the beach, in midsummer'],
+].map(([name, lat, lon, hint]) => ({ kind: 'place', name, lat, lon, tags: 'f', hint }));
 const THEMES = [ // indexed by weekday, 0 = Sunday
   { name: 'Extreme Sunday', tag: 'x' }, { name: 'Capitals Monday', tag: 'c' }, { name: 'Landmark Tuesday', tag: 'l' },
   { name: 'Wild Wednesday', tag: 'w' }, { name: 'Island Thursday', tag: 'i' }, { name: 'Mystery Friday', tag: '' }, { name: 'Space Saturday', tag: 's' },
 ];
 function today() { // day number (launch day = 1) and theme, by the phone's local date
   const d = new Date();
-  return { n: Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 11, 18)) / 864e5) + 1, theme: THEMES[d.getDay()] };
+  return { n: Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 11, 18)) / 864e5) + 1, theme: d.getMonth() === 11 && d.getDate() === 24 ? { name: 'Santa\u2019s Route', tag: 'f' } : d.getMonth() === 11 && d.getDate() === 25 ? { name: 'Christmas Day', tag: 'f' } : THEMES[d.getDay()] };
 }
 function dailyTargets(t) {
   let a = (t.n * 2654435761) >>> 0; // mulberry32, seeded by the day number so every phone agrees
   const rnd = () => { a = (a + 0x6D2B79F5) >>> 0; let x = Math.imul(a ^ (a >>> 15), 1 | a); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
   const mix = arr => { arr = arr.slice(); for (let i = arr.length - 1; i > 0; i--) { const j = rnd() * (i + 1) | 0; [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
-  const tag = t.theme.tag, pool = tag ? PLACES.filter(p => p.tags.includes(tag)) : PLACES;
+  const tag = t.theme.tag, pool = tag === 'f' ? FESTIVE : tag ? PLACES.filter(p => p.tags.includes(tag)) : PLACES;
   let picks;
-  if (tag === 's') picks = [mix(SPECIALS.slice(0, 2))[0]].concat(mix(pool).slice(0, ROUNDS - 1));        // Sun or Moon + four space places
+  if (t.theme.name === 'Santa\u2019s Route') picks = [SPECIALS[3]].concat(mix(pool).slice(0, ROUNDS - 1));          // the sleigh sets off from the North Pole
+  else if (tag === 's') picks = [mix(SPECIALS.slice(0, 2))[0]].concat(mix(pool).slice(0, ROUNDS - 1));        // Sun or Moon + four space places
   else if (tag === 'x') picks = mix(pool.concat(SPECIALS.slice(2))).slice(0, ROUNDS);                    // poles and the centre join in
   else if (!tag) picks = [mix(SPECIALS)[0]].concat(mix(pool).slice(0, ROUNDS - 1));
   else picks = mix(pool).slice(0, ROUNDS);
-  return mix(picks);
+  return t.theme.name === 'Santa\u2019s Route' ? picks : mix(picks);
 }
 const markEmoji = p => p >= 900 ? '🎯' : p >= 650 ? '🟢' : p >= 400 ? '🟡' : p >= 150 ? '🟠' : '🔴';
 function dailyResult() { // today's finished daily, if any
@@ -401,7 +456,7 @@ function rankInfo(log = dailyLog()) {
   return { played: sc.length, idx, name: RANKS[idx][0], form: Math.round(form), next, progress: next ? (peak - RANKS[idx][1]) / (next[1] - RANKS[idx][1]) : 1 };
 }
 function shareText(r) {
-  return 'Yonder #' + r.n + ' · ' + r.theme + '\n' + r.score.toLocaleString('en') + ' / ' + (ROUNDS * 1000).toLocaleString('en') + (streakInfo().streak > 1 ? ' · 🔥' + streakInfo().streak : '') + '\n' +
+  return 'Yonder #' + r.n + ' · ' + r.theme + '\n' + r.score.toLocaleString('en') + ' / ' + (ROUNDS * 1000).toLocaleString('en') + (streakInfo().streak > 1 ? ' · 🔥' + streakInfo().streak : '') + (XMAS ? ' 🎄' : '') + '\n' +
     r.marks.map(m => markEmoji(m.p)).join('') + '\n' + location.origin + location.pathname;
 }
 async function shareDaily(btn) {
@@ -496,7 +551,7 @@ function pointedAt(v) {
   if (altOf(v) > 3) return 'up into the sky';
   const L = landOf(v); if (!L) return 'along the ground, at somewhere close by';
   const here = ecef(L.lat, L.lon); let best = null, bd = 1e9;
-  for (const q of PLACES.concat(SPECIALS.filter(o => o.kind === 'place'))) { const d = angle(here, ecef(q.lat, q.lon)) * D * EARTH; if (d < bd) { bd = d; best = q; } }
+  for (const q of PLACES.concat(SPECIALS.filter(o => o.kind === 'place'), XMAS ? FESTIVE : [])) { const d = angle(here, ecef(q.lat, q.lon)) * D * EARTH; if (d < bd) { bd = d; best = q; } }
   const nm = best.name.replace(/^The /, 'the ');
   return bd < 600 ? 'roughly at ' + nm : (isLand(L.lat, L.lon) ? 'on land, ' : 'out at sea, ') + kmRound(bd) + ' from ' + nm;
 }
@@ -658,7 +713,7 @@ function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.ra
 function newGame() {
   if (daily) G.targets = dailyTargets(today());
   else {
-    const far = PLACES.filter(p => centralAngle(p) > 0.5); // skip anything within ~50 km
+    const far = PLACES.concat(XMAS ? FESTIVE : []).filter(p => centralAngle(p) > 0.5); // skip anything within ~50 km
     const picks = shuffle(far.slice()).slice(0, mapStyle ? ROUNDS : ROUNDS - 1);
     if (!mapStyle) picks.push(shuffle(SPECIALS.slice())[0]); // the Sun, Moon and so on aren't on a flat map
     G.targets = shuffle(picks);
@@ -697,6 +752,16 @@ function resumeGame() {
 const BESTKEY = m => m ? 'thataway-best-map' : 'thataway-best';
 function showBest() { try { const b = +localStorage.getItem(BESTKEY(mapStyle)); $('best').textContent = b ? 'Best ' + b.toLocaleString('en') : ''; } catch (e) {} }
 mapStyle = true; try { mapStyle = localStorage.getItem('thataway-mode') !== 'globe'; } catch (e) {} // Map mode unless the player has picked Globe themselves
+// Advent doors on the daily card: one per day up to Christmas Eve, gold once that day's five has been played
+function adventHtml(t, doneToday) {
+  const d = new Date(), day = d.getDate(); if (!XMAS || d.getMonth() !== 11 || day > 24) return '';
+  let log = {}; try { log = JSON.parse(localStorage.getItem('thataway-daily-log') || '{}'); } catch (e) {}
+  const start = Math.max(1, Math.min(17, day - 2)); let doors = '';
+  for (let k = start; k < start + 8; k++) { const played = !!log[t.n - (day - k)] || (k === day && doneToday);
+    doors += '<b class="' + (played ? 'open' : k < day && t.n - (day - k) >= 1 ? 'missed' : k === 24 ? 'eve' : '') + (k === day && !played ? ' now' : '') + '">' + k + '</b>'; }
+  return '<div id="advent"><div class="metaline"><span><b>Advent doors</b></span><span class="small">' + (day === 24 ? 'Christmas Eve' : (25 - day) + ' sleeps to go') + '</span></div><div class="doors">' + doors + '</div></div>';
+}
+if (XMAS) $('homeIntro').insertAdjacentText('beforeend', ' Santa does this every year without a phone.');
 function refreshHome() {
   document.querySelectorAll('#styleSeg button').forEach(o => o.classList.toggle('sel', (o.dataset.m === 'map') === mapStyle));
   $('styleInfo').textContent = mapStyle ? 'Map mode: direction as it looks on a flat map, distance as it really is.' : 'Globe mode: the true direction, straight through the Earth. Harder. (The Daily Five is always Map mode.)';
@@ -711,6 +776,7 @@ function refreshHome() {
   if (rk.idx >= 0) meta += '<div class="metaline"><span>🧭 <b>' + rk.name + '</b></span><span class="small">avg ' + num(rk.form) + '</span></div>' +
     (rk.next ? '<div class="bar"><i style="width:' + Math.round(Math.max(.04, rk.progress) * 100) + '%"></i></div><p class="small">' + esc(rk.next[0]) + ' at a ' + num(rk.next[1]) + ' average over 5 dailies</p>' : '<p class="small">Top rank reached.</p>');
   else if (rk.played > 0) meta += '<p class="small">🧭 ' + (RANK_AFTER - rk.played) + ' more ' + (RANK_AFTER - rk.played === 1 ? 'daily' : 'dailies') + ' to earn your first rank</p>';
+  meta = adventHtml(t, !!done) + meta;
   $('dailyMeta').innerHTML = meta; $('dailyMeta').style.display = meta ? '' : 'none';
   $('dailyDone').style.display = done ? '' : 'none';
   if (done) {
@@ -781,7 +847,8 @@ function drawGlobe() {
   const foot = proj([0, 0, 1]), head = proj([0, 0, 1.2]);
   x.strokeStyle = INK; x.lineWidth = 5; x.beginPath(); x.moveTo(foot[0], foot[1]); x.lineTo(head[0], head[1]); x.stroke();
   x.fillStyle = INK; x.beginPath(); x.arc(head[0], head[1], 10, 0, 7); x.fill();
-  x.textAlign = 'left'; x.font = '700 22px Figtree, system-ui'; x.fillText('You', head[0] + 16, head[1]);
+  x.textAlign = 'left'; x.font = '700 22px Figtree, system-ui'; x.fillText('You', head[0] + (XMAS ? 28 : 16), head[1]);
+  if (XMAS) santaHat(x, head[0], head[1], 10);
   // the target
   const t = globeTarget, tp = proj(toLocal(ecef(t.lat, t.lon))), back = tp[2] >= 0;
   x.strokeStyle = INK; x.lineWidth = 4; x.fillStyle = back ? 'rgba(74,222,128,.35)' : '#4ade80';
@@ -879,6 +946,15 @@ const QUIPS = [
   [140, ['Way off. Was the phone upside down?', 'You\u2019ve discovered a new place. It isn\u2019t this one.', 'Not even the right half of the world.']],
   [181, ['Almost exactly backwards. Impressive, in its way.', 'Turn around. No, all the way round.', 'Perfect aim, wrong side of the planet.']]
 ];
+const QUIPS_XMAS = [
+  [5, ['Bullseye. Santa wants you on navigation.', 'Dead on. The elves are impressed.']],
+  [15, ['Close. Rudolph would have found it with his eyes shut.', 'A whisker out. Still on the nice list.']],
+  [30, ['Right street, wrong chimney.', 'Not bad. The sleigh would need a small detour.']],
+  [50, ['Right general direction. The reindeer are muttering.', 'Lukewarm, like a mince pie left out for Santa.']],
+  [90, ['Bold guess. That present is going to the wrong house.', 'Somewhere, an elf just sighed.']],
+  [140, ['Way off. Did you follow the wrong star?', 'That\u2019s how presents turn up in July.']],
+  [181, ['Almost exactly backwards. Straight to the naughty list.', 'Turn the sleigh around. All the way round.']]
+];
 function quip(err, shot, truth, seed) {
   const sa = altOf(shot), ta = altOf(truth);
   if (err >= 30 && err < 140) {
@@ -891,7 +967,7 @@ function quip(err, shot, truth, seed) {
       if (Math.abs(sa - ta) < 10) return 'The tilt was spot on. The compass bit, less so.';
     }
   }
-  const pool = QUIPS.find(q => err < q[0])[1];
+  const pool = (XMAS ? QUIPS_XMAS : QUIPS).find(q => err < q[0])[1];
   return pool[(seed + Math.round(err)) % pool.length];
 }
 // Globe mode: did they aim where a flat map says, when the globe says something quite different?
@@ -911,6 +987,11 @@ function roundQuip(truth) {
   return G.players[1 - w].name + ': ' + quip(errs[1 - w], G.shots[1 - w].vec, truth, G.round);
 }
 
+function santaHat(x, hx, hy, r) { // sits on a head drawn at (hx, hy) with radius r
+  const k = r / 10, P = (a, b) => [hx + a * k, hy + b * k]; x.save(); x.lineJoin = 'round'; x.strokeStyle = INK; x.lineWidth = Math.max(2, 2.5 * k);
+  x.fillStyle = '#E5383B'; x.beginPath(); x.moveTo(...P(-11, -4)); x.bezierCurveTo(...P(-10, -22), ...P(4, -28), ...P(18, -18)); x.bezierCurveTo(...P(10, -18), ...P(10, -10), ...P(11, -4)); x.closePath(); x.fill(); x.stroke();
+  x.fillStyle = '#fff'; x.beginPath(); x.rect(...P(-14, -8), 28 * k, 7 * k); x.fill(); x.stroke(); x.beginPath(); x.arc(...P(20, -17), 5 * k, 0, 7); x.fill(); x.stroke(); x.restore();
+}
 // Side-on slice of the Earth: you on top, the place on the rim, straight lines through the ground.
 function drawSlice(t, truth) {
   const c = $('slice'), ok = t.kind === 'place' || t.kind === 'centre';
@@ -925,6 +1006,7 @@ function drawSlice(t, truth) {
   const rim = (deg, side, r) => [cx + side * (r || RR) * Math.sin(deg * D), cy - (r || RR) * Math.cos(deg * D)];
   x.clearRect(0, 0, W, H); x.lineCap = 'round'; x.lineJoin = 'round';
   x.fillStyle = '#2456E0'; x.strokeStyle = INK; x.lineWidth = 6; x.beginPath(); x.arc(cx, cy, RR, 0, 7); x.fill(); x.stroke();
+  if (XMAS) { x.save(); x.beginPath(); x.arc(cx, cy, RR - 3, 0, 7); x.clip(); x.fillStyle = '#fff'; x.lineWidth = 4; x.beginPath(); x.arc(cx, cy - RR - 150, 190, 0, 7); x.fill(); x.stroke(); x.restore(); } // a snowy cap
   const line = (to, color, w) => { x.strokeStyle = INK; x.lineWidth = w + 6; x.beginPath(); x.moveTo(top[0], top[1]); x.lineTo(to[0], to[1]); x.stroke();
     x.strokeStyle = color; x.lineWidth = w; x.beginPath(); x.moveTo(top[0], top[1]); x.lineTo(to[0], to[1]); x.stroke(); };
   const blob = (q, color, r) => { x.fillStyle = color; x.strokeStyle = INK; x.lineWidth = 4; x.beginPath(); x.arc(q[0], q[1], r, 0, 7); x.fill(); x.stroke(); };
@@ -937,7 +1019,8 @@ function drawSlice(t, truth) {
   ends.forEach((e, i) => line(e, COLORS[i], 5));
   ends.forEach((e, i) => blob(e, COLORS[i], 10));
   x.strokeStyle = INK; x.lineWidth = 6; x.beginPath(); x.moveTo(top[0], top[1]); x.lineTo(top[0], top[1] - 34); x.stroke(); blob([top[0], top[1] - 44], INK, 11);
-  x.font = '700 26px Figtree, system-ui'; x.textBaseline = 'middle'; x.fillStyle = INK; x.textAlign = 'left'; x.fillText('You', top[0] + 20, top[1] - 44);
+  x.font = '700 26px Figtree, system-ui'; x.textBaseline = 'middle'; x.textAlign = 'left'; x.lineWidth = 7; x.strokeStyle = '#fff'; x.strokeText('You', top[0] + (XMAS ? 34 : 20), top[1] - 44); x.fillStyle = INK; x.fillText('You', top[0] + (XMAS ? 34 : 20), top[1] - 44);
+  if (XMAS) santaHat(x, top[0], top[1] - 44, 11);
   const name = t.name.replace(/^The /, ''); let lx, ly, mid = false;
   if (t.kind === 'centre') { lx = cx; ly = cy + 36; mid = true; }
   else if (ca > 150) { lx = cx; ly = cy + RR + 30; mid = true; }
@@ -969,10 +1052,11 @@ function showReveal() {
       esc(nPlayers > 1 ? p.name : verdict(err)) + tags + '</b><span>' + (nPlayers > 1 ? verdict(err) + ' · ' : '') + 'You pointed ' + esc(pointedAt(s.vec)) + '. ' + missWords(s.vec, truth, t) +
       '.</span></div><div><div class="err">+' + pts + '</div><div class="pts">' + Math.round(err) + '° off</div></div></div>';
   }).join('');
+  $('revProg').innerHTML = Array.from({ length: ROUNDS }, (_, i) => { const m = G.marks[i]; return '<i' + (i > G.round ? '' : nPlayers > 1 || !m ? ' class="done"' : ' class="' + (m.p >= 650 ? 'good' : m.p >= 300 ? 'ok' : 'poor') + '"') + '></i>'; }).join('') + '<span>' + (G.round + 1) + ' of ' + ROUNDS + '</span>';
   $('quip').textContent = roundQuip(truth);
   drawSlice(t, truth); drawFlat(t);
   $('disc').style.display = $('discCap').style.display = isMap() && t.kind === 'place' ? 'none' : ''; // the radar shows real directions, so it sits out Map mode
-  $('nextBtn').textContent = G.round < ROUNDS - 1 ? 'Next target' : 'See final score';
+  $('nextBtn').textContent = G.round < ROUNDS - 1 ? (XMAS ? 'Next stop' : 'Next target') : 'See final score';
   show('reveal');
   // the round is scored, so a saved game picks up at the next round (or is over)
   if (G.round < ROUNDS - 1) saveGame('aim', { round: G.round + 1, turn: 0, shots: [], usedMap: false, secondShot: false, pending: null });
