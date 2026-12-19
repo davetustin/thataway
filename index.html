@@ -385,7 +385,7 @@ const SPECIALS = [
 
 // ---------- daily five: same targets for everyone, picked from the date ----------
 // Christmas: on from 1 to 26 December by the phone's date. Add ?xmas=1 or ?xmas=0 to the address to force it on or off.
-const XMAS = (() => { try { const q = new URLSearchParams(location.search).get('xmas'); if (q != null) return q !== '0'; } catch (e) {} const d = new Date(); return d.getMonth() === 11 && d.getDate() <= 26; })();
+const XMAS = (() => { try { const q = new URLSearchParams(location.search).get('xmas'); if (q != null) return q !== '0'; } catch (e) {} const d = new Date(); return d.getMonth() === 11; })();
 if (XMAS) { document.body.classList.add('xmas'); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = '#0F4D3A'; }
 const FESTIVE = [
   ['Rovaniemi, Lapland', 66.50, 25.73, 'Santa\u2019s official home town, right on the Arctic Circle'],
