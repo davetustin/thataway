@@ -145,10 +145,10 @@
 <section class="screen on" id="home">
   <div class="grow"></div>
   <div class="sign"><h1><span>Yonder</span></h1><i></i></div>
-  <p>We name a place. You point the <b style="color:var(--text)">top edge of your phone</b> straight at it, through the Earth itself.</p>
+  <p>We name a place. You turn the <b style="color:var(--text)">top edge of your phone</b> to face it, then tilt down for how far away it is.</p>
   <div class="card" id="dailyCard">
     <div class="tag" id="dailyTag"></div>
-    <p class="small" id="dailyInfo">Five targets, the same for everyone, one go a day.</p>
+    <p class="small" id="dailyInfo">Five targets, the same for everyone, one go a day. Played in Map mode.</p>
     <div id="dailyDone" style="display:none">
       <div id="dailyScore"></div>
       <div id="dailyMarks"></div>
@@ -159,8 +159,8 @@
   </div>
   <div class="tag" id="pracTag"><span>Practice · play all you like</span><span id="best"></span></div>
   <div class="seg" id="styleSeg">
-    <button data-m="map">Map · easier</button>
-    <button data-m="globe">Globe · real</button>
+    <button data-m="map">Map</button>
+    <button data-m="globe">Globe · harder</button>
   </div>
   <p class="small" id="styleInfo"></p>
   <div class="seg" id="modeSeg">
@@ -500,8 +500,8 @@ function pointedAt(v) {
   return bd < 600 ? 'roughly at ' + nm : (isLand(L.lat, L.lon) ? 'on land, ' : 'out at sea, ') + kmRound(bd) + ' from ' + nm;
 }
 // ---------- Map mode: "which way" is the direction on a flat (Mercator) map, "how far" is still the tilt ----------
-let mapStyle = false;                       // the practice toggle on the home screen
-const isMap = () => !daily && !!G.map;      // the Daily Five is always Globe mode
+let mapStyle = true;                        // the practice toggle on the home screen
+const isMap = () => daily || !!G.map;       // the Daily Five is always Map mode, so everyone's scores compare
 const merc = lat => Math.log(Math.tan(Math.PI / 4 + Math.max(-89.5, Math.min(89.5, lat)) * D / 2));
 const wrap180 = d => ((d + 540) % 360) - 180;
 const rhumbAz = t => (Math.atan2(wrap180(t.lon - me.lon) * D, merc(t.lat) - merc(me.lat)) / D + 360) % 360; // constant compass bearing = straight line on the map
@@ -695,10 +695,10 @@ function resumeGame() {
 }
 const BESTKEY = m => m ? 'thataway-best-map' : 'thataway-best';
 function showBest() { try { const b = +localStorage.getItem(BESTKEY(mapStyle)); $('best').textContent = b ? 'Best ' + b.toLocaleString('en') : ''; } catch (e) {} }
-try { const st = localStorage.getItem('thataway-style'); mapStyle = st ? st === 'map' : !localStorage.getItem('thataway-tut'); if (!st) localStorage.setItem('thataway-style', mapStyle ? 'map' : 'globe'); } catch (e) {} // brand-new players start on the easier Map mode
+mapStyle = true; try { mapStyle = localStorage.getItem('thataway-mode') !== 'globe'; } catch (e) {} // Map mode unless the player has picked Globe themselves
 function refreshHome() {
   document.querySelectorAll('#styleSeg button').forEach(o => o.classList.toggle('sel', (o.dataset.m === 'map') === mapStyle));
-  $('styleInfo').textContent = mapStyle ? 'Map mode: direction as it looks on a flat map, distance as it really is.' : 'Globe mode: point straight at it through the Earth. The real thing.';
+  $('styleInfo').textContent = mapStyle ? 'Map mode: direction as it looks on a flat map, distance as it really is.' : 'Globe mode: the true direction, straight through the Earth. Harder. (The Daily Five is always Map mode.)';
   document.querySelectorAll('#modeSeg button').forEach(o => o.classList.toggle('sel', +o.dataset.n === nPlayers));
   $('names').style.display = nPlayers > 1 ? '' : 'none';
   // daily card
@@ -814,8 +814,8 @@ function showAim(again) {
   if (again === true && usedMap && t.kind === 'place' && $('mapBox').style.display !== 'block') showGlobe(t); // e.g. resumed game
   $('aimWho').textContent = nPlayers > 1 ? p.name : '';
   $('aimWho').style.background = COLORS[G.turn]; $('aimWho').style.color = ON_COLOR[G.turn];
-  $('aimRound').textContent = (isMap() ? 'Map mode · ' : '') + (secondShot ? 'Second shot · point at' : 'Round ' + (G.round + 1) + ' of ' + ROUNDS + ' · point at');
-  $('aimNote').style.display = isMap() ? '' : 'none';
+  $('aimRound').textContent = (isMap() && t.kind === 'place' ? 'Map mode · ' : '') + (secondShot ? 'Second shot · point at' : 'Round ' + (G.round + 1) + ' of ' + ROUNDS + ' · point at');
+  $('aimNote').style.display = isMap() && t.kind === 'place' ? '' : 'none';
   $('aimName').textContent = t.name;
   $('aimHint').textContent = t.hint || '';
   $('lockTxt').textContent = 'LOCK IN'; $('lockSub').style.display = '';
@@ -970,7 +970,7 @@ function showReveal() {
   }).join('');
   $('quip').textContent = roundQuip(truth);
   drawSlice(t, truth); drawFlat(t);
-  $('disc').style.display = $('discCap').style.display = isMap() ? 'none' : ''; // the radar shows real directions, so it sits out Map mode
+  $('disc').style.display = $('discCap').style.display = isMap() && t.kind === 'place' ? 'none' : ''; // the radar shows real directions, so it sits out Map mode
   $('nextBtn').textContent = G.round < ROUNDS - 1 ? 'Next target' : 'See final score';
   show('reveal');
   // the round is scored, so a saved game picks up at the next round (or is over)
@@ -1050,15 +1050,20 @@ function begin() {
 function startTut() {
   const far = ['Tokyo', 'New York', 'Sydney', 'Cape Town', 'Rio de Janeiro'].map(n => PLACES.find(p => p.name === n))
     .find(p => { const a = centralAngle(p); return a > 55 && a < 125; }) || PLACES[0];
+  const mapTut = daily || mapStyle, way = compassWord(rhumbAz(far)), dist = kmRound(centralAngle(far) * D * EARTH);
+  const hintLine = ' Stuck? The globe hint shows where it is on the planet, and you can take a second shot — each costs 30% of the round.';
   tutSteps = [
     { title: 'Your phone is the pointer', dir: () => [0, 1, 0],
-      text: 'Hold it flat, like a TV remote. The top edge is what you aim with. Try it: point at the horizon, due north. Swing the phone until the green ring sits in the middle.' },
-    { title: 'Now point straight down', dir: () => [0, 0, -1],
-      text: 'Tip the top edge down until it aims at your feet. That\u2019s the centre of the Earth.' },
-    { title: 'Far away means down', dir: () => targetDir(far),
+      text: 'Hold it flat, like a TV remote. The top edge is what you aim with. Try it: point level, due north. Swing the phone until the green ring sits in the middle.' },
+    { title: 'Tilt means how far', dir: () => [0, 0, -1],
+      text: 'Level is for places close by. The further away a place is, the further down you tilt. Straight down is the far side of the world. Try it: tip the top edge down until it aims at your feet.' },
+    mapTut ? { title: 'Which way, then how far', dir: () => mapDir(far),
+      text: 'Picture a flat map. ' + far.name + ' is ' + way + ' of you, so turn to face ' + way + '. It\u2019s about ' + dist + ' away, so tilt down until the ring sits in the middle.' }
+    : { title: 'Far away means down', dir: () => targetDir(far),
       text: far.name + ' isn\u2019t out past the horizon. The Earth curves away beneath you, so the straight line to it goes down through the ground. The further away a place is, the steeper down you point. Find it with the ring.' },
     { title: 'That\u2019s the game', end: true,
-      text: 'From here there\u2019s no ring to guide you. Ask two things: which way is it, and how far? Turn for the first, tilt down for the second. Stuck? The globe hint shows where it is on the planet, and you can take a second shot — each costs 30% of the round.' },
+      text: (mapTut ? 'From here there\u2019s no ring to guide you. Ask two things every time: which way is it on a map, and how far away? Turn for the first, tilt down for the second.'
+        : 'From here there\u2019s no ring to guide you. In Globe mode you point straight at the place through the Earth, so the direction is the true one, not the one a flat map suggests.') + hintLine },
   ];
   tutI = 0; setTut(); show('tut'); requestAnimationFrame(tutLoop);
 }
@@ -1142,7 +1147,7 @@ $('againBtn').onclick = () => newGame();
 $('shareBtn').onclick = () => shareDaily($('shareBtn'));
 
 // ---------- home & setup ----------
-document.querySelectorAll('#styleSeg button').forEach(b => b.onclick = () => { mapStyle = b.dataset.m === 'map'; try { localStorage.setItem('thataway-style', mapStyle ? 'map' : 'globe'); } catch (e) {} refreshHome(); });
+document.querySelectorAll('#styleSeg button').forEach(b => b.onclick = () => { mapStyle = b.dataset.m === 'map'; try { localStorage.setItem('thataway-mode', mapStyle ? 'map' : 'globe'); } catch (e) {} refreshHome(); });
 document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => {
   nPlayers = +b.dataset.n; refreshHome();
 });
