@@ -754,9 +754,12 @@ function drawFlat(t) {
   const label = (q, txt, below) => { const px = X(q.lon), py = Math.max(18, Math.min(H - 18, Y(q.lat) + (below ? 32 : -30))), w = x.measureText(txt).width; x.textAlign = 'center'; const lx = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, px)); x.strokeText(txt, lx, py); x.fillText(txt, lx, py); };
   const tight = Math.hypot(X(t.lon) - X(me.lon), Y(t.lat) - Y(me.lat)) < 90, meLow = Y(me.lat) >= Y(t.lat); // keep the two names apart when the place is close
   label(me, 'You', tight && meLow); label(t, t.name.replace(/^The /, ''), tight && !meLow);
+  const pxLen = q => Math.hypot(wrap180(q.lon - me.lon) / 360 * W, Y(q.lat) - Y(me.lat)), kmTo = q => angle(ecef(q.lat, q.lon), here) * D * EARTH;
+  const fooled = G.shots.some(sh => { const L = landOf(sh.vec); if (!L) return false; const a = pxLen(L) / pxLen(t), b = kmTo(L) / kmTo(t); return (a > 1.1 && b < 1) || (a < .9 && b > 1); });  // line looks longer but is really shorter, or the reverse
   const real = compassWord(azOf(targetDir(t))), flat = compassWord(rhumbAz(t)), differ = Math.abs(wrap180(azOf(targetDir(t)) - rhumbAz(t))) >= 20, nm = t.name.replace(/^The /, 'the ');
   $('flatCap').textContent = map ? 'Green is the straight line on the map. Map mode scores that direction, with the real distance. ' + (differ ? 'The dotted curve is the real shortest route: on a globe, ' + nm + ' is actually ' + real + '.' + (gc(t).some(q => Math.abs(q.lat) > 83) ? ' It runs off the top of the map, over the Arctic, and comes back down.' : '') : 'Here the real shortest route (dotted) runs almost the same way.')
     : 'Green is the real shortest route. ' + (differ ? 'It looks bent because flat maps stretch the world: the map says ' + flat + ' (dotted), the globe says ' + real + '.' : 'Here a flat map (dotted) agrees with the globe.');
+  if (fooled) $('flatCap').textContent += ' Don\u2019t judge distance by the length of the lines: a flat map stretches everything near the poles, so lines up there look longer than they really are.';
 }
 
 const turnOff = (shot, truth) => Math.abs(altOf(shot)) < 75 && Math.abs(altOf(truth)) < 75 ? ((azOf(shot) - azOf(truth) + 540) % 360) - 180 : null;
