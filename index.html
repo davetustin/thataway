@@ -124,7 +124,8 @@
   .shot:last-child { border-bottom: 0; }
   .dot { width: 16px; height: 16px; border-radius: 50%; flex: none; border: 2px solid var(--line); }
   .shot .who { flex: 1; }
-  .shot .who b { display: block; font-size: 17px; }
+  .shot .who b { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 17px; }
+  .shot .who .badge { margin-left: 0; vertical-align: 0; white-space: nowrap; font-size: 11px; }
   .shot .who span { font-size: 13px; color: var(--dim); }
   .shot .err { font-family: var(--display); font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
   .shot .pts { font-size: 13px; font-weight: 700; color: var(--dim); text-align: right; white-space: nowrap; }
@@ -736,9 +737,10 @@ function drawFlat(t) {
   }
   x.lineCap = 'round'; x.lineJoin = 'round';
   const path = (pts, color, w, dash) => { for (const pass of [[INK, w + 5], [color, w]]) { x.strokeStyle = pass[0]; x.lineWidth = pass[1]; x.setLineDash(dash || []);
-      x.beginPath(); let prev = null; for (const q of pts) { const px = X(q.lon), py = Y(q.lat); if (prev == null || Math.abs(px - prev) > W / 2) x.moveTo(px, py); else x.lineTo(px, py); prev = px; } x.stroke(); } x.setLineDash([]); };
+      x.beginPath(); let prev = null; for (const q of pts) { if (Math.abs(q.lat) > 83) { prev = null; continue; }                // off the top or bottom of the map: lift the pen
+        const px = X(q.lon), py = Y(q.lat); if (prev == null || Math.abs(px - prev) > W / 2) x.moveTo(px, py); else x.lineTo(px, py); prev = px; } x.stroke(); } x.setLineDash([]); };
   const here = ecef(me.lat, me.lon), toLL = p => ({ lat: Math.asin(Math.max(-1, Math.min(1, p[2]))) / D, lon: Math.atan2(p[1], p[0]) / D });
-  const gc = to => { const b = ecef(to.lat, to.lon), pts = []; for (let i = 0; i <= 60; i++) { const f = i / 60; pts.push(toLL(unit([here[0] + (b[0] - here[0]) * f, here[1] + (b[1] - here[1]) * f, here[2] + (b[2] - here[2]) * f]))); } return pts; };
+  const gc = to => { const b = ecef(to.lat, to.lon), pts = []; for (let i = 0; i <= 240; i++) { const f = i / 240; pts.push(toLL(unit([here[0] + (b[0] - here[0]) * f, here[1] + (b[1] - here[1]) * f, here[2] + (b[2] - here[2]) * f]))); } return pts; };
   const straight = to => { const dl = wrap180(to.lon - me.lon), a = merc(me.lat), b = merc(to.lat), pts = []; for (let i = 0; i <= 40; i++) { const f = i / 40; pts.push({ lat: (2 * Math.atan(Math.exp(a + (b - a) * f)) - Math.PI / 2) / D, lon: me.lon + dl * f }); } return pts; };
   const draw = map ? straight : gc, other = map ? gc : straight;
   path(other(t), '#FFD23F', 5, [1, 15]);                 // the other way of looking at it, dashed
@@ -753,7 +755,7 @@ function drawFlat(t) {
   const tight = Math.hypot(X(t.lon) - X(me.lon), Y(t.lat) - Y(me.lat)) < 90, meLow = Y(me.lat) >= Y(t.lat); // keep the two names apart when the place is close
   label(me, 'You', tight && meLow); label(t, t.name.replace(/^The /, ''), tight && !meLow);
   const real = compassWord(azOf(targetDir(t))), flat = compassWord(rhumbAz(t)), differ = Math.abs(wrap180(azOf(targetDir(t)) - rhumbAz(t))) >= 20, nm = t.name.replace(/^The /, 'the ');
-  $('flatCap').textContent = map ? 'Green is the straight line on the map. Map mode scores that direction, with the real distance. ' + (differ ? 'The dotted curve is the real shortest route: on a globe, ' + nm + ' is actually ' + real + '.' : 'Here the real shortest route (dotted) runs almost the same way.')
+  $('flatCap').textContent = map ? 'Green is the straight line on the map. Map mode scores that direction, with the real distance. ' + (differ ? 'The dotted curve is the real shortest route: on a globe, ' + nm + ' is actually ' + real + '.' + (gc(t).some(q => Math.abs(q.lat) > 83) ? ' It runs off the top of the map, over the Arctic, and comes back down.' : '') : 'Here the real shortest route (dotted) runs almost the same way.')
     : 'Green is the real shortest route. ' + (differ ? 'It looks bent because flat maps stretch the world: the map says ' + flat + ' (dotted), the globe says ' + real + '.' : 'Here a flat map (dotted) agrees with the globe.');
 }
 
