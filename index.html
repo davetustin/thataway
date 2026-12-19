@@ -60,7 +60,8 @@
   #passName { padding: 4px 18px 8px; border: 3px solid var(--line); border-radius: 16px; box-shadow: 5px 5px 0 var(--line); transform: rotate(-2deg); }
   #aimName { font-family: var(--display); font-size: 46px; font-weight: 800; line-height: 1.05; margin: 10px 0 6px; letter-spacing: -1px; padding: 0 30px; }
   #aimHint { font-size: 15px; color: var(--dim); min-height: 20px; }
-  #aimRead { font-size: 17px; color: var(--text); margin-top: 14px; font-variant-numeric: tabular-nums; }
+  #aimRead { font-size: 17px; line-height: 1.35; color: var(--text); margin-top: 12px; font-variant-numeric: tabular-nums; min-height: 46px; }
+  #aimRead span { font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--dim); margin-right: 4px; }
   #mapBtn { width: auto; padding: 9px 16px; font-family: var(--body); font-size: 15px; font-weight: 700; margin-top: 14px; border-radius: 12px; box-shadow: 3px 3px 0 var(--line); }
   #mapBox { display: none; margin-top: 12px; border: 3px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--cream); }
   #mapBox p { font-size: 13px; padding: 0 10px 10px; }
@@ -74,8 +75,8 @@
   #aim.globe #aimHint { display: none; }
   #aim.globe #mapBox { margin-top: 8px; }
   #aim.globe #mapBox p { font-size: 12px; padding-bottom: 6px; }
-  #aim.globe #globe { width: max(110px, min(250px, calc(100vh - 345px))); width: max(110px, min(250px, calc(100dvh - 345px))); }
-  #aim.globe #aimRead { margin-top: 8px; font-size: 15px; }
+  #aim.globe #globe { width: max(110px, min(250px, calc(100vh - 370px))); width: max(110px, min(250px, calc(100dvh - 370px))); }
+  #aim.globe #aimRead { margin-top: 6px; font-size: 15px; min-height: 40px; }
   #aim.globe #lockBtn { min-height: 110px; margin-top: 6px; font-size: 28px; }
   #aim.globe #lockSub { display: none; }
   #exitBtn { display: none; position: fixed; top: calc(8px + env(safe-area-inset-top)); right: 10px; z-index: 5; width: 44px; height: 44px;
@@ -99,8 +100,9 @@
   .bar { height: 10px; background: var(--cream); border: 2px solid var(--line); border-radius: 5px; overflow: hidden; }
   .bar i { display: block; height: 100%; background: var(--blue); }
   #finExtra { color: var(--text); font-size: 17px; line-height: 1.5; }
+  #decErr small { font-size: 24px; letter-spacing: 0; }
   #decErr { font-family: var(--display); font-size: 84px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
-  .splitv { font-family: var(--display); font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; margin: 4px 0; }
+  .splitv { font-family: var(--display); font-size: 25px; line-height: 1.5; font-weight: 800; font-variant-numeric: tabular-nums; margin: 4px 0; }
   .badge { display: inline-block; font-size: 11px; border: 2px solid var(--line); border-radius: 6px; padding: 1px 6px; margin-left: 6px; color: var(--dim); font-weight: 600; vertical-align: 2px; }
   #lockBtn { flex: 1; min-height: 180px; width: auto; margin: 12px 22px calc(16px + env(safe-area-inset-bottom)) 16px; border-radius: 24px; box-shadow: 6px 6px 0 var(--line);
     font-size: 34px; letter-spacing: 1px; display: flex; align-items: center; justify-content: center;
@@ -120,7 +122,10 @@
   .shot .who b { display: block; font-size: 17px; }
   .shot .who span { font-size: 13px; color: var(--dim); }
   .shot .err { font-family: var(--display); font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
-  .shot .pts { font-size: 13px; font-weight: 700; color: var(--blue); text-align: right; }
+  .shot .pts { font-size: 13px; font-weight: 700; color: var(--dim); text-align: right; white-space: nowrap; }
+  .shot .err { color: var(--blue); text-align: right; }
+  #slice { width: 100%; max-width: 340px; aspect-ratio: 680 / 540; align-self: center; display: block; flex: none; }
+  #sliceCap { text-align: center; font-size: 14px; margin-top: -8px; }
   #disc, #tutDisc { width: 100%; max-width: 340px; aspect-ratio: 1; align-self: center; display: block; }
   #discCap, #tutCap { text-align: center; font-size: 15px; min-height: 22px; }
   #discCap, #tutCap { font-weight: 700; }
@@ -210,11 +215,11 @@
 
 <!-- DECIDE -->
 <section class="screen center" id="decide">
-  <div class="tag">Locked in · you were</div>
+  <div class="tag">Locked in · that’s worth</div>
   <div id="decErr"></div>
   <div class="row" id="decSplit" style="width:100%">
-    <div class="card"><div class="tag">Turn</div><div class="splitv" id="decTurn"></div><p class="small">left / right</p></div>
-    <div class="card"><div class="tag">Tilt</div><div class="splitv" id="decTilt"></div><p class="small">up / down</p></div>
+    <div class="card"><div class="tag">Which way</div><div class="splitv" id="decTurn"></div><p class="small" id="decTurnSub"></p></div>
+    <div class="card"><div class="tag">How far</div><div class="splitv" id="decTilt"></div><p class="small" id="decTiltSub"></p></div>
   </div>
   <p id="decPts"></p>
   <div style="height:12px"></div>
@@ -237,6 +242,8 @@
   <p id="revFact"></p>
   <div class="card" id="shots"></div>
   <div id="quip"></div>
+  <canvas id="slice" width="680" height="540"></canvas>
+  <p id="sliceCap">Side view of the Earth. The further away a place is, the steeper down you point.</p>
   <canvas id="disc" width="680" height="680"></canvas>
   <div id="discCap"></div>
   <button id="nextBtn">Next</button>
@@ -452,6 +459,48 @@ function describe(v) {
   const tilt = a < 3 ? 'level with the horizon' : a + '° ' + (alt > 0 ? 'above' : 'below') + ' the horizon';
   return compassName(azOf(v)) + ', ' + tilt;
 }
+// ---------- plain-words aiming: "which way" is the compass turn, "how far" is the tilt ----------
+const COMPASS8 = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
+const compassWord = az => COMPASS8[Math.round(az / 45) % 8];
+const reachKm = alt => 2 * Math.max(0, Math.min(90, -alt)) * D * EARTH; // a line tilted this far down comes out this far away over the surface
+const kmRound = n => (n < 950 ? Math.max(100, Math.round(n / 100) * 100) : Math.round(n / 500) * 500).toLocaleString('en') + ' km';
+const wayText = v => Math.abs(altOf(v)) > 85 ? '–' : compassWord(azOf(v));
+const farText = v => { const a = altOf(v); return a > 85 ? 'straight up' : a > 3 ? 'up into the sky' : a > -3 ? 'level · places close by' : a < -85 ? 'straight down · the far side of the world' : 'about ' + kmRound(reachKm(a)) + ' away'; };
+const plainAim = v => Math.abs(altOf(v)) > 85 ? farText(v).split(' ·')[0] : compassWord(azOf(v)) + ', ' + farText(v).replace(' · ', ', ');
+let landData = null;
+function isLand(lat, lon) {
+  if (!landData) { const c = document.createElement('canvas'); c.width = 360; c.height = 180; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fill(new Path2D(LAND)); landData = x.getImageData(0, 0, 360, 180).data; }
+  return landData[(Math.min(179, Math.max(0, Math.floor(90 - lat))) * 360 + Math.min(359, Math.max(0, Math.floor(lon + 180)))) * 4 + 3] > 127;
+}
+// where a line in this direction comes back out of the Earth (null if it never goes underground)
+function landing(v) {
+  const alt = altOf(v); if (alt > -1) return null;
+  const c = 2 * -alt * D, az = azOf(v) * D, la = me.lat * D;
+  const lat = Math.asin(Math.max(-1, Math.min(1, Math.sin(la) * Math.cos(c) + Math.cos(la) * Math.sin(c) * Math.cos(az))));
+  const lon = me.lon * D + Math.atan2(Math.sin(az) * Math.sin(c) * Math.cos(la), Math.cos(c) - Math.sin(la) * Math.sin(lat));
+  return { lat: lat / D, lon: ((lon / D + 540) % 360) - 180 };
+}
+function pointedAt(v) {
+  if (altOf(v) > 3) return 'up into the sky';
+  const L = landing(v); if (!L) return 'along the ground, at somewhere close by';
+  const here = ecef(L.lat, L.lon); let best = null, bd = 1e9;
+  for (const q of PLACES) { const d = angle(here, ecef(q.lat, q.lon)) * D * EARTH; if (d < bd) { bd = d; best = q; } }
+  const nm = best.name.replace(/^The /, 'the ');
+  return bd < 600 ? 'roughly at ' + nm : (isLand(L.lat, L.lon) ? 'on land, ' : 'out at sea, ') + kmRound(bd) + ' from ' + nm;
+}
+const turnOff = (shot, truth) => Math.abs(altOf(shot)) < 75 && Math.abs(altOf(truth)) < 75 ? ((azOf(shot) - azOf(truth) + 540) % 360) - 180 : null;
+const skyTarget = t => t.kind === 'sun' || t.kind === 'moon';
+// the miss in words, saying which way it was out (for the reveal)
+function missWords(shot, truth, t) {
+  const sa = altOf(shot), ta = altOf(truth), parts = [], turn = turnOff(shot, truth);
+  if (turn != null) { const m = Math.abs(turn); parts.push(m < 8 ? 'right direction' : (m < 25 ? 'a little' : m < 70 ? 'quite a way' : 'way') + ' too far ' + (turn > 0 ? 'right' : 'left')); }
+  if (skyTarget(t)) { const d = sa - ta, m = Math.abs(d); parts.push(m < 8 ? 'right height' : (m < 25 ? 'a little' : m < 50 ? 'quite a bit' : 'much') + ' too ' + (d > 0 ? 'high' : 'low')); }
+  else if (sa > 3) parts.push('aimed at the sky, not through the ground');
+  else { const dk = reachKm(sa) - reachKm(ta), m = Math.abs(dk); parts.push(m < 800 ? 'right distance' : (m < 3000 ? 'a little' : m < 7000 ? 'quite a bit' : 'much') + ' too ' + (dk > 0 ? 'far' : 'short')); }
+  const out = parts.join(', '); return out[0].toUpperCase() + out.slice(1);
+}
+const outWord = (m, a, b, c) => m < a ? 'Spot on' : m < b ? 'Close' : m < c ? 'A bit out' : 'Way out';
+
 const km = n => Math.round(n / 10) * 10 >= 1000 ? (Math.round(n / 10) * 10).toLocaleString('en') + ' km' : Math.round(n) + ' km';
 
 // ---------- sensors ----------
@@ -620,14 +669,12 @@ function toLocal(p) { // unit ECEF vector -> [east, north, up] in the player's f
           dot(p, ecef(me.lat, me.lon))];
 }
 function buildGlobeDots() {
-  const c = document.createElement('canvas'); c.width = 360; c.height = 180;
-  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fill(new Path2D(LAND));
-  const px = x.getImageData(0, 0, 360, 180).data, dots = [];
+  const dots = [];
   for (let lat = -87.5; lat <= 87.5; lat += 2.5) {
     const n = Math.max(1, Math.round(144 * Math.cos(lat * D)));
     for (let i = 0; i < n; i++) {
       const lon = -180 + 360 * (i + .5) / n;
-      if (px[(Math.min(179, Math.floor(90 - lat)) * 360 + Math.min(359, Math.floor(lon + 180))) * 4 + 3] > 127) dots.push(toLocal(ecef(lat, lon)));
+      if (isLand(lat, lon)) dots.push(toLocal(ecef(lat, lon)));
     }
   }
   return dots;
@@ -718,12 +765,15 @@ $('lockBtn').onclick = () => {
 };
 function showDecide() {
   const truth = targetDir(G.targets[G.round]), err = angle(pending, truth);
-  $('decErr').textContent = Math.round(err) + '° off';
-  // split the miss into compass turn and tilt, without saying which way
-  const turn = Math.abs(((azOf(pending) - azOf(truth) + 540) % 360) - 180);
-  $('decTurn').textContent = Math.abs(altOf(truth)) > 80 ? '–' : Math.round(turn) + '°';
-  $('decTilt').textContent = Math.round(Math.abs(altOf(pending) - altOf(truth))) + '°';
-  $('decPts').textContent = 'Worth ' + Math.round(points(err) * turnMult()) + ' points' + (usedMap ? ' (globe hint used)' : '') + '. Keep it, or have one more go for 30% less?';
+  const t = G.targets[G.round], pts = Math.round(points(err) * turnMult());
+  $('decErr').innerHTML = pts.toLocaleString('en') + '<small> points</small>';
+  // split the miss into "which way" (turn) and "how far" (tilt), in words, without saying which way it's out
+  const turn = turnOff(pending, truth), tilt = Math.abs(altOf(pending) - altOf(truth));
+  $('decTurn').textContent = turn == null ? '–' : outWord(Math.abs(turn), 8, 25, 70);
+  $('decTurnSub').textContent = turn == null ? 'no turn needed' : Math.round(Math.abs(turn)) + '° of turn out';
+  if (skyTarget(t) || altOf(pending) > 3) { $('decTilt').textContent = outWord(tilt, 8, 25, 50); $('decTiltSub').textContent = Math.round(tilt) + '° of tilt out'; }
+  else { const dk = Math.abs(reachKm(altOf(pending)) - reachKm(altOf(truth))); $('decTilt').textContent = outWord(dk, 800, 3000, 7000); $('decTiltSub').textContent = dk < 800 ? 'right distance' : 'about ' + kmRound(dk) + ' out'; }
+  $('decPts').textContent = 'You were ' + Math.round(err) + '° off' + (usedMap ? ' (globe hint used)' : '') + '. Keep it, or have one more go for 30% less?';
   show('decide'); saveGame('decide');
 }
 $('keepBtn').onclick = () => commit(pending);
@@ -776,11 +826,41 @@ function roundQuip(truth) {
   return G.players[1 - w].name + ': ' + quip(errs[1 - w], G.shots[1 - w].vec, truth, G.round);
 }
 
+// Side-on slice of the Earth: you on top, the place on the rim, straight lines through the ground.
+function drawSlice(t, truth) {
+  const c = $('slice'), ok = t.kind === 'place' || t.kind === 'centre';
+  c.style.display = $('sliceCap').style.display = ok ? '' : 'none'; if (!ok) return;
+  const x = c.getContext('2d'), W = c.width, H = c.height, cx = W / 2, cy = 300, RR = 200, top = [cx, cy - RR];
+  const rim = (deg, side, r) => [cx + side * (r || RR) * Math.sin(deg * D), cy - (r || RR) * Math.cos(deg * D)];
+  x.clearRect(0, 0, W, H); x.lineCap = 'round'; x.lineJoin = 'round';
+  x.fillStyle = '#2456E0'; x.strokeStyle = INK; x.lineWidth = 6; x.beginPath(); x.arc(cx, cy, RR, 0, 7); x.fill(); x.stroke();
+  const line = (to, color, w) => { x.strokeStyle = INK; x.lineWidth = w + 6; x.beginPath(); x.moveTo(top[0], top[1]); x.lineTo(to[0], to[1]); x.stroke();
+    x.strokeStyle = color; x.lineWidth = w; x.beginPath(); x.moveTo(top[0], top[1]); x.lineTo(to[0], to[1]); x.stroke(); };
+  const blob = (q, color, r) => { x.fillStyle = color; x.strokeStyle = INK; x.lineWidth = 4; x.beginPath(); x.arc(q[0], q[1], r, 0, 7); x.fill(); x.stroke(); };
+  const ca = t.kind === 'centre' ? 0 : centralAngle(t), tp = t.kind === 'centre' ? [cx, cy] : rim(ca, 1);
+  const ends = G.shots.map(s => { // each shot is drawn by its tilt; it goes on the far side if it faced away from the place
+    const sa = altOf(s.vec), turn = turnOff(s.vec, truth), side = turn != null && Math.abs(turn) > 90 ? -1 : 1;
+    return sa > -1 ? [top[0] + side * 110 * Math.cos(sa * D), top[1] - 110 * Math.sin(sa * D)] : rim(2 * -sa, side);
+  });
+  line(tp, '#4ade80', 14); blob(tp, '#4ade80', 17); // the true line, drawn wide so a shot on top of it still shows
+  ends.forEach((e, i) => line(e, COLORS[i], 5));
+  ends.forEach((e, i) => blob(e, COLORS[i], 10));
+  x.strokeStyle = INK; x.lineWidth = 6; x.beginPath(); x.moveTo(top[0], top[1]); x.lineTo(top[0], top[1] - 34); x.stroke(); blob([top[0], top[1] - 44], INK, 11);
+  x.font = '700 26px Figtree, system-ui'; x.textBaseline = 'middle'; x.fillStyle = INK; x.textAlign = 'left'; x.fillText('You', top[0] + 20, top[1] - 44);
+  const name = t.name.replace(/^The /, ''); let lx, ly, mid = false;
+  if (t.kind === 'centre') { lx = cx; ly = cy + 36; mid = true; }
+  else if (ca > 150) { lx = cx; ly = cy + RR + 30; mid = true; }
+  else if (ca < 14) { lx = tp[0] + 26; ly = tp[1] + 8; }
+  else { const lp = rim(ca, 1, RR + 26); lx = lp[0]; ly = lp[1]; }
+  x.textAlign = mid ? 'center' : 'left'; const room = mid ? W - 20 : W - lx - 6;
+  x.lineWidth = 7; x.strokeStyle = '#fff'; x.strokeText(name, lx, ly, room); x.fillStyle = INK; x.fillText(name, lx, ly, room);
+}
+
 let revealTarget = null;
 function showReveal() {
   const t = G.targets[G.round], truth = targetDir(t);
   revealTarget = t;
-  $('revTitle').innerHTML = esc(t.name) + '<br><b>' + describe(truth) + '</b>';
+  $('revTitle').innerHTML = esc(t.name) + '<br><b>' + plainAim(truth) + '</b>';
   let fact = '';
   if (t.kind === 'place') {
     const ca = centralAngle(t), surf = ca * D * EARTH, chord = 2 * EARTH * Math.sin(ca * D / 2), depth = EARTH * (1 - Math.cos(ca * D / 2));
@@ -795,10 +875,11 @@ function showReveal() {
     if (i === 0) G.marks[G.round] = { p: pts, e: Math.round(err) };
     const tags = (s.map ? '<span class="badge">globe</span>' : '') + (s.second ? '<span class="badge">2nd shot</span>' : '');
     return '<div class="shot"><div class="dot" style="background:' + COLORS[i] + '"></div><div class="who"><b>' +
-      esc(nPlayers > 1 ? p.name : verdict(err)) + tags + '</b><span>' + (nPlayers > 1 ? verdict(err) + ' · ' : '') + 'pointed ' + describe(s.vec) +
-      '</span></div><div><div class="err">' + Math.round(err) + '°</div><div class="pts">+' + pts + '</div></div></div>';
+      esc(nPlayers > 1 ? p.name : verdict(err)) + tags + '</b><span>' + (nPlayers > 1 ? verdict(err) + ' · ' : '') + 'You pointed ' + esc(pointedAt(s.vec)) + '. ' + missWords(s.vec, truth, t) +
+      '.</span></div><div><div class="err">+' + pts + '</div><div class="pts">' + Math.round(err) + '° off</div></div></div>';
   }).join('');
   $('quip').textContent = roundQuip(truth);
+  drawSlice(t, truth);
   $('nextBtn').textContent = G.round < ROUNDS - 1 ? 'Next target' : 'See final score';
   show('reveal');
   // the round is scored, so a saved game picks up at the next round (or is over)
@@ -884,9 +965,9 @@ function startTut() {
     { title: 'Now point straight down', dir: () => [0, 0, -1],
       text: 'Tip the top edge down until it aims at your feet. That\u2019s the centre of the Earth.' },
     { title: 'Far away means down', dir: () => targetDir(far),
-      text: far.name + ' isn\u2019t out past the horizon. The Earth curves away beneath you, so the straight line to it goes down through the ground. Find it with the ring.' },
+      text: far.name + ' isn\u2019t out past the horizon. The Earth curves away beneath you, so the straight line to it goes down through the ground. The further away a place is, the steeper down you point. Find it with the ring.' },
     { title: 'That\u2019s the game', end: true,
-      text: 'From here there\u2019s no ring to guide you. Work out where the place is, point, and lock in. Stuck? The globe hint shows where it is on the planet, and you can take a second shot — each costs 30% of the round.' },
+      text: 'From here there\u2019s no ring to guide you. Ask two things: which way is it, and how far? Turn for the first, tilt down for the second. Stuck? The globe hint shows where it is on the planet, and you can take a second shot — each costs 30% of the round.' },
   ];
   tutI = 0; setTut(); show('tut'); requestAnimationFrame(tutLoop);
 }
@@ -920,7 +1001,7 @@ function tutLoop() {
         }
       } else {
         tutHold = 0; $('tutCap').classList.remove('hit');
-        $('tutCap').textContent = Math.round(err) + '° off · you\u2019re pointing ' + describe(aimVec);
+        $('tutCap').textContent = 'You\u2019re pointing ' + plainAim(aimVec);
       }
     }
   }
@@ -1027,7 +1108,7 @@ refreshHome();
 $('setupGo').onclick = begin;
 
 // live readout while aiming
-setInterval(() => { if (aimVec && $('aim').classList.contains('on')) $('aimRead').textContent = 'You\u2019re pointing ' + describe(aimVec); }, 150);
+setInterval(() => { if (aimVec && $('aim').classList.contains('on')) $('aimRead').innerHTML = '<span>Which way</span> <b>' + wayText(aimVec) + '</b><br><span>How far</span> <b>' + farText(aimVec) + '</b>'; }, 150);
 </script>
 </body>
 </html>
