@@ -168,7 +168,7 @@
   #advent { display: flex; flex-direction: column; gap: 6px; }
   #advent .doors { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; }
   #advent .doors b { height: 32px; border-radius: 8px; border: 2px solid var(--line); background: #fff; font-size: 13px; display: flex; align-items: center; justify-content: center; }
-  #advent .doors b.open { background: #FFD23F; } #advent .doors b.missed { background: #ddd; color: #666; } #advent .doors b.eve { background: #E5383B; } #advent .doors b.now { border-width: 4px; border-color: #B3261E; }
+  #advent .doors b.open { background: #FFD23F; } #advent .doors b.missed { background: #ddd; color: #666; } #advent .doors b.eve { background: #E5383B; } #advent .doors b.now { border-width: 4px; border-color: #B3261E; } #advent .doors b { cursor: pointer; } #doorFact { color: var(--dim); line-height: 1.4; min-height: 2.8em; }
   #rotate { display: none; position: fixed; inset: 0; background: var(--bg); z-index: 9; align-items: center;
     justify-content: center; text-align: center; padding: 20px; font-size: 20px; }
   @media (orientation: landscape) and (max-height: 520px) { #rotate { display: flex; } }
@@ -456,7 +456,7 @@ function rankInfo(log = dailyLog()) {
   return { played: sc.length, idx, name: RANKS[idx][0], form: Math.round(form), next, progress: next ? (peak - RANKS[idx][1]) / (next[1] - RANKS[idx][1]) : 1 };
 }
 function shareText(r) {
-  return 'Yonder #' + r.n + ' · ' + r.theme + '\n' + r.score.toLocaleString('en') + ' / ' + (ROUNDS * 1000).toLocaleString('en') + (streakInfo().streak > 1 ? ' · 🔥' + streakInfo().streak : '') + (XMAS ? ' 🎄' : '') + '\n' +
+  return 'Yonder #' + r.n + ' · ' + r.theme + '\n' + r.score.toLocaleString('en') + ' / ' + (ROUNDS * 1000).toLocaleString('en') + (streakInfo().streak > 1 ? ' · 🔥' + streakInfo().streak : '') + (XMAS ? ' 🎄' + (new Date().getMonth() === 11 && new Date().getDate() === 24 ? ' ' + doorsOpened(today()).n + '/' + doorsOpened(today()).of + ' doors' : '') : '') + '\n' +
     r.marks.map(m => markEmoji(m.p)).join('') + '\n' + location.origin + location.pathname;
 }
 async function shareDaily(btn) {
@@ -753,13 +753,51 @@ const BESTKEY = m => m ? 'thataway-best-map' : 'thataway-best';
 function showBest() { try { const b = +localStorage.getItem(BESTKEY(mapStyle)); $('best').textContent = b ? 'Best ' + b.toLocaleString('en') : ''; } catch (e) {} }
 mapStyle = true; try { mapStyle = localStorage.getItem('thataway-mode') !== 'globe'; } catch (e) {} // Map mode unless the player has picked Globe themselves
 // Advent doors on the daily card: one per day up to Christmas Eve, gold once that day's five has been played
+const DOOR_FACTS = [                                          // one cracker joke behind each advent door
+  'Where do polar bears vote? The North Poll.',
+  'What do you call a penguin in the Sahara? Lost.',
+  'What do snowmen eat for breakfast? Snowflakes.',
+  'Why does Santa have three gardens? So he can ho ho ho.',
+  'What do you call Santa on the beach? Sandy Claus.',
+  'What did the sea say to Santa? Nothing. It just waved.',
+  'What do you get if you cross a snowman with a vampire? Frostbite.',
+  'What do elves learn at school? The elf-abet.',
+  'Who delivers presents to baby sharks? Santa Jaws.',
+  'What carol do they sing in the desert? O camel ye faithful.',
+  'What do you get if you eat Christmas decorations? Tinselitis.',
+  'Why was the snowman looking through a bag of carrots? He was picking his nose.',
+  'What goes “oh, oh, oh”? Santa walking backwards.',
+  'How do snowmen get around? By icicle.',
+  'Who hides in the bakery at Christmas? A mince spy.',
+  'What do monkeys sing at Christmas? Jungle bells.',
+  'Why did the turkey join the band? It had the drumsticks.',
+  'What is the best Christmas present? A broken drum. You can’t beat it.',
+  'What does Santa do when the reindeer fly too fast? He holds on for deer life.',
+  'Why is it so cold at Christmas? Because it’s Decembrrr.',
+  'What do you call a snowman in summer? A puddle.',
+  'Which athlete is warmest in winter? The long jumper.',
+  'Why did Rudolph get a bad school report? He went down in history.',
+  'What did Adam say on the day before Christmas? “It’s Christmas, Eve.”'
+];
+function doorLog() { try { return JSON.parse(localStorage.getItem('thataway-daily-log') || '{}'); } catch (e) { return {}; } }
+function doorsOpened(t) {                                       // doors opened this December, and how many there have been to open
+  const day = Math.min(24, new Date().getDate()), log = doorLog(); let n = 0, of = 0;
+  for (let k = 1; k <= day; k++) { const dn = t.n - (new Date().getDate() - k); if (dn >= 1) { of++; if (log[dn]) n++; } }
+  return { n, of };
+}
+function doorTap(k, state) {
+  $('doorFact').textContent = state === 'open' ? k + ' December: ' + DOOR_FACTS[k - 1] : state === 'missed' ? 'Door ' + k + ' was missed, so it stays shut.' : state === 'before' ? 'Door ' + k + ' was before Yonder began.' : state === 'now' ? 'Play today\u2019s five to open door ' + k + '.' : 'Door ' + k + ' opens on ' + k + ' December.';
+}
 function adventHtml(t, doneToday) {
   const d = new Date(), day = d.getDate(); if (!XMAS || d.getMonth() !== 11 || day > 24) return '';
-  let log = {}; try { log = JSON.parse(localStorage.getItem('thataway-daily-log') || '{}'); } catch (e) {}
-  const start = Math.max(1, Math.min(17, day - 2)); let doors = '';
-  for (let k = start; k < start + 8; k++) { const played = !!log[t.n - (day - k)] || (k === day && doneToday);
-    doors += '<b class="' + (played ? 'open' : k < day && t.n - (day - k) >= 1 ? 'missed' : k === 24 ? 'eve' : '') + (k === day && !played ? ' now' : '') + '">' + k + '</b>'; }
-  return '<div id="advent"><div class="metaline"><span><b>Advent doors</b></span><span class="small">' + (day === 24 ? 'Christmas Eve' : (25 - day) + ' sleeps to go') + '</span></div><div class="doors">' + doors + '</div></div>';
+  const log = doorLog(), start = Math.max(1, Math.min(17, day - 2)); let doors = '', todayOpen = false;
+  for (let k = start; k < start + 8; k++) { const played = !!log[t.n - (day - k)] || (k === day && doneToday), missed = !played && k < day && t.n - (day - k) >= 1;
+    if (k === day && played) todayOpen = true;
+    const state = played ? 'open' : missed ? 'missed' : k === day ? 'now' : k < day ? 'before' : 'later';
+    doors += '<b class="' + (played ? 'open' : missed ? 'missed' : k === 24 ? 'eve' : '') + (k === day && !played ? ' now' : '') + '" onclick="doorTap(' + k + ',\'' + state + '\')">' + k + '</b>'; }
+  const c = doorsOpened(t), opened = c.n + (doneToday && !log[t.n] ? 1 : 0);
+  return '<div id="advent"><div class="metaline"><span><b>Advent doors</b> <span class="small">\u00b7 ' + opened + ' opened</span></span><span class="small">' + (day === 24 ? 'Christmas Eve' : (25 - day) + ' sleeps to go') + '</span></div><div class="doors">' + doors + '</div>' +
+    '<div id="doorFact" class="small">' + (todayOpen ? day + ' December: ' + DOOR_FACTS[day - 1] : 'Play the daily to open today\u2019s door. Each one hides a cracker joke.') + '</div></div>';
 }
 if (XMAS) $('homeIntro').insertAdjacentText('beforeend', ' Santa does this every year without a phone.');
 function refreshHome() {
@@ -1214,6 +1252,7 @@ $('nextBtn').onclick = () => {
     if (st.earnedToday) lines.push('❄️ Freeze earned for ' + FREEZE_EVERY + ' dailies played');
     if (rk.idx >= 0 && rk.idx > rankWas) lines.push((rankWas < 0 ? '🧭 Your first rank: ' : '⬆️ New rank: ') + rk.name);
     else if (rk.idx < 0) lines.push('🧭 ' + (RANK_AFTER - rk.played) + ' more to earn your first rank');
+    const adv = new Date(); if (XMAS && adv.getMonth() === 11 && adv.getDate() <= 24) { const c = doorsOpened(today()); lines.push('\ud83c\udf84 ' + (adv.getDate() === 24 ? 'Christmas Eve: you opened ' + c.n + ' of ' + c.of + ' advent doors' : 'Door ' + adv.getDate() + ' opened: ' + DOOR_FACTS[adv.getDate() - 1])); }
     if (st.streak <= 2) lines.push('<span class="small" style="color:var(--dim)">Miss a day and a freeze ❄️ covers it. You hold ' + st.freezes + ', and earn one back for every ' + FREEZE_EVERY + ' dailies played.</span>');
     $('finExtra').innerHTML = lines.join('<br>');
   } else if (nPlayers > 1) {
