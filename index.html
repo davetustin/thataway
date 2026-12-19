@@ -723,7 +723,14 @@ function landingMap(v) {
   for (let i = 0; i < 20; i++) { const m = (lo + hi) / 2; if (dist(m) < reach) lo = m; else hi = m; }
   return rhumbPoint(az, hi);
 }
-const landOf = v => isMap() ? landingMap(v) : landing(v);
+function mapDot(v, t) {                                        // Map mode reveal: where a shot sits on the flat map. Same compass direction as on the map,
+  const alt = altOf(v); if (alt > -0.5) return null;             // and as far out as its real distance, to scale with the target's own line
+  const m = lat => merc(Math.max(-83, Math.min(83, lat))), dx = wrap180(t.lon - me.lon) * D, dy = m(t.lat) - m(me.lat);
+  const len = Math.hypot(dx, dy) * reachKm(alt) / Math.max(1, centralAngle(t) * D * EARTH), az = azOf(v) * D;
+  const y = Math.max(-merc(83), Math.min(merc(83), m(me.lat) + Math.cos(az) * len));
+  return { lat: (2 * Math.atan(Math.exp(y)) - Math.PI / 2) / D, lon: wrap180(me.lon + Math.sin(az) * len / D), dlon: Math.sin(az) * len / D };
+}
+const landOf = v => isMap() ? (revealTarget && revealTarget.kind === 'place' ? mapDot(v, revealTarget) : landingMap(v)) : landing(v);
 // The flat map on the reveal: the straight map line, the real shortest route, and each shot.
 function drawFlat(t) {
   const c = $('flat'), ok = t.kind === 'place';
@@ -747,6 +754,11 @@ function drawFlat(t) {
   path(draw(t), '#4ade80', 9);                        // the answer for this mode
   G.shots.forEach((sh, i) => { const L = landOf(sh.vec) || (map ? rhumbPoint(azOf(sh.vec), 900) : (() => { const a = azOf(sh.vec) * D, cc = 900 / EARTH, la = me.lat * D, lat = Math.asin(Math.sin(la) * Math.cos(cc) + Math.cos(la) * Math.sin(cc) * Math.cos(a));
       return { lat: lat / D, lon: wrap180(me.lon + Math.atan2(Math.sin(a) * Math.sin(cc) * Math.cos(la), Math.cos(cc) - Math.sin(la) * Math.sin(lat)) / D) }; })());
+    if (map && L.dlon != null) {                         // Map mode: straight line to the shot's spot on the map
+      const sx = X(me.lon), ex = sx + L.dlon / 360 * W, ey = Y(L.lat);
+      for (const off of [0, -W, W]) { for (const pass of [[INK, 10], [COLORS[i], 5]]) { x.strokeStyle = pass[0]; x.lineWidth = pass[1]; x.beginPath(); x.moveTo(sx + off, Y(me.lat)); x.lineTo(ex + off, ey); x.stroke(); }
+        x.fillStyle = COLORS[i]; x.strokeStyle = INK; x.lineWidth = 4; x.beginPath(); x.arc(ex + off, ey, 10, 0, 7); x.fill(); x.stroke(); }
+      return; }
     path(draw(L), COLORS[i], 5); x.fillStyle = COLORS[i]; x.strokeStyle = INK; x.lineWidth = 4; x.beginPath(); x.arc(X(L.lon), Y(L.lat), 10, 0, 7); x.fill(); x.stroke(); });
   const blob = (q, color, r) => { x.fillStyle = color; x.strokeStyle = INK; x.lineWidth = 4; x.beginPath(); x.arc(X(q.lon), Y(q.lat), r, 0, 7); x.fill(); x.stroke(); };
   blob(t, '#4ade80', 15); blob(me, INK, 11);
@@ -754,12 +766,9 @@ function drawFlat(t) {
   const label = (q, txt, below) => { const px = X(q.lon), py = Math.max(18, Math.min(H - 18, Y(q.lat) + (below ? 32 : -30))), w = x.measureText(txt).width; x.textAlign = 'center'; const lx = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, px)); x.strokeText(txt, lx, py); x.fillText(txt, lx, py); };
   const tight = Math.hypot(X(t.lon) - X(me.lon), Y(t.lat) - Y(me.lat)) < 90, meLow = Y(me.lat) >= Y(t.lat); // keep the two names apart when the place is close
   label(me, 'You', tight && meLow); label(t, t.name.replace(/^The /, ''), tight && !meLow);
-  const pxLen = q => Math.hypot(wrap180(q.lon - me.lon) / 360 * W, Y(q.lat) - Y(me.lat)), kmTo = q => angle(ecef(q.lat, q.lon), here) * D * EARTH;
-  const fooled = G.shots.some(sh => { const L = landOf(sh.vec); if (!L) return false; const a = pxLen(L) / pxLen(t), b = kmTo(L) / kmTo(t); return (a > 1.1 && b < 1) || (a < .9 && b > 1); });  // line looks longer but is really shorter, or the reverse
   const real = compassWord(azOf(targetDir(t))), flat = compassWord(rhumbAz(t)), differ = Math.abs(wrap180(azOf(targetDir(t)) - rhumbAz(t))) >= 20, nm = t.name.replace(/^The /, 'the ');
   $('flatCap').textContent = map ? 'Green is the straight line on the map. Map mode scores that direction, with the real distance. ' + (differ ? 'The dotted curve is the real shortest route: on a globe, ' + nm + ' is actually ' + real + '.' + (gc(t).some(q => Math.abs(q.lat) > 83) ? ' It runs off the top of the map, over the Arctic, and comes back down.' : '') : 'Here the real shortest route (dotted) runs almost the same way.')
     : 'Green is the real shortest route. ' + (differ ? 'It looks bent because flat maps stretch the world: the map says ' + flat + ' (dotted), the globe says ' + real + '.' : 'Here a flat map (dotted) agrees with the globe.');
-  if (fooled) $('flatCap').textContent += ' Don\u2019t judge distance by the length of the lines: a flat map stretches everything near the poles, so lines up there look longer than they really are.';
 }
 
 const turnOff = (shot, truth) => Math.abs(altOf(shot)) < 75 && Math.abs(altOf(truth)) < 75 ? ((azOf(shot) - azOf(truth) + 540) % 360) - 180 : null;
