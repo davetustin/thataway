@@ -287,7 +287,7 @@
   #reveal.t3 .shot { padding: 4px 0; } #reveal.t3 #revScore { width: 68px; height: 68px; } #reveal.t3 #revScore b { font-size: 21px; line-height: 22px; } #reveal.t3 #nextBtn { height: 48px; }
   #reveal.t4 #revFactCard b, #reveal.t4 #revTitle b { display: none; } #reveal.t4 #revTabs button { height: 32px; } #reveal.t4 { gap: 6px; } #reveal.t5 #quip { display: none; }
   #aim.t1 #aimName { font-size: 44px; } #aim.t1 #aimName.m { font-size: 34px; } #aim.t1 #aimName.l, #aim.t1 #aimName.xl { font-size: 25px; }
-  #aim.t1 .tile { padding: 7px 12px 9px; } #aim.t1 .tile b { font-size: 17px; } #aim.t1 #mapBtn { height: 44px; } #aim.t1 #lockBtn { height: 52px; }
+  #aim.t1 .tile { padding: 7px 12px 9px; } #aim.t1 .tile b { font-size: 17px; } #aim.t1 #aimBtns button { height: 44px; } #aim.t1 #lockBtn { height: 52px; }
   #aim.t2 #aimHint { display: none; } #aim.t2 #aimName { font-size: 34px; } #aim.t2 #aimName.l, #aim.t2 #aimName.xl { font-size: 22px; }
   #reveal.t1 #revTitle h1 { font-size: 34px; } #reveal.t1 #revTitle h1.m { font-size: 27px; } #reveal.t1 #revTitle h1.l { font-size: 22px; }
   #reveal.t1 #revScore { width: 78px; height: 78px; } #reveal.t1 #revScore b { font-size: 24px; line-height: 26px; }
@@ -329,7 +329,15 @@
   #setup, #tut { padding-top: calc(32px + var(--top)); }
   #setup button { margin-top: auto; }
   #tut button { margin-top: auto; }
-  #aimMid { container-type: size; }
+  #aimMid { container-type: size; gap: 10px; }
+  #aimBtns { display: flex; gap: 10px; } #aimBtns button { flex: 1; min-width: 0; padding: 0 8px; line-height: 1.2; font-size: 14px; }
+  #aim.drag #dial { touch-action: none; cursor: grab; }
+  @container (max-height: 230px) { #dial .km { display: none; } }
+  @media (max-width: 379px) { #aim .tile b { font-size: 17px; } }
+  #aim.drag.globe #dial { display: block; width: calc(50cqw - 5px); height: min(100cqh, 50cqw - 5px); flex: none; }
+  #aim.drag.globe #mapBox { width: min(100cqh, 50cqw - 5px); height: min(100cqh, 50cqw - 5px); flex: none; }
+  #aim.drag.globe #mapBox p { display: none; }
+  #setup #setupDrag { margin-top: auto; } #setup #setupDrag:not([style*="none"]) + #setupGo { margin-top: 0; }
   #mapBox { width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); }
   #decide .row { align-items: stretch; }
   /* reveal panels share one cell, so the tallest one sets the room they all get */
@@ -411,6 +419,7 @@
   </div>
   <p class="small">Tip: wave the phone in a figure‑8 a few times to wake the compass up. Works best outdoors, away from metal.</p>
   <p class="warn" id="setupWarn"></p>
+  <button id="setupDrag" class="plain" style="display:none">No compass? Play by dragging</button>
   <button id="setupGo" class="arrow" disabled>Play</button>
 </section>
 
@@ -434,17 +443,17 @@
     <div id="aimNote" style="display:none"></div>
   </div>
   <div id="aimMid" data-want="190">
-    <svg id="dial" viewBox="0 0 300 300" role="img" aria-label="Compass dial showing which way the top of your phone points" font-family="Figtree, sans-serif" font-weight="800" font-size="18" text-anchor="middle" fill="#1B1B2F">
+    <svg id="dial" viewBox="0 0 300 300" role="img" aria-label="Compass dial. The pointer shows which way you are aiming, and reaches further out the further away you aim." font-family="Figtree, sans-serif" font-weight="800" font-size="18" text-anchor="middle" fill="#1B1B2F">
       <circle cx="150" cy="150" r="146" fill="#FFD23F"/>
       <circle cx="150" cy="150" r="132" fill="none" stroke="#1B1B2F" stroke-width="10" stroke-dasharray="2.5 32.06"/>
-      <circle cx="150" cy="150" r="84" fill="none" stroke="#1B1B2F" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0.1 8"/>
-      <circle cx="150" cy="150" r="42" fill="none" stroke="#1B1B2F" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0.1 8"/>
+      <g fill="none" stroke="#1B1B2F" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0.1 8"><circle cx="150" cy="150" r="45.5"/><circle cx="150" cy="150" r="67"/><circle cx="150" cy="150" r="88.5"/></g>
+      <g class="km" font-size="12" stroke="#FFD23F" stroke-width="6" paint-order="stroke" stroke-linejoin="round"><text x="182" y="186">5,000 km</text><text x="197" y="202">10,000</text><text x="213" y="217">15,000</text></g>
       <text x="150" y="46">N</text><text x="262" y="156">E</text><text x="150" y="268">S</text><text x="38" y="156">W</text>
-      <line x1="150" y1="150" x2="150" y2="60" stroke="#1B1B2F" stroke-width="15" stroke-linecap="round"/>
-      <line x1="150" y1="150" x2="150" y2="60" stroke="#FF5A3C" stroke-width="8" stroke-linecap="round"/>
+      <line x1="150" y1="150" x2="150" y2="126" stroke="#1B1B2F" stroke-width="15" stroke-linecap="round"/>
+      <line x1="150" y1="150" x2="150" y2="126" stroke="#FF5A3C" stroke-width="8" stroke-linecap="round"/>
       <circle cx="150" cy="150" r="11"/>
-      <circle class="tip" cx="150" cy="60" r="21" fill="#FF5A3C" stroke="#1B1B2F" stroke-width="4"/>
-      <circle class="tip" cx="150" cy="60" r="7" fill="#FFFFFF" stroke="#1B1B2F" stroke-width="3"/>
+      <circle class="tip" cx="150" cy="126" r="16" fill="#FF5A3C" stroke="#1B1B2F" stroke-width="4"/>
+      <circle class="tip" cx="150" cy="126" r="5.5" fill="#FFFFFF" stroke="#1B1B2F" stroke-width="3"/>
     </svg>
     <div id="mapBox"><canvas id="globe" width="600" height="600"></canvas><p>You’re standing on top of the world. Drag to spin it.</p></div>
   </div>
@@ -452,7 +461,10 @@
     <div class="tile"><span>Which way</span><b id="aimWay">–</b></div>
     <div class="tile"><span>How far</span><b id="aimFar">–</b></div>
   </div>
-  <button id="mapBtn" class="outline">🌍 Globe hint · costs 30%</button>
+  <div id="aimBtns">
+    <button id="mapBtn" class="outline">🌍 Globe hint · costs 30%</button>
+    <button id="dragBtn" class="outline"></button>
+  </div>
   <button id="lockBtn"><span id="lockTxt">Lock in</span><small id="lockSub"></small></button>
 </section>
 
@@ -821,7 +833,7 @@ function rankInfo(log = dailyLog()) {
   return { played: sc.length, idx, name: RANKS[idx][0], form: Math.round(form), next, progress: next ? (peak - RANKS[idx][1]) / (next[1] - RANKS[idx][1]) : 1 };
 }
 function shareText(r) {
-  return 'Yonder #' + r.n + ' · ' + r.theme + '\n' + r.score.toLocaleString('en') + ' / ' + (ROUNDS * 1000).toLocaleString('en') + (streakInfo().streak > 1 ? ' · 🔥' + streakInfo().streak : '') + (XMAS ? ' 🎄' + (new Date().getMonth() === 11 && new Date().getDate() === 24 ? ' ' + doorsOpened(today()).n + '/' + doorsOpened(today()).of + ' doors' : '') : '') + '\n' +
+  return 'Yonder #' + r.n + ' · ' + r.theme + '\n' + r.score.toLocaleString('en') + ' / ' + (ROUNDS * 1000).toLocaleString('en') + (r.drag ? ' 👆' : '') + (streakInfo().streak > 1 ? ' · 🔥' + streakInfo().streak : '') + (XMAS ? ' 🎄' + (new Date().getMonth() === 11 && new Date().getDate() === 24 ? ' ' + doorsOpened(today()).n + '/' + doorsOpened(today()).of + ' doors' : '') : '') + '\n' +
     r.marks.map(m => markEmoji(m.p)).join('') + '\n' + location.origin + location.pathname;
 }
 async function shareDaily(btn) {
@@ -1020,7 +1032,11 @@ const km = n => Math.round(n / 10) * 10 >= 1000 ? (Math.round(n / 10) * 10).toLo
 
 // ---------- sensors ----------
 let R = null;            // device->world rotation matrix (rows)
-let aimVec = null;       // smoothed direction of the phone's top edge [e,n,u]
+let aimVec = null;       // the direction being aimed [e,n,u]: the phone's top edge, or the dragged pointer
+let sensorVec = null;    // smoothed direction of the phone's top edge
+// Drag to aim (Map mode, places only): for when you can't turn round, or the compass can't be trusted. dragAim is the player's choice, dragNow says this turn is being dragged.
+let dragAim = false, dragNow = false, dragVec = null;
+const MAXKM = Math.PI * EARTH, DIAL_IN = 24, DIAL_OUT = 110;   // the dial: pointer length runs from right here to the far side of the world
 let sensorMode = null;   // 'abs' | 'ios' | 'rel'
 let iosOff = null, haveAbs = false;
 
@@ -1048,7 +1064,8 @@ function onOri(e) {
        [sa * cg + ca * sb * sg,  ca * cb, sa * sg - ca * sb * cg],
        [-cb * sg,                sb,      cb * cg]];
   const top = [R[0][1], R[1][1], R[2][1]];
-  aimVec = aimVec ? unit([aimVec[0] * .75 + top[0] * .25, aimVec[1] * .75 + top[1] * .25, aimVec[2] * .75 + top[2] * .25]) : top;
+  sensorVec = sensorVec ? unit([sensorVec[0] * .75 + top[0] * .25, sensorVec[1] * .75 + top[1] * .25, sensorVec[2] * .75 + top[2] * .25]) : top;
+  if (!dragNow) aimVec = sensorVec;
 }
 const toDevice = w => [R[0][0] * w[0] + R[1][0] * w[1] + R[2][0] * w[2],
                        R[0][1] * w[0] + R[1][1] * w[1] + R[2][1] * w[2],
@@ -1120,7 +1137,7 @@ function newGame() {
     if (!mapStyle) picks.push(shuffle(SPECIALS.slice())[0]); // the Sun, Moon and so on aren't on a flat map
     G.targets = shuffle(picks);
   }
-  G.round = 0; G.marks = []; G.map = !daily && mapStyle;
+  G.round = 0; G.marks = []; G.map = !daily && mapStyle; G.dragged = false;
   G.players.forEach(p => p.score = 0);
   startRound();
 }
@@ -1131,7 +1148,7 @@ const SAVE = (d = daily) => 'thataway-game-' + (d ? 'daily' : nPlayers); // the 
 function saveGame(phase, over) {
   try {
     localStorage.setItem(SAVE(), JSON.stringify(Object.assign({ v: 1, at: Date.now(), daily, day: today().n, marks: G.marks, map: !!G.map, nPlayers, players: G.players, targets: G.targets, round: G.round,
-      turn: G.turn, shots: G.shots, usedMap, secondShot, pending, phase }, over || {})));
+      turn: G.turn, shots: G.shots, usedMap, secondShot, pending, phase, dragged: !!G.dragged }, over || {})));
   } catch (e) {}
 }
 function clearSave() { try { localStorage.removeItem(SAVE()); } catch (e) {} }
@@ -1144,7 +1161,7 @@ function loadSave(d = daily) {
 }
 function resumeGame() {
   const s = loadSave(); if (!s) return false;
-  nPlayers = s.nPlayers; G.players = s.players; G.targets = s.targets; G.round = s.round; G.turn = s.turn; G.shots = s.shots || []; G.marks = s.marks || []; G.map = !!s.map;
+  nPlayers = s.nPlayers; G.players = s.players; G.targets = s.targets; G.round = s.round; G.turn = s.turn; G.shots = s.shots || []; G.marks = s.marks || []; G.map = !!s.map; G.dragged = !!s.dragged;
   usedMap = !!s.usedMap; secondShot = !!s.secondShot; pending = s.pending || null;
   if (s.phase === 'decide' && pending) showDecide();
   else if (s.phase === 'pass') showPass();
@@ -1203,6 +1220,7 @@ function adventHtml(t, doneToday) {
 }
 if (XMAS) $('homeIntro').insertAdjacentText('beforeend', ' Santa does this every year without a phone.');
 function refreshHome() {
+  dragNow = false; aimVec = sensorVec;
   document.querySelectorAll('#styleSeg button').forEach(o => o.classList.toggle('sel', (o.dataset.m === 'map') === mapStyle));
   $('styleInfo').textContent = mapStyle ? 'Map mode: direction as it looks on a flat map, distance as it really is.' : 'Globe mode: the true direction, straight through the Earth. Harder. (The Daily Five is always Map mode.)';
   document.querySelectorAll('#modeSeg button').forEach(o => o.classList.toggle('sel', +o.dataset.n === nPlayers));
@@ -1337,12 +1355,17 @@ function showAim(again) {
   if (again !== true) { usedMap = false; secondShot = false; $('mapBox').style.display = 'none'; $('aim').classList.remove('globe'); }
   $('mapBtn').style.display = t.kind === 'place' && !usedMap ? '' : 'none';
   if (again === true && usedMap && t.kind === 'place' && $('mapBox').style.display !== 'block') showGlobe(t); // e.g. resumed game
+  const canDrag = isMap() && t.kind === 'place'; dragNow = dragAim && canDrag;
+  if (dragNow && again !== true) dragVec = null;                  // a new turn starts with the pointer parked, so the last answer gives nothing away
+  aimVec = dragNow ? dragVec : sensorVec;
+  $('aim').classList.toggle('drag', dragNow); $('dragBtn').style.display = canDrag ? '' : 'none';
+  $('dragBtn').textContent = dragNow ? 'Point the phone instead' : 'Can\u2019t move? Drag instead';
   $('aimWho').textContent = nPlayers > 1 ? p.name : '';
   $('aimWho').style.background = COLORS[G.turn]; $('aimWho').style.color = ON_COLOR[G.turn];
-  $('aimRound').textContent = secondShot ? 'Second shot · point your phone at' : 'Point your phone at';
+  $('aimRound').textContent = (secondShot ? 'Second shot · ' : '') + (dragNow ? 'Drag the pointer to' : 'Point your phone at').replace(/^./, c => secondShot ? c.toLowerCase() : c);
   $('aimProg').innerHTML = progHtml(false, G.round, G.round);
   $('aimName').textContent = t.name; $('aimName').className = t.name.length > 22 ? 'xl' : t.name.length > 15 ? 'l' : t.name.length > 9 ? 'm' : '';
-  $('aimHint').textContent = t.hint || (t.kind !== 'place' ? '' : isMap() ? 'Face it as it lies on a flat map, then tilt down for how far.' : 'Point straight at it, through the Earth.');
+  $('aimHint').textContent = t.hint || (t.kind !== 'place' ? '' : dragNow ? 'Drag the pointer to face it as on a flat map, then pull it out for how far.' : isMap() ? 'Face it as it lies on a flat map, then tilt down for how far.' : 'Point straight at it, through the Earth.');
   $('lockTxt').textContent = 'Lock in';
   $('lockBtn').classList.remove('counting'); locking = false;
   show('aim'); saveGame('aim');
@@ -1350,7 +1373,8 @@ function showAim(again) {
 
 let locking = false;
 $('lockBtn').onclick = () => {
-  if (locking || !aimVec) return;
+  if (locking) return;
+  if (!aimVec) { if (dragNow) $('aimHint').textContent = 'Drag the pointer on the dial first.'; return; }
   locking = true;
   $('lockBtn').classList.add('counting');
   let n = 3;
@@ -1380,7 +1404,7 @@ function showDecide() {
 $('keepBtn').onclick = () => commit(pending);
 $('retryBtn').onclick = () => { secondShot = true; showAim(true); };
 function commit(vec) {
-  G.shots[G.turn] = { vec, mult: turnMult(), map: usedMap, second: secondShot };
+  G.shots[G.turn] = { vec, mult: turnMult(), map: usedMap, second: secondShot, drag: dragNow };
   if (G.turn < nPlayers - 1) { G.turn++; usedMap = false; secondShot = false; pending = null; showPass(); }
   else showReveal();
 }
@@ -1507,7 +1531,8 @@ function showReveal() {
   $('shots').innerHTML = G.players.map((p, i) => {
     const s = G.shots[i], err = angle(s.vec, truth), pts = Math.round(points(err) * s.mult); p.score += pts;
     if (i === 0) G.marks[G.round] = { p: pts, e: Math.round(err) };
-    const tags = (s.map ? '<span class="badge">globe</span>' : '') + (s.second ? '<span class="badge">2nd shot</span>' : '');
+    const tags = (s.map ? '<span class="badge">globe</span>' : '') + (s.second ? '<span class="badge">2nd shot</span>' : '') + (s.drag ? '<span class="badge">dragged</span>' : '');
+    if (s.drag) G.dragged = true;
     if (nPlayers === 1) {
       $('revVerdict').innerHTML = '<b class="' + markClass(pts) + '">' + verdict(err) + '</b>' + tags;
       $('revScore').innerHTML = '<b' + (pts > 999 ? ' class="k"' : '') + '>+' + pts + '</b><span>' + Math.round(err) + '° off</span>';
@@ -1535,7 +1560,7 @@ function showReveal() {
     clearSave();
     if (daily) try { // today's one attempt is now used; keep the result and a running log for streaks and ranks
       rankWas = rankInfo().idx;
-      const t = today(), r = { n: t.n, theme: t.theme.name, score: G.players[0].score, marks: G.marks };
+      const t = today(), r = { n: t.n, theme: t.theme.name, score: G.players[0].score, marks: G.marks, drag: !!G.dragged };
       localStorage.setItem('thataway-daily', JSON.stringify(r));
       const log = JSON.parse(localStorage.getItem('thataway-daily-log') || '{}'); log[t.n] = { s: r.score, e: G.marks.map(m => m.e) };
       localStorage.setItem('thataway-daily-log', JSON.stringify(log));
@@ -1604,6 +1629,10 @@ function begin() {
   if (startMode === 'practice' || !seen) startTut(); else newGame();
 }
 function startTut() {
+  if (dragAim && !sensorVec) {                                      // no compass to practise with: one card on dragging instead
+    tutSteps = [{ title: 'Drag to aim', end: true, text: 'We name a place. Drag the pointer round the dial to face it, the way it lies on a flat map. Then pull the pointer out for how far away it is: the rim is the far side of the world. Stuck? The globe hint shows where it is on the planet, and you can take a second shot. Each costs 30% of the round.' }];
+    tutI = 0; setTut(); show('tut'); return;
+  }
   const far = ['Tokyo', 'New York', 'Sydney', 'Cape Town', 'Rio de Janeiro'].map(n => PLACES.find(p => p.name === n))
     .find(p => { const a = centralAngle(p); return a > 55 && a < 125; }) || PLACES[0];
   const mapTut = daily || mapStyle, way = compassWord(rhumbAz(far)), dist = kmRound(centralAngle(far) * D * EARTH);
@@ -1726,7 +1755,11 @@ showBest();
 $('citySel').innerHTML = '<option value="">Pick your nearest city…</option>' + CITIES.map((c, i) => '<option value="' + i + '">' + c[0] + '</option>').join('');
 $('citySel').onchange = e => { const c = CITIES[e.target.value]; if (c) { me = { lat: c[1], lon: c[2] }; $('stLoc').textContent = 'near ' + c[0]; checkReady(); } };
 
-function checkReady() { $('setupGo').disabled = !(aimVec && me); }
+let setupAt = 0;
+function checkReady() { $('setupGo').disabled = !(sensorVec && me);
+  // no compass after a few seconds: offer to play by dragging (Map mode only)
+  $('setupDrag').style.display = me && !sensorVec && Date.now() - setupAt > 2500 && startMode !== 'practice' && (startMode === 'daily' || mapStyle) ? '' : 'none'; }
+$('setupDrag').onclick = () => { dragAim = true; begin(); };
 
 let startMode = 'new';
 $('dailyBtn').onclick = () => { if (dailyResult()) { shareDaily($('dailyBtn')); return; } startMode = 'daily'; launch(); };
@@ -1747,8 +1780,8 @@ function launch() {
     : [{ name: 'You', score: 0 }];
   beep(1, 1); // unlock audio on iOS inside the tap
   try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {}
-  if (aimVec && me) { begin(); return; }
-  show('setup');
+  if ((sensorVec || dragAim) && me) { begin(); return; }
+  setupAt = Date.now(); show('setup');
   startSensors();
   const noGeo = () => { $('stLoc').textContent = 'couldn\u2019t get a fix — choose below'; $('manual').style.display = ''; };
   if (navigator.geolocation) navigator.geolocation.getCurrentPosition(
@@ -1756,11 +1789,12 @@ function launch() {
     noGeo, { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 });
   else noGeo();
   const poll = setInterval(() => {
-    if (aimVec) {
+    if (sensorVec) {
       $('stSensor').textContent = 'working ✓';
       if (sensorMode === 'rel') $('setupWarn').textContent = 'Your phone is giving tilt but no true compass, so left/right aim may be off.';
       checkReady();
     }
+    if (me) checkReady();
     if (!$('setup').classList.contains('on')) clearInterval(poll);
   }, 300);
 }
@@ -1775,14 +1809,25 @@ refreshHome();
 $('setupGo').onclick = begin;
 
 // live readout while aiming
-setInterval(() => { if (aimVec && $('aim').classList.contains('on')) { $('aimWay').textContent = wayText(aimVec); $('aimFar').textContent = farText(aimVec).split(' ·')[0].replace(' away', '').replace('about ', ''); } }, 150);
-// the dial: your phone seen from above. The pointer swings with the compass and shortens as the top edge tips down.
+setInterval(() => { if (!aimVec && dragNow && $('aim').classList.contains('on')) $('aimWay').textContent = $('aimFar').textContent = '–';
+  if (aimVec && $('aim').classList.contains('on')) { $('aimWay').textContent = wayText(aimVec); $('aimFar').textContent = farText(aimVec).split(' ·')[0].replace(' away', '').replace('about ', ''); } }, 150);
+// The dial: north is up, the pointer swings to the way you are aiming and reaches further out the further away you aim.
 setInterval(() => {
-  if (!aimVec || !$('aim').classList.contains('on') || $('aim').classList.contains('globe')) return;
-  const az = azOf(aimVec) * D, len = 28 + 82 * Math.cos(altOf(aimVec) * D), ex = (150 + Math.sin(az) * len).toFixed(1), ey = (150 - Math.cos(az) * len).toFixed(1);
+  if (!$('aim').classList.contains('on') || (!aimVec && !dragNow)) return;
+  const az = aimVec ? azOf(aimVec) * D : 0, len = DIAL_IN + (DIAL_OUT - DIAL_IN) * (aimVec ? reachKm(altOf(aimVec)) / MAXKM : 0), ex = (150 + Math.sin(az) * len).toFixed(1), ey = (150 - Math.cos(az) * len).toFixed(1);
   document.querySelectorAll('#dial line').forEach(l => { l.setAttribute('x2', ex); l.setAttribute('y2', ey); });
   document.querySelectorAll('#dial .tip').forEach(c => { c.setAttribute('cx', ex); c.setAttribute('cy', ey); });
 }, 50);
+{ // dragging: wherever your finger is on the dial, that is the pointer's tip
+  const dial = $('dial'); let down = false;
+  const to = e => { const r = dial.getBoundingClientRect(), k = 300 / Math.min(r.width, r.height), dx = (e.clientX - r.left - r.width / 2) * k, dy = (e.clientY - r.top - r.height / 2) * k;
+    const km = Math.max(0, Math.min(1, (Math.hypot(dx, dy) - DIAL_IN) / (DIAL_OUT - DIAL_IN))) * MAXKM;
+    aimVec = dragVec = vecOf((Math.atan2(dx, -dy) / D + 360) % 360, -Math.min(89.9, km / (2 * D * EARTH))); };
+  dial.addEventListener('pointerdown', e => { if (!dragNow || locking) return; down = true; try { dial.setPointerCapture(e.pointerId); } catch (err) {} to(e); e.preventDefault(); });
+  dial.addEventListener('pointermove', e => { if (down && dragNow && !locking) to(e); });
+  const end = () => { down = false; }; dial.addEventListener('pointerup', end); dial.addEventListener('pointercancel', end);
+}
+$('dragBtn').onclick = () => { if (locking) return; dragAim = !dragAim; dragVec = null; showAim(true); };
 </script>
 </body>
 </html>
