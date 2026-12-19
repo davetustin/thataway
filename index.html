@@ -36,6 +36,7 @@
   .center { text-align: center; align-items: center; justify-content: center; }
   .toprow { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding-right: 54px; }
   #home .toprow { padding-right: 0; min-height: 48px; }
+  #home { justify-content: space-between; }
 
   button { font: inherit; font-family: var(--display); font-weight: 800; font-size: 19px; color: var(--ink); background: var(--accent);
     border: 3px solid var(--line); border-radius: 18px; box-shadow: 4px 4px 0 var(--line); height: 56px; padding: 0 16px; width: 100%; flex: none;
@@ -81,7 +82,7 @@
   /* ---------- home ---------- */
   .sign { position: relative; width: 135px; height: 55px; flex: none; }
   .sign svg { position: absolute; left: 0; top: 0; }
-  .sign h1 { position: absolute; left: 13px; top: 7px; font-size: 25px; line-height: 1; transform: rotate(-3deg); color: var(--ink); }
+  .sign h1 { position: absolute; left: 13px; top: 10px; font-size: 25px; line-height: 1; transform: rotate(-3deg); color: var(--ink); }
   #rankPill { background: var(--ink); color: #FFD23F; font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 8px 14px; border-radius: 999px; transform: rotate(3deg); }
   #rankPill:empty { display: none; }
   #homeIntro, #styleInfo { display: none; }
@@ -95,11 +96,11 @@
   #streakDots i.today { background: #fff; border: 3px solid var(--ink); } #streakDots i.today::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
   #streakDots i.todo { width: 18px; height: 18px; border: 3px dashed var(--text); opacity: .45; }
   #streakDots i.no { width: 18px; height: 18px; border: 3px solid var(--text); opacity: .3; }
-  #dailyCard { position: relative; margin-top: 22px; background: var(--ink); color: #fff; border: 0; box-shadow: 6px 6px 0 var(--accent); padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 6px; }
+  #dailyCard { position: relative; margin-top: 12px; background: var(--ink); color: #fff; border: 0; box-shadow: 6px 6px 0 var(--accent); padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 6px; }
   #dailyCard .tag { color: #FFD23F; }
   #dailyCard p { color: var(--soft); }
   #dailyTitle { font-size: 30px; padding-right: 64px; }
-  #dailyStamp { position: absolute; right: 18px; top: -30px; width: 68px; height: 68px; border-radius: 50%; background: #fff; border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); transform: rotate(10deg); display: flex; align-items: center; justify-content: center; z-index: 1; }
+  #dailyStamp { position: absolute; right: 16px; top: -20px; width: 68px; height: 68px; border-radius: 50%; background: #fff; border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); transform: rotate(10deg); display: flex; align-items: center; justify-content: center; z-index: 1; }
   #dailyStamp div { width: 54px; height: 54px; border-radius: 50%; border: 2px dashed var(--ink); color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; }
   #dailyStamp span { font-size: 13px; line-height: 13px; font-weight: 800; letter-spacing: .08em; }
   #dailyStamp b { font-family: var(--display); font-weight: 800; font-size: 24px; line-height: 26px; letter-spacing: -.03em; }
@@ -112,7 +113,7 @@
   .metaline { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; gap: 8px; }
   .bar { height: 10px; background: var(--track); border-radius: 5px; overflow: hidden; }
   .bar i { display: block; height: 100%; background: var(--blue); }
-  #freeCard { margin-top: 6px; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+  #freeCard { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
   #pracTag { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   #pracTag h2 { font-size: 20px; }
   #best { color: var(--blue); font-size: 14px; font-weight: 700; }
@@ -270,14 +271,14 @@
   #home.t1 #dailyCard { padding: 14px 18px 16px; gap: 4px; } #home.t1 #dailyTitle { font-size: 26px; } #home.t1 #dailyBtn { height: 50px; margin-top: 6px; }
   #home.t1 #freeCard { padding: 12px 14px 14px; gap: 8px; } #home.t1 .seg button { height: 36px; }
   #home.t1 #freeCard button:not(.seg button) { height: 46px; } #home.t1 #homeFoot button { height: 44px; }
-  #home.t2 #homeHead, #home.t2 #dailyInfo { display: none; } #home.t2 #dailyCard { margin-top: 24px; }
+  #home.t2 #homeHead, #home.t2 #dailyInfo { display: none; } #home.t2 #dailyCard { margin-top: 14px; }
   #home.t2 #streakStrip { min-height: 40px; } #home.t2 .seg button { height: 34px; } #home.t2 input { height: 40px; }
   #home.t3 #doorFact, #home.t3 #advent .metaline { display: none; } #home.t3 #dailyNext { display: none; }
   #home.t3 .toprow { min-height: 44px; } #home.t3 #streakStrip { min-height: 36px; } #home.t3 #pracTag h2 { font-size: 17px; }
   #home.t3 #dailyBtn, #home.t3 #freeCard button:not(.seg button), #home.t3 #homeFoot button { height: 44px; } #home.t3 .seg button { height: 32px; } #home.t3 .seg { padding: 3px; }
   @media (max-width: 379px) { #streakDots { gap: 4px; } #streakDots i { width: 20px; height: 20px; } #streakDots i.todo, #streakDots i.no { width: 16px; height: 16px; } #streakStrip { padding: 0 12px; } }
-  #home.t3 { gap: 7px; } #home.t3 #dailyCard { padding: 12px 16px 14px; margin-top: 22px; } #home.t3 #freeCard { padding: 10px 12px 12px; gap: 7px; } #home.t3 #advent .doors b { height: 26px; }
-  #home.t4 #streakStrip { display: none; } #home.t4 #dailyCard { margin-top: 30px; }
+  #home.t3 { gap: 7px; } #home.t3 #dailyCard { padding: 12px 16px 14px; } #home.t3 #freeCard { padding: 10px 12px 12px; gap: 7px; } #home.t3 #advent .doors b { height: 26px; }
+  #home.t4 #streakStrip { display: none; } #home.t4 #dailyCard { margin-top: 20px; }
   #reveal.t3 #quip { font-size: 13px; line-height: 17px; padding: 6px 12px; } #reveal.t3 #revTitle h1 { font-size: 27px; } #reveal.t3 #revTitle h1.m, #reveal.t3 #revTitle h1.l { font-size: 22px; }
   #reveal.t3 #revKnow { font-size: 14px; padding: 8px 12px; } #reveal.t3 #revFactCard, #reveal.t3 #revFactCard p { font-size: 13px; } #reveal.t3 #revFactCard { padding: 8px 12px; } #reveal.t3 .pane[data-tab="know"] { gap: 8px; }
   #reveal.t3 .shot { padding: 4px 0; } #reveal.t3 #revScore { width: 68px; height: 68px; } #reveal.t3 #revScore b { font-size: 21px; line-height: 22px; } #reveal.t3 #nextBtn { height: 48px; }
@@ -367,7 +368,6 @@
     <div id="dailyMeta" style="display:none"></div>
     <button id="dailyBtn"></button>
   </div>
-  <div class="grow"></div>
   <div class="card" id="freeCard">
     <div id="pracTag"><h2>Free play</h2><span id="best"></span></div>
     <div class="seg" id="styleSeg" role="group" aria-label="Map or globe">
@@ -1242,7 +1242,7 @@ $('statsBtn').onclick = () => {
   $('statsBody').innerHTML = row('Rank', rk.idx >= 0 ? esc(rk.name) : '–') +
     (rk.idx < 0 ? '<p class="small">Play ' + (RANK_AFTER - rk.played) + ' more ' + (RANK_AFTER - rk.played === 1 ? 'daily' : 'dailies') + ' to earn your first rank.</p>'
       : rk.next ? '<div class="bar"><i style="width:' + Math.round(Math.max(.04, rk.progress) * 100) + '%"></i></div><p class="small">' + esc(rk.next[0]) + ' at a ' + num(rk.next[1]) + ' average over 5 dailies. Yours is ' + num(rk.form) + '.</p>' : '<p class="small">Top rank reached.</p>') +
-    row('Streak', st.streak + (st.streak === 1 ? ' day' : ' days')) + row('Longest streak', st.best + (st.best === 1 ? ' day' : ' days')) + row('Streak freezes held', st.freezes) +
+    row('Streak', st.streak + (st.streak === 1 ? ' day' : ' days')) + row('Longest streak', st.best + (st.best === 1 ? ' day' : ' days')) + row('Streak freezes held', st.freezes) + '<p class="small">Miss a day and a freeze covers it. You earn one back for every ' + FREEZE_EVERY + ' dailies played.</p>' +
     row('Dailies played', rk.played) + row('Best free play · Map', best[0] ? num(best[0]) : '–') + row('Best free play · Globe', best[1] ? num(best[1]) : '–');
   $('stats').classList.add('on');
 };
@@ -1692,7 +1692,6 @@ $('nextBtn').onclick = () => {
     if (st.earnedToday) lines.push('❄️ Freeze earned for ' + FREEZE_EVERY + ' dailies played.');
     if (rk.idx >= 0 && rk.idx > rankWas) lines.push((rankWas < 0 ? 'Your first rank: ' : 'New rank: ') + rk.name + '.');
     const adv = new Date(); if (XMAS && adv.getMonth() === 11 && adv.getDate() <= 24) { const c = doorsOpened(today()); lines.push('\ud83c\udf84 ' + (adv.getDate() === 24 ? 'Christmas Eve: you opened ' + c.n + ' of ' + c.of + ' advent doors' : 'Door ' + adv.getDate() + ' opened: ' + DOOR_FACTS[adv.getDate() - 1])); }
-    if (st.streak <= 2) lines.push('Miss a day and a freeze ❄️ covers it. You hold ' + st.freezes + ', and earn one back for every ' + FREEZE_EVERY + ' dailies played.');
     $('finExtra').innerHTML = lines.join('<br>');
   } else if (nPlayers > 1) {
     const [a, b] = G.players;
