@@ -198,10 +198,11 @@
   .shot .pts { font-size: 13px; font-weight: 700; color: #3A3650; text-align: right; white-space: nowrap; }
   #quip { background: var(--ink); color: #fff; border-radius: 20px; padding: 10px 16px; transform: rotate(-1deg); font-size: 16px; line-height: 22px; font-weight: 500; }
   #quip:empty { display: none; }
-  #revTabs { display: flex; padding: 4px; background: var(--deep); border-radius: 999px; }
-  #revTabs button { flex: 1 1 auto; width: auto; height: 40px; padding: 0 10px; background: transparent; color: var(--text); border: 0; border-radius: 999px; box-shadow: none; font-family: var(--body); font-size: 15px; font-weight: 700; white-space: nowrap; }
+  #revTabs, #aimTabs { display: flex; padding: 4px; background: var(--deep); border-radius: 999px; }
+  #revTabs button, #aimTabs button { flex: 1 1 auto; width: auto; height: 40px; padding: 0 10px; background: transparent; color: var(--text); border: 0; border-radius: 999px; box-shadow: none; font-family: var(--body); font-size: 15px; font-weight: 700; white-space: nowrap; }
   #revTabs button.sel { background: var(--ink); color: #fff; }
-  #revTabs button:active { transform: none; }
+  #revTabs button:active, #aimTabs button:active { transform: none; }
+  #aimTabs { background: var(--raised); } #aimTabs button { color: #fff; } #aimTabs button.sel { background: #FFD23F; color: var(--ink); }
   #revPanels { flex: 1 1 0; margin-right: 5px; }
   .pane { display: none; flex: 1; min-width: 0; min-height: 0; position: relative; border: 3px solid var(--ink); border-radius: 28px; box-shadow: 5px 5px 0 var(--ink); overflow: hidden; background: var(--cream); color: var(--ink); flex-direction: column; }
   .pane.on { display: flex; }
@@ -287,7 +288,7 @@
   #reveal.t3 .shot { padding: 4px 0; } #reveal.t3 #revScore { width: 68px; height: 68px; } #reveal.t3 #revScore b { font-size: 21px; line-height: 22px; } #reveal.t3 #nextBtn { height: 48px; }
   #reveal.t4 #revFactCard b, #reveal.t4 #revTitle b { display: none; } #reveal.t4 #revTabs button { height: 32px; } #reveal.t4 { gap: 6px; } #reveal.t5 #quip { display: none; }
   #aim.t1 #aimName { font-size: 44px; } #aim.t1 #aimName.m { font-size: 34px; } #aim.t1 #aimName.l, #aim.t1 #aimName.xl { font-size: 25px; }
-  #aim.t1 .tile { padding: 7px 12px 9px; } #aim.t1 .tile b { font-size: 17px; } #aim.t1 #aimBtns button { height: 44px; } #aim.t1 #lockBtn { height: 52px; }
+  #aim.t1 .tile { padding: 7px 12px 9px; } #aim.t1 .tile b { font-size: 17px; } #aim.t1 #dragBtn { height: 44px; } #aim.t1 #aimTabs button { height: 36px; } #aim.t1 #lockBtn { height: 52px; }
   #aim.t2 #aimHint { display: none; } #aim.t2 #aimName { font-size: 34px; } #aim.t2 #aimName.l, #aim.t2 #aimName.xl { font-size: 22px; }
   #reveal.t1 #revTitle h1 { font-size: 34px; } #reveal.t1 #revTitle h1.m { font-size: 27px; } #reveal.t1 #revTitle h1.l { font-size: 22px; }
   #reveal.t1 #revScore { width: 78px; height: 78px; } #reveal.t1 #revScore b { font-size: 24px; line-height: 26px; }
@@ -330,13 +331,9 @@
   #setup button { margin-top: auto; }
   #tut button { margin-top: auto; }
   #aimMid { container-type: size; gap: 10px; }
-  #aimBtns { display: flex; gap: 10px; } #aimBtns button { flex: 1; min-width: 0; padding: 0 8px; line-height: 1.2; font-size: 14px; }
   #aim.drag #dial { touch-action: none; cursor: grab; }
   @container (max-height: 230px) { #dial .km { display: none; } }
   @media (max-width: 379px) { #aim .tile b { font-size: 17px; } }
-  #aim.drag.globe #dial { display: block; width: calc(50cqw - 5px); height: min(100cqh, 50cqw - 5px); flex: none; }
-  #aim.drag.globe #mapBox { width: min(100cqh, 50cqw - 5px); height: min(100cqh, 50cqw - 5px); flex: none; }
-  #aim.drag.globe #mapBox p { display: none; }
   #setup #setupDrag { margin-top: auto; } #setup #setupDrag:not([style*="none"]) + #setupGo { margin-top: 0; }
   #mapBox { width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); }
   #decide .row { align-items: stretch; }
@@ -442,12 +439,16 @@
     <div id="aimHint"></div>
     <div id="aimNote" style="display:none"></div>
   </div>
+  <div id="aimTabs" role="tablist" aria-label="Compass or globe hint">
+    <button id="dialTab" role="tab">Compass</button>
+    <button id="mapBtn" role="tab">🌍 Globe hint · costs 30%</button>
+  </div>
   <div id="aimMid" data-want="190">
     <svg id="dial" viewBox="0 0 300 300" role="img" aria-label="Compass dial. The pointer shows which way you are aiming, and reaches further out the further away you aim." font-family="Figtree, sans-serif" font-weight="800" font-size="18" text-anchor="middle" fill="#1B1B2F">
       <circle cx="150" cy="150" r="146" fill="#FFD23F"/>
       <circle cx="150" cy="150" r="132" fill="none" stroke="#1B1B2F" stroke-width="10" stroke-dasharray="2.5 32.06"/>
-      <g fill="none" stroke="#1B1B2F" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0.1 8"><circle cx="150" cy="150" r="45.5"/><circle cx="150" cy="150" r="67"/><circle cx="150" cy="150" r="88.5"/></g>
-      <g class="km" font-size="12" stroke="#FFD23F" stroke-width="6" paint-order="stroke" stroke-linejoin="round"><text x="182" y="186">5,000 km</text><text x="197" y="202">10,000</text><text x="213" y="217">15,000</text></g>
+      <g id="dialRings" fill="none" stroke="#1B1B2F" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0.1 8"></g>
+      <g id="dialKm" class="km" font-size="12" stroke="#FFD23F" stroke-width="6" paint-order="stroke" stroke-linejoin="round"></g>
       <text x="150" y="46">N</text><text x="262" y="156">E</text><text x="150" y="268">S</text><text x="38" y="156">W</text>
       <line x1="150" y1="150" x2="150" y2="126" stroke="#1B1B2F" stroke-width="15" stroke-linecap="round"/>
       <line x1="150" y1="150" x2="150" y2="126" stroke="#FF5A3C" stroke-width="8" stroke-linecap="round"/>
@@ -461,10 +462,7 @@
     <div class="tile"><span>Which way</span><b id="aimWay">–</b></div>
     <div class="tile"><span>How far</span><b id="aimFar">–</b></div>
   </div>
-  <div id="aimBtns">
-    <button id="mapBtn" class="outline">🌍 Globe hint · costs 30%</button>
-    <button id="dragBtn" class="outline"></button>
-  </div>
+  <button id="dragBtn" class="outline"></button>
   <button id="lockBtn"><span id="lockTxt">Lock in</span><small id="lockSub"></small></button>
 </section>
 
@@ -538,6 +536,8 @@
 <div id="stats" class="sheet"><div class="card">
   <h2>Your stats</h2>
   <div id="statsBody"></div>
+  <div class="metaline" style="align-items:center"><span>Distances in</span>
+    <div class="seg" id="unitSeg" role="group" aria-label="Distances in km or miles" style="width:170px"><button data-u="km">km</button><button data-u="mi">miles</button></div></div>
   <button id="statsClose" class="ghost">Done</button>
 </div></div>
 <button id="exitBtn" aria-label="Exit to home"><svg viewBox="0 0 16 16" fill="none" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
@@ -907,7 +907,10 @@ function describe(v) {
 const COMPASS8 = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
 const compassWord = az => COMPASS8[Math.round(az / 45) % 8];
 const reachKm = alt => 2 * Math.max(0, Math.min(90, -alt)) * D * EARTH; // a line tilted this far down comes out this far away over the surface
-const kmRound = n => (n < 950 ? Math.max(100, Math.round(n / 100) * 100) : Math.round(n / 500) * 500).toLocaleString('en') + ' km';
+// Distances are worked out in km and shown in the player's choice of km or miles
+let MILES = false; try { MILES = localStorage.getItem('thataway-units') === 'mi'; } catch (e) {}
+const inUnits = n => MILES ? n * 0.621371 : n, unitWord = () => MILES ? ' miles' : ' km';
+const kmRound = n => { n = inUnits(n); return (n < 950 ? Math.max(100, Math.round(n / 100) * 100) : Math.round(n / 500) * 500).toLocaleString('en') + unitWord(); };
 const wayText = v => Math.abs(altOf(v)) > 85 ? '–' : compassWord(azOf(v));
 const farText = v => { const a = altOf(v); return a > 85 ? 'straight up' : a > 3 ? 'up into the sky' : a > -3 ? 'level · places close by' : a < -85 ? 'straight down · the far side of the world' : 'about ' + kmRound(reachKm(a)) + ' away'; };
 const plainAim = v => Math.abs(altOf(v)) > 85 ? farText(v).split(' ·')[0] : compassWord(azOf(v)) + ', ' + farText(v).replace(' · ', ', ');
@@ -1028,7 +1031,7 @@ function missWords(shot, truth, t) {
 }
 const outWord = (m, a, b, c) => m < a ? 'Spot on' : m < b ? 'Close' : m < c ? 'A bit out' : 'Way out';
 
-const km = n => Math.round(n / 10) * 10 >= 1000 ? (Math.round(n / 10) * 10).toLocaleString('en') + ' km' : Math.round(n) + ' km';
+const km = n => { n = inUnits(n); return (Math.round(n / 10) * 10 >= 1000 ? (Math.round(n / 10) * 10).toLocaleString('en') : Math.round(n)) + unitWord(); };
 
 // ---------- sensors ----------
 let R = null;            // device->world rotation matrix (rows)
@@ -1165,7 +1168,7 @@ function resumeGame() {
   usedMap = !!s.usedMap; secondShot = !!s.secondShot; pending = s.pending || null;
   if (s.phase === 'decide' && pending) showDecide();
   else if (s.phase === 'pass') showPass();
-  else { showAim(true); if (usedMap && G.targets[G.round].kind === 'place') showGlobe(G.targets[G.round]); else { $('mapBox').style.display = 'none'; $('aim').classList.remove('globe'); } }
+  else { aimView = usedMap ? 'globe' : 'dial'; showAim(true); }
   return true;
 }
 const BESTKEY = m => m ? 'thataway-best-map' : 'thataway-best';
@@ -1269,6 +1272,9 @@ $('statsBtn').onclick = () => {
   $('stats').classList.add('on');
 };
 $('statsClose').onclick = () => $('stats').classList.remove('on');
+const showUnits = () => document.querySelectorAll('#unitSeg button').forEach(b => b.classList.toggle('sel', (b.dataset.u === 'mi') === MILES));
+document.querySelectorAll('#unitSeg button').forEach(b => b.onclick = () => { MILES = b.dataset.u === 'mi'; try { localStorage.setItem('thataway-units', MILES ? 'mi' : 'km'); } catch (e) {} showUnits(); drawDialRings(); });
+showUnits();
 $('exitBtn').onclick = () => { locking = false; refreshHome(); show('home'); };
 
 // per-turn help: map hint and second shot each multiply the round's points by HELP_COST
@@ -1339,7 +1345,7 @@ function drawGlobe() {
 function showGlobe(t) {
   globeTarget = t;
   globeSpin = (azOf(targetDir(t)) - 120) * D; // start with the target on the near side, off to the right
-  $('mapBox').style.display = 'block'; $('mapBtn').style.display = 'none'; $('aim').classList.add('globe');
+  $('mapBox').style.display = 'block'; $('aim').classList.add('globe');
   drawGlobe();
 }
 (() => { // drag to spin
@@ -1348,13 +1354,21 @@ function showGlobe(t) {
   c.addEventListener('pointermove', e => { if (lastX == null || !globeTarget) return; globeSpin += (e.clientX - lastX) * 0.012; lastX = e.clientX; drawGlobe(); });
   const end = () => { lastX = null; }; c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
 })();
-$('mapBtn').onclick = () => { usedMap = true; showGlobe(G.targets[G.round]); fit('aim'); saveGame('aim'); };
+// The compass and the globe hint share one space, a tab each. Opening the globe the first time is what costs; after that you can flick between them.
+let aimView = 'dial';
+function setAimView(v) {
+  const t = G.targets[G.round], place = t.kind === 'place'; aimView = place ? v : 'dial';
+  $('aimTabs').style.display = place ? '' : 'none'; $('mapBtn').textContent = usedMap ? '🌍 Globe hint' : '🌍 Globe hint · costs 30%';
+  $('dialTab').classList.toggle('sel', aimView === 'dial'); $('mapBtn').classList.toggle('sel', aimView === 'globe');
+  if (aimView === 'globe') { if (globeTarget !== t || $('mapBox').style.display !== 'block') showGlobe(t); } else { $('mapBox').style.display = 'none'; $('aim').classList.remove('globe'); }
+}
+$('mapBtn').onclick = () => { if (locking) return; const first = !usedMap; usedMap = true; setAimView('globe'); fit('aim'); if (first) saveGame('aim'); };
+$('dialTab').onclick = () => { if (locking) return; setAimView('dial'); fit('aim'); };
 
 function showAim(again) {
   const t = G.targets[G.round], p = G.players[G.turn];
-  if (again !== true) { usedMap = false; secondShot = false; $('mapBox').style.display = 'none'; $('aim').classList.remove('globe'); }
-  $('mapBtn').style.display = t.kind === 'place' && !usedMap ? '' : 'none';
-  if (again === true && usedMap && t.kind === 'place' && $('mapBox').style.display !== 'block') showGlobe(t); // e.g. resumed game
+  if (again !== true) { usedMap = false; secondShot = false; aimView = 'dial'; }
+  setAimView(aimView);
   const canDrag = isMap() && t.kind === 'place'; dragNow = dragAim && canDrag;
   if (dragNow && again !== true) dragVec = null;                  // a new turn starts with the pointer parked, so the last answer gives nothing away
   aimVec = dragNow ? dragVec : sensorVec;
@@ -1520,9 +1534,9 @@ function showReveal() {
   if (t.kind === 'place') {
     const ca = centralAngle(t), surf = ca * D * EARTH, chord = 2 * EARTH * Math.sin(ca * D / 2), depth = EARTH * (1 - Math.cos(ca * D / 2));
     fact = km(surf) + ' away over the surface' + (ca > 8 ? ', or ' + km(chord) + ' in a straight line through the Earth — passing ' + km(depth) + ' underground on the way.' : '.');
-  } else if (t.kind === 'sun') fact = 'About 150 million km away. ' + (truth[2] < 0 ? 'It\u2019s below your horizon right now, so you\u2019re pointing through the planet.' : 'It\u2019s above your horizon right now.');
-  else if (t.kind === 'moon') fact = 'About 384,000 km away. ' + (truth[2] < 0 ? 'Right now it\u2019s on the far side of the Earth from you.' : 'It\u2019s up in your sky right now, even if you can\u2019t see it.');
-  else fact = '6,371 km straight down. Gravity was the clue.';
+  } else if (t.kind === 'sun') fact = (MILES ? 'About 93 million miles away. ' : 'About 150 million km away. ') + (truth[2] < 0 ? 'It\u2019s below your horizon right now, so you\u2019re pointing through the planet.' : 'It\u2019s above your horizon right now.');
+  else if (t.kind === 'moon') fact = (MILES ? 'About 239,000 miles away. ' : 'About 384,000 km away. ') + (truth[2] < 0 ? 'Right now it\u2019s on the far side of the Earth from you.' : 'It\u2019s up in your sky right now, even if you can\u2019t see it.');
+  else fact = (MILES ? '3,959 miles' : '6,371 km') + ' straight down. Gravity was the clue.';
   $('revFact').textContent = fact;
   $('revKnowText').textContent = FACTS[t.name] || ''; $('revKnow').style.display = FACTS[t.name] ? '' : 'none';
 
@@ -1810,7 +1824,7 @@ $('setupGo').onclick = begin;
 
 // live readout while aiming
 setInterval(() => { if (!aimVec && dragNow && $('aim').classList.contains('on')) $('aimWay').textContent = $('aimFar').textContent = '–';
-  if (aimVec && $('aim').classList.contains('on')) { $('aimWay').textContent = wayText(aimVec); $('aimFar').textContent = farText(aimVec).split(' ·')[0].replace(' away', '').replace('about ', ''); } }, 150);
+  if (aimVec && $('aim').classList.contains('on')) { $('aimWay').textContent = wayText(aimVec); $('aimFar').textContent = farText(aimVec).split(' ·')[0].replace(' away', '').replace('about ', '').replace(' miles', ' mi'); } }, 150);
 // The dial: north is up, the pointer swings to the way you are aiming and reaches further out the further away you aim.
 setInterval(() => {
   if (!$('aim').classList.contains('on') || (!aimVec && !dragNow)) return;
@@ -1818,6 +1832,13 @@ setInterval(() => {
   document.querySelectorAll('#dial line').forEach(l => { l.setAttribute('x2', ex); l.setAttribute('y2', ey); });
   document.querySelectorAll('#dial .tip').forEach(c => { c.setAttribute('cx', ex); c.setAttribute('cy', ey); });
 }, 50);
+function drawDialRings() { // three rings at round distances in the chosen units
+  const step = MILES ? 3000 : 5000; let rings = '', labels = '';
+  for (let i = 1; i <= 3; i++) { const r = DIAL_IN + (DIAL_OUT - DIAL_IN) * (step * i / (MILES ? 0.621371 : 1)) / MAXKM;
+    rings += '<circle cx="150" cy="150" r="' + r.toFixed(1) + '"/>'; labels += '<text x="' + (150 + r * .707).toFixed(0) + '" y="' + (154 + r * .707).toFixed(0) + '">' + (step * i).toLocaleString('en') + (i === 1 ? (MILES ? ' mi' : ' km') : '') + '</text>'; }
+  $('dialRings').innerHTML = rings; $('dialKm').innerHTML = labels;
+}
+drawDialRings();
 { // dragging: wherever your finger is on the dial, that is the pointer's tip
   const dial = $('dial'); let down = false;
   const to = e => { const r = dial.getBoundingClientRect(), k = 300 / Math.min(r.width, r.height), dx = (e.clientX - r.left - r.width / 2) * k, dy = (e.clientY - r.top - r.height / 2) * k;
