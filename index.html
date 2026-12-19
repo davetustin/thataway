@@ -269,18 +269,19 @@
 
   /* ---------- tighter layouts, switched on only when a screen would otherwise scroll ---------- */
   .screen.t1 { gap: 9px; padding-top: calc(14px + var(--top)); padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
-  #home.t1 #homeHead { font-size: 30px; }
+  #home.t1 #homeHead { font-size: 32px; }
   #home.t1 #dailyCard { padding: 14px 18px 16px; gap: 4px; } #home.t1 #dailyTitle { font-size: 26px; } #home.t1 #dailyBtn { height: 50px; margin-top: 6px; }
   #home.t1 #freeCard { padding: 12px 14px 14px; gap: 8px; } #home.t1 .seg button { height: 36px; }
   #home.t1 #freeCard button:not(.seg button) { height: 46px; } #home.t1 #homeFoot button { height: 44px; }
-  #home.t2 #homeHead, #home.t2 #dailyInfo { display: none; } #home.t2 #dailyCard { margin-top: 14px; }
-  #home.t2 #streakStrip { min-height: 40px; } #home.t2 .seg button { height: 34px; } #home.t2 input { height: 40px; }
-  #home.t3 #doorFact, #home.t3 #advent .metaline { display: none; } #home.t3 #dailyNext { display: none; }
-  #home.t3 .toprow { min-height: 44px; } #home.t3 #streakStrip { min-height: 36px; } #home.t3 #pracTag h2 { font-size: 17px; }
-  #home.t3 #dailyBtn, #home.t3 #freeCard button:not(.seg button), #home.t3 #homeFoot button { height: 44px; } #home.t3 .seg button { height: 32px; } #home.t3 .seg { padding: 3px; }
+  #home.t2 #homeHead { font-size: 26px; } #home.t2 #streakStrip { min-height: 40px; } #home.t2 .seg button { height: 34px; } #home.t2 input { height: 40px; } #home.t2 .toprow { min-height: 44px; }
+  #home.t3 #dailyInfo, #home.t3 #dailyNext { display: none; }
+  #home.t4 #doorFact, #home.t4 #advent .metaline { display: none; }
+  #home.t5 { gap: 7px; } #home.t5 #dailyCard { padding: 12px 16px 14px; } #home.t5 #freeCard { padding: 10px 12px 12px; gap: 7px; } #home.t5 #advent .doors b { height: 26px; }
+  #home.t5 #streakStrip { min-height: 36px; } #home.t5 #pracTag h2 { font-size: 17px; } #home.t5 .seg button { height: 32px; } #home.t5 .seg { padding: 3px; }
+  #home.t5 #dailyBtn, #home.t5 #freeCard button:not(.seg button), #home.t5 #homeFoot button { height: 44px; }
+  #home.t6 #homeHead { display: none; }
+  #home.t7 #streakStrip { display: none; } #home.t7 #dailyCard { margin-top: 20px; }
   @media (max-width: 379px) { #streakDots { gap: 4px; } #streakDots i { width: 20px; height: 20px; } #streakDots i.todo, #streakDots i.no { width: 16px; height: 16px; } #streakStrip { padding: 0 12px; } }
-  #home.t3 { gap: 7px; } #home.t3 #dailyCard { padding: 12px 16px 14px; } #home.t3 #freeCard { padding: 10px 12px 12px; gap: 7px; } #home.t3 #advent .doors b { height: 26px; }
-  #home.t4 #streakStrip { display: none; } #home.t4 #dailyCard { margin-top: 20px; }
   #reveal.t3 #quip { font-size: 13px; line-height: 17px; padding: 6px 12px; } #reveal.t3 #revTitle h1 { font-size: 27px; } #reveal.t3 #revTitle h1.m, #reveal.t3 #revTitle h1.l { font-size: 22px; }
   #reveal.t3 #revKnow { font-size: 14px; padding: 8px 12px; } #reveal.t3 #revFactCard, #reveal.t3 #revFactCard p { font-size: 13px; } #reveal.t3 #revFactCard { padding: 8px 12px; } #reveal.t3 .pane[data-tab="know"] { gap: 8px; }
   #reveal.t3 .shot { padding: 4px 0; } #reveal.t3 #revScore { width: 68px; height: 68px; } #reveal.t3 #revScore b { font-size: 21px; line-height: 22px; } #reveal.t3 #nextBtn { height: 48px; }
@@ -310,7 +311,7 @@
   body.xmas .warn { color: #FFC9C0; }
   body.xmas::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: 36px; z-index: 5; pointer-events: none; background: #0F4D3A url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='36' viewBox='0 0 132 36'%3E%3Cpath d='M0 8 Q 33 30 66 12 T 132 8' fill='none' stroke='%231A1A2E' stroke-width='3'/%3E%3Ccircle cx='22' cy='22' r='7' fill='%23FFD23F' stroke='%231A1A2E' stroke-width='3'/%3E%3Ccircle cx='66' cy='17' r='7' fill='%23E5383B' stroke='%231A1A2E' stroke-width='3'/%3E%3Ccircle cx='108' cy='10' r='7' fill='%235BC0EB' stroke='%231A1A2E' stroke-width='3'/%3E%3C/svg%3E") repeat-x; }
   body.xmas .sign::before, body.xmas #dailyCard::before, body.xmas #finScores::before { content: ''; position: absolute; z-index: 1; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -4 244 46' preserveAspectRatio='none'%3E%3Cpath d='M6 20 C6 8 18 2 34 4 C60 -2 90 6 120 3 C160 -2 200 6 226 6 C238 8 240 18 234 24 C230 30 222 28 220 22 C216 34 204 36 200 24 C194 30 180 30 176 22 C170 40 152 40 150 24 C140 30 120 30 114 22 C108 34 92 36 88 24 C80 30 62 30 58 22 C52 38 36 38 34 24 C26 30 10 32 6 20 Z' fill='%23fff' stroke='%231A1A2E' stroke-width='3' stroke-linejoin='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
-  body.xmas .sign::before { left: -4px; top: -9px; width: 104px; height: 17px; }
+  body.xmas .sign::before { left: -2px; top: -5px; width: 106px; height: 17px; transform: rotate(-2.7deg); }
   body.xmas #dailyCard::before { left: 14px; right: 96px; top: -14px; height: 30px; }
   body.xmas #finScores::before { left: 14px; right: 14px; top: -14px; height: 30px; }
   body.xmas #finScores { padding-top: 14px; margin-top: 12px; }
@@ -1098,7 +1099,7 @@ function show(id) {
   $(id).scrollTop = 0; fit(id);
 }
 // Nothing scrolls: if a screen's contents don't fit, or its picture is squeezed too small, step down through tighter layouts until they do.
-const TIGHT = ['t1', 't2', 't3', 't4', 't5'];
+const TIGHT = ['t1', 't2', 't3', 't4', 't5', 't6', 't7'];
 function fit(id) {
   const s = $(id); if (!s || !s.classList.contains('on')) return;
   const tight = () => s.scrollHeight > s.clientHeight + 1 || [...s.querySelectorAll('[data-want]')].some(e => e.clientHeight < +e.dataset.want);
