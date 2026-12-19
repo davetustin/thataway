@@ -173,11 +173,12 @@
   /* ---------- reveal ---------- */
   #revHead { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   #revHeadL { min-width: 0; }
-  #revVerdict { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  #revVerdict { display: flex; align-items: center; gap: 8px; margin-bottom: -6px; }
+  #revVerdict:empty { display: none; }
   #revVerdict b { display: inline-block; background: var(--green); color: var(--ink); border: 3px solid var(--ink); border-radius: 999px; padding: 3px 12px; font-size: 14px; font-weight: 800; transform: rotate(-3deg); }
   #revVerdict b.ok { background: #fff; } #revVerdict b.poor { background: var(--accent); }
   .badge { display: inline-block; font-size: 13px; border: 2px solid currentColor; border-radius: 999px; padding: 1px 8px; font-weight: 700; white-space: nowrap; }
-  #revTitle h1 { font-size: 46px; line-height: 1.05; letter-spacing: -.04em; margin-top: 4px; overflow-wrap: anywhere; }
+  #revTitle h1 { font-size: 46px; line-height: 1.05; letter-spacing: -.04em; overflow-wrap: anywhere; }
   #revTitle h1.m { font-size: 34px; letter-spacing: -.03em; } #revTitle h1.l { font-size: 26px; letter-spacing: -.02em; }
   #revTitle b { display: block; font-size: 16px; line-height: 22px; font-weight: 700; color: var(--truthText); }
   #revScore { flex: none; width: 92px; height: 92px; border-radius: 50%; background: #fff; color: var(--ink); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
@@ -208,7 +209,8 @@
   #flat { display: block; width: 100%; height: 100%; }
   #flatCap { display: none; }
   #flatLegend { position: absolute; left: 10px; right: 10px; bottom: 10px; display: flex; flex-wrap: wrap; gap: 6px; font-size: 14px; font-weight: 700; pointer-events: none; }
-  #flatLegend span { display: flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px 0 9px; background: #fff; border-radius: 999px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  #flatLegend span { display: flex; align-items: center; gap: 7px; min-height: 30px; padding: 5px 12px 5px 9px; background: #fff; border-radius: 15px; max-width: 100%; line-height: 1.25; }
+  #flatLegend em { font-style: normal; min-width: 0; }
   #flatLegend i { width: 10px; height: 10px; border-radius: 50%; border: 3px solid var(--ink); flex: none; box-sizing: content-box; }
   #flatLegend i.dots { width: 18px; height: 0; border: 0; border-top: 4px dotted var(--ink); border-radius: 0; }
   #slice, #disc { flex: 1 1 0; min-height: 0; width: 100%; object-fit: contain; display: block; padding: 6px; }
@@ -325,7 +327,7 @@
   .panel p { color: var(--text); }
   #setup, #tut { padding-top: calc(32px + var(--top)); }
   #setup button { margin-top: auto; }
-  #tut button { margin-top: 4px; }
+  #tut button { margin-top: auto; }
   #aimMid { container-type: size; }
   #mapBox { width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); }
   #decide .row { align-items: stretch; }
@@ -477,8 +479,9 @@
 <!-- REVEAL -->
 <section class="screen" id="reveal">
   <div class="toprow"><div class="prog" id="revProg"></div></div>
+  <div id="revVerdict"></div>
   <div id="revHead">
-    <div id="revHeadL"><div id="revVerdict"></div><div id="revTitle"></div></div>
+    <div id="revHeadL"><div id="revTitle"></div></div>
     <div id="revScore"></div>
   </div>
   <div class="card" id="shots"></div>
@@ -967,8 +970,8 @@ function drawFlat(t) {
       return { lat: lat / D, lon: wrap180(me.lon + Math.atan2(Math.sin(a) * Math.sin(cc) * Math.cos(la), Math.cos(cc) - Math.sin(la) * Math.sin(lat)) / D) }; })());
     return map && L.dlon != null ? [meP, { u: L.dlon, v: mv(L.lat) }] : draw(L); });         // Map mode: a straight line to the shot's spot on the map
   const differ = Math.abs(wrap180(azOf(targetDir(t)) - rhumbAz(t))) >= 20;
-  const chip = (dots, col, txt) => '<span><i' + (dots ? ' class="dots"' : ' style="background:' + col + '"') + '></i>' + esc(txt) + '</span>';
-  $('flatLegend').innerHTML = chip(0, '#4ADE80', t.name.replace(/^The /, '')) + G.shots.map((_, i) => chip(0, COLORS[i], nPlayers > 1 ? G.players[i].name : 'Your shot')).join('') + (differ ? chip(1, '', map ? 'Real shortest route' : 'Flat-map line') : '');
+  const chip = (dots, col, txt) => '<span><i' + (dots ? ' class="dots"' : ' style="background:' + col + '"') + '></i><em>' + esc(txt) + '</em></span>';
+  $('flatLegend').innerHTML = G.shots.map((sh, i) => chip(0, COLORS[i], nPlayers > 1 ? G.players[i].name : pointedAt(sh.vec).replace(/^./, ch => ch.toUpperCase()))).join('') + (differ ? chip(1, '', map ? 'Real shortest route' : 'Flat-map line') : '');
   // zoom to fit you, the place and every shot, leaving room for the names and the legend; never so far out that the map stops filling the card
   const ends = [meP, last(answer), ...shots.map(last)], us = ends.map(q => q.u), vs = ends.map(q => q.v);
   const u0 = Math.min(...us), u1 = Math.max(...us), v0 = Math.min(...vs), v1 = Math.max(...vs), padX = 48, padT = 42, padB = $('flatLegend').offsetHeight + 58;
@@ -1506,7 +1509,7 @@ function showReveal() {
     if (nPlayers === 1) {
       $('revVerdict').innerHTML = '<b class="' + markClass(pts) + '">' + verdict(err) + '</b>' + tags;
       $('revScore').innerHTML = '<b' + (pts > 999 ? ' class="k"' : '') + '>+' + pts + '</b><span>' + Math.round(err) + '° off</span>';
-      solo = ' You pointed ' + pointedAt(s.vec) + '. ' + missWords(s.vec, truth, t) + '.'; return '';
+      solo = (t.kind === 'place' ? ' ' : ' You pointed ' + pointedAt(s.vec) + '. ') + missWords(s.vec, truth, t) + '.'; return '';
     }
     return '<div class="shot"><div class="dot" style="background:' + COLORS[i] + '"></div><div class="who"><b>' + esc(p.name) + tags + '</b><span class="d">' + verdict(err) + ' · pointed ' + esc(pointedAt(s.vec)) +
       '</span></div><div><div class="err">+' + pts + '</div><div class="pts">' + Math.round(err) + '° off</div></div></div>';
