@@ -550,8 +550,9 @@ function drawFlat(t) {
   const blob = (q, color, r) => { x.fillStyle = color; x.strokeStyle = INK; x.lineWidth = 4; x.beginPath(); x.arc(X(q.lon), Y(q.lat), r, 0, 7); x.fill(); x.stroke(); };
   blob(t, '#4ade80', 15); blob(me, INK, 11);
   x.font = '700 24px Figtree, system-ui'; x.textBaseline = 'middle'; x.lineWidth = 7; x.strokeStyle = '#fff'; x.fillStyle = INK;
-  const label = (q, txt) => { const px = X(q.lon), py = Math.max(18, Math.min(H - 18, Y(q.lat) - 30)), w = x.measureText(txt).width; x.textAlign = 'center'; const lx = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, px)); x.strokeText(txt, lx, py); x.fillText(txt, lx, py); };
-  label(me, 'You'); label(t, t.name.replace(/^The /, ''));
+  const label = (q, txt, below) => { const px = X(q.lon), py = Math.max(18, Math.min(H - 18, Y(q.lat) + (below ? 32 : -30))), w = x.measureText(txt).width; x.textAlign = 'center'; const lx = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, px)); x.strokeText(txt, lx, py); x.fillText(txt, lx, py); };
+  const tight = Math.hypot(X(t.lon) - X(me.lon), Y(t.lat) - Y(me.lat)) < 90, meLow = Y(me.lat) >= Y(t.lat); // keep the two names apart when the place is close
+  label(me, 'You', tight && meLow); label(t, t.name.replace(/^The /, ''), tight && !meLow);
   const real = compassWord(azOf(targetDir(t))), flat = compassWord(rhumbAz(t)), differ = Math.abs(wrap180(azOf(targetDir(t)) - rhumbAz(t))) >= 20, nm = t.name.replace(/^The /, 'the ');
   $('flatCap').textContent = map ? 'Green is the straight line on the map. Map mode scores that direction, with the real distance. ' + (differ ? 'The dotted curve is the real shortest route: on a globe, ' + nm + ' is actually ' + real + '.' : 'Here the real shortest route (dotted) runs almost the same way.')
     : 'Green is the real shortest route. ' + (differ ? 'It looks bent because flat maps stretch the world: the map says ' + flat + ' (dotted), the globe says ' + real + '.' : 'Here a flat map (dotted) agrees with the globe.');
@@ -912,7 +913,13 @@ function roundQuip(truth) {
 // Side-on slice of the Earth: you on top, the place on the rim, straight lines through the ground.
 function drawSlice(t, truth) {
   const c = $('slice'), ok = t.kind === 'place' || t.kind === 'centre';
-  c.style.display = $('sliceCap').style.display = ok ? '' : 'none'; if (!ok) return;
+  // a place this close sits right beside you on the picture and every line looks level, so say it in words instead
+  const near = t.kind === 'place' && -altOf(truth) < 7;
+  c.style.display = ok && !near ? '' : 'none'; $('sliceCap').style.display = ok ? '' : 'none'; if (!ok) return;
+  $('sliceCap').style.marginTop = near ? '0' : '';
+  $('sliceCap').textContent = near ? t.name.replace(/^The /, 'the ').replace(/^./, ch => ch.toUpperCase()) + ' is close by, so the line to it is almost level. The further away a place is, the steeper down you point.'
+    : 'Side view of the Earth. The further away a place is, the steeper down you point.';
+  if (near) return;
   const x = c.getContext('2d'), W = c.width, H = c.height, cx = W / 2, cy = 300, RR = 200, top = [cx, cy - RR];
   const rim = (deg, side, r) => [cx + side * (r || RR) * Math.sin(deg * D), cy - (r || RR) * Math.cos(deg * D)];
   x.clearRect(0, 0, W, H); x.lineCap = 'round'; x.lineJoin = 'round';
