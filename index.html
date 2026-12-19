@@ -214,7 +214,7 @@
     <div class="tag" id="aimRound"></div>
     <div id="aimName"></div>
     <div id="aimHint"></div>
-    <div id="aimNote" class="small" style="display:none">Which way: as it looks on a flat map. How far: tilt down.</div>
+    <div id="aimNote" class="small" style="display:none">Which way and how far: both as measured on a flat map.</div>
     <button id="mapBtn" class="ghost">🌍 Globe hint · costs 30%</button>
     <div id="mapBox"><canvas id="globe" width="600" height="600"></canvas><p>You’re standing on top of the world. Drag to spin it.</p></div>
     <div id="aimRead"></div>
@@ -506,23 +506,20 @@ const merc = lat => Math.log(Math.tan(Math.PI / 4 + Math.max(-89.5, Math.min(89.
 const wrap180 = d => ((d + 540) % 360) - 180;
 const rhumbAz = t => (Math.atan2(wrap180(t.lon - me.lon) * D, merc(t.lat) - merc(me.lat)) / D + 360) % 360; // constant compass bearing = straight line on the map
 const vecOf = (az, alt) => [Math.sin(az * D) * Math.cos(alt * D), Math.cos(az * D) * Math.cos(alt * D), Math.sin(alt * D)];
-const mapDir = t => vecOf(rhumbAz(t), altOf(targetDir(t)));
+// length of that straight map line in real km (longer than the shortest route over the globe)
+function rhumbKm(t) {
+  const la = me.lat * D, la2 = Math.max(-89.5, Math.min(89.5, t.lat)) * D, dpsi = merc(t.lat) - merc(me.lat), q = Math.abs(dpsi) > 1e-9 ? (la2 - la) / dpsi : Math.cos(la);
+  return Math.hypot(la2 - la, q * wrap180(t.lon - me.lon) * D) * EARTH;
+}
+const mapDir = t => vecOf(rhumbAz(t), -Math.min(90, rhumbKm(t) / EARTH / D / 2)); // map direction, and tilt for the distance along the map line
 const aimDir = t => isMap() && t.kind === 'place' ? mapDir(t) : targetDir(t);   // what the round is scored against
 function rhumbPoint(az, s) { // travel s km from here on a constant bearing
   const d = s / EARTH, la = me.lat * D, la2 = Math.max(-89.5 * D, Math.min(89.5 * D, la + d * Math.cos(az * D)));
   const dpsi = merc(la2 / D) - merc(me.lat), q = Math.abs(dpsi) > 1e-9 ? (la2 - la) / dpsi : Math.cos(la);
   return { lat: la2 / D, lon: wrap180(me.lon + d * Math.sin(az * D) / q / D) };
 }
-// Map mode's version of "where did that shot land": along the map direction, as far away as the tilt reaches
-function landingMap(v) {
-  const alt = altOf(v); if (alt > -1) return null;
-  const reach = reachKm(alt), az = azOf(v), here = ecef(me.lat, me.lon), dist = s => { const q = rhumbPoint(az, s); return angle(here, ecef(q.lat, q.lon)) * D * EARTH; };
-  let lo = 0, hi = 0, bestS = 0, bestD = 0;
-  for (let s = 250; s <= 45000; s += 250) { const d = dist(s); if (d > bestD) { bestD = d; bestS = s; } if (d >= reach) { hi = s; lo = s - 250; break; } }
-  if (!hi) return rhumbPoint(az, bestS);
-  for (let i = 0; i < 20; i++) { const m = (lo + hi) / 2; if (dist(m) < reach) lo = m; else hi = m; }
-  return rhumbPoint(az, hi);
-}
+// Map mode's version of "where did that shot land": along the map direction, as far along the map line as the tilt reaches
+function landingMap(v) { const alt = altOf(v); return alt > -1 ? null : rhumbPoint(azOf(v), reachKm(alt)); }
 const landOf = v => isMap() ? landingMap(v) : landing(v);
 // The flat map on the reveal: the straight map line, the real shortest route, and each shot.
 function drawFlat(t) {
@@ -553,7 +550,7 @@ function drawFlat(t) {
   const label = (q, txt) => { const px = X(q.lon), py = Math.max(18, Math.min(H - 18, Y(q.lat) - 30)), w = x.measureText(txt).width; x.textAlign = 'center'; const lx = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, px)); x.strokeText(txt, lx, py); x.fillText(txt, lx, py); };
   label(me, 'You'); label(t, t.name.replace(/^The /, ''));
   const real = compassWord(azOf(targetDir(t))), flat = compassWord(rhumbAz(t)), differ = Math.abs(wrap180(azOf(targetDir(t)) - rhumbAz(t))) >= 20, nm = t.name.replace(/^The /, 'the ');
-  $('flatCap').textContent = map ? 'Green is the straight line on the map, which is what Map mode scores. ' + (differ ? 'The dotted curve is the real shortest route: on a globe, ' + nm + ' is actually ' + real + '.' : 'Here the real shortest route (dotted) runs almost the same way.')
+  $('flatCap').textContent = map ? 'Green is the straight line on the map. Map mode scores its direction and its length. ' + (differ ? 'The dotted curve is the real shortest route: on a globe, ' + nm + ' is actually ' + real + '.' : 'Here the real shortest route (dotted) runs almost the same way.')
     : 'Green is the real shortest route. ' + (differ ? 'It looks bent because flat maps stretch the world: the map says ' + flat + ' (dotted), the globe says ' + real + '.' : 'Here a flat map (dotted) agrees with the globe.');
 }
 
@@ -697,7 +694,7 @@ function showBest() { try { const b = +localStorage.getItem(BESTKEY(mapStyle)); 
 try { const st = localStorage.getItem('thataway-style'); mapStyle = st ? st === 'map' : !localStorage.getItem('thataway-tut'); if (!st) localStorage.setItem('thataway-style', mapStyle ? 'map' : 'globe'); } catch (e) {} // brand-new players start on the easier Map mode
 function refreshHome() {
   document.querySelectorAll('#styleSeg button').forEach(o => o.classList.toggle('sel', (o.dataset.m === 'map') === mapStyle));
-  $('styleInfo').textContent = mapStyle ? 'Map mode: point the way it looks on a flat map, then tilt for how far.' : 'Globe mode: point straight at it through the Earth. The real thing.';
+  $('styleInfo').textContent = mapStyle ? 'Map mode: direction and distance are both measured on a flat map.' : 'Globe mode: point straight at it through the Earth. The real thing.';
   document.querySelectorAll('#modeSeg button').forEach(o => o.classList.toggle('sel', +o.dataset.n === nPlayers));
   $('names').style.display = nPlayers > 1 ? '' : 'none';
   // daily card
@@ -920,7 +917,7 @@ function drawSlice(t, truth) {
   const line = (to, color, w) => { x.strokeStyle = INK; x.lineWidth = w + 6; x.beginPath(); x.moveTo(top[0], top[1]); x.lineTo(to[0], to[1]); x.stroke();
     x.strokeStyle = color; x.lineWidth = w; x.beginPath(); x.moveTo(top[0], top[1]); x.lineTo(to[0], to[1]); x.stroke(); };
   const blob = (q, color, r) => { x.fillStyle = color; x.strokeStyle = INK; x.lineWidth = 4; x.beginPath(); x.arc(q[0], q[1], r, 0, 7); x.fill(); x.stroke(); };
-  const ca = t.kind === 'centre' ? 0 : centralAngle(t), tp = t.kind === 'centre' ? [cx, cy] : rim(ca, 1);
+  const ca = t.kind === 'centre' ? 0 : Math.min(180, 2 * -altOf(truth)), tp = t.kind === 'centre' ? [cx, cy] : rim(ca, 1);
   const ends = G.shots.map(s => { // each shot is drawn by its tilt; it goes on the far side if it faced away from the place
     const sa = altOf(s.vec), turn = turnOff(s.vec, truth), side = turn != null && Math.abs(turn) > 90 ? -1 : 1;
     return sa > -1 ? [top[0] + side * 110 * Math.cos(sa * D), top[1] - 110 * Math.sin(sa * D)] : rim(2 * -sa, side);
@@ -947,7 +944,8 @@ function showReveal() {
   let fact = '';
   if (t.kind === 'place') {
     const ca = centralAngle(t), surf = ca * D * EARTH, chord = 2 * EARTH * Math.sin(ca * D / 2), depth = EARTH * (1 - Math.cos(ca * D / 2));
-    fact = km(surf) + ' away over the surface' + (ca > 8 ? ', or ' + km(chord) + ' in a straight line through the Earth — passing ' + km(depth) + ' underground on the way.' : '.');
+    if (isMap()) fact = km(rhumbKm(t)) + ' along the straight line on a flat map. The real shortest route, over the globe, is ' + km(surf) + '.';
+    else fact = km(surf) + ' away over the surface' + (ca > 8 ? ', or ' + km(chord) + ' in a straight line through the Earth — passing ' + km(depth) + ' underground on the way.' : '.');
   } else if (t.kind === 'sun') fact = 'About 150 million km away. ' + (truth[2] < 0 ? 'It\u2019s below your horizon right now, so you\u2019re pointing through the planet.' : 'It\u2019s above your horizon right now.');
   else if (t.kind === 'moon') fact = 'About 384,000 km away. ' + (truth[2] < 0 ? 'Right now it\u2019s on the far side of the Earth from you.' : 'It\u2019s up in your sky right now, even if you can\u2019t see it.');
   else fact = '6,371 km straight down. Gravity was the clue.';
