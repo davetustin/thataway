@@ -144,7 +144,7 @@
   #dial { height: 100%; width: 100%; max-width: 320px; display: block; }
   #aim.globe #dial { display: none; }
   #mapBox { display: none; position: relative; height: 100%; max-width: 100%; aspect-ratio: 1; border-radius: 28px; overflow: hidden; background: var(--cream); }
-  #mapBox p { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 13px; color: #3A3650; pointer-events: none; }
+  #mapBox p { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font-size: 13px; color: #3A3650; pointer-events: none; }
   #globe { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
   #aimRead { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   #lockBtn { height: 58px; font-size: 21px; border: 0; box-shadow: 4px 4px 0 #FFD23F; margin-bottom: 4px; }
@@ -1280,7 +1280,7 @@ function buildGlobeDots() {
 function drawGlobe() {
   const key = me.lat + ',' + me.lon;
   if (globeFor !== key) { globeDots = buildGlobeDots(); globeFor = key; }
-  const c = $('globe'), x = c.getContext('2d'), W = c.width, cx = W / 2, cy = W / 2 + 26, RAD = W / 2 - 62, tiltCam = 24 * D;
+  const c = $('globe'), x = c.getContext('2d'), W = c.width, cx = W / 2, cy = W / 2 + 8, RAD = W / 2 - 74, tiltCam = 24 * D;
   const cs = Math.cos(globeSpin), sn = Math.sin(globeSpin), cp = Math.cos(tiltCam), sp = Math.sin(tiltCam);
   // -> [screenX, screenY, depth]; depth < 0 is the side facing the viewer
   const proj = v => { const xr = v[0] * cs - v[1] * sn, d = v[0] * sn + v[1] * cs; return [cx + RAD * xr, cy - RAD * (v[2] * cp + d * sp), d * cp - v[2] * sp]; };
@@ -1290,14 +1290,15 @@ function drawGlobe() {
   x.fillStyle = '#4b76ea'; for (const p of pts) if (p[2] >= 0) x.fillRect(p[0] - 2, p[1] - 2, 4, 4);
   x.fillStyle = '#fff'; for (const p of pts) if (p[2] < 0) x.fillRect(p[0] - 2.5, p[1] - 2.5, 5, 5);
   // compass points on the ground around the player
-  x.font = '700 24px Figtree, system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle';
-  const a = 20 * D;
+  x.font = '800 22px Figtree, system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  const a = 24 * D;
   x.strokeStyle = 'rgba(255,255,255,.6)'; x.lineWidth = 2; x.beginPath();
   for (let b = 0; b <= 360; b += 10) { const p = proj([Math.sin(b * D) * Math.sin(a * .72), Math.cos(b * D) * Math.sin(a * .72), Math.cos(a * .72)]); b ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]); }
   x.stroke();
   [['N', 0], ['E', 90], ['S', 180], ['W', 270]].forEach(([l, b]) => {
     const p = proj([Math.sin(b * D) * Math.sin(a), Math.cos(b * D) * Math.sin(a), Math.cos(a)]);
-    x.fillStyle = l === 'N' ? '#FFD23F' : '#fff'; x.fillText(l, p[0], p[1]);
+    x.beginPath(); x.arc(p[0], p[1], 16, 0, 7); x.fillStyle = l === 'N' ? '#FFD23F' : '#fff'; x.fill(); x.strokeStyle = INK; x.lineWidth = 3; x.stroke();   // each letter on its own disc, so it reads over land and sea
+    x.fillStyle = INK; x.fillText(l, p[0], p[1] + 1);
   });
   // the player, standing on top
   const foot = proj([0, 0, 1]), head = proj([0, 0, 1.2]);
