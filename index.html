@@ -173,7 +173,7 @@
   </div>
   <button id="contBtn"></button>
   <button id="goBtn">Start</button>
-  <button id="tutLink">Replay the practice round</button>
+  <button id="tutLink">How to play</button>
   <div class="grow"></div>
 </section>
 
@@ -204,7 +204,7 @@
   <canvas id="tutDisc" width="680" height="680"></canvas>
   <div id="tutCap"></div>
   <div class="grow"></div>
-  <button id="tutSkip" class="ghost">Skip practice</button>
+  <button id="tutSkip" class="ghost">Skip</button>
 </section>
 
 <!-- AIM -->
@@ -269,6 +269,7 @@
   <p id="finExtra"></p>
   <button id="shareBtn" style="display:none">Share result</button>
   <button id="againBtn">Play again</button>
+  <button id="homeBtn" class="ghost">Back to home</button>
 </section>
 
 <div id="confirm"><div class="card">
@@ -1069,12 +1070,12 @@ function startTut() {
 }
 function setTut() {
   const s = tutSteps[tutI];
-  $('tutStep').textContent = s.end ? 'Ready' : 'Practice ' + (tutI + 1) + ' of 3';
+  $('tutStep').textContent = s.end ? 'How to play · ready' : 'How to play · step ' + (tutI + 1) + ' of 3';
   $('tutTitle').textContent = s.title; $('tutText').textContent = s.text;
   $('tutDisc').style.display = s.end ? 'none' : ''; $('tutCap').textContent = ''; $('tutCap').classList.remove('hit');
   // first-timers must finish the practice; anyone who has done it before can skip
   const replay = startMode === 'practice';
-  $('tutSkip').textContent = s.end ? (replay ? 'Done' : 'Start playing') : (replay ? 'Exit practice' : 'Skip practice'); $('tutSkip').classList.toggle('ghost', !s.end);
+  $('tutSkip').textContent = s.end ? (replay ? 'Done' : 'Start playing') : (replay ? 'Back to home' : 'Skip'); $('tutSkip').classList.toggle('ghost', !s.end);
   $('tutSkip').style.display = s.end || tutSeen() ? '' : 'none';
   tutHold = 0; tutDone = false; tutStepAt = performance.now();
 }
@@ -1144,6 +1145,7 @@ $('nextBtn').onclick = () => {
   show('final');
 };
 $('againBtn').onclick = () => newGame();
+$('homeBtn').onclick = () => { refreshHome(); show('home'); };
 $('shareBtn').onclick = () => shareDaily($('shareBtn'));
 
 // ---------- home & setup ----------
