@@ -7,186 +7,358 @@
 <title>Yonder</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600;700;800&display=swap">
 <style>
   :root {
-    /* Signpost look: sunny ground, ink outlines, hard shadows */
-    --bg: #FFD23F; --panel: #fff; --line: #1A1A2E; --text: #1A1A2E; --dim: #4B4760;
-    --accent: #FF5A3C; --blue: #2456E0; --truth: #1FA45A; --truthText: #0F7A40; --cream: #FFF6D1;
+    /* Fresh look: sunny ground, ink, big radii, hard shadows kept for things you tap or celebrate */
+    --bg: #FFD23F; --deep: #F2C22E; --panel: #fff; --line: #1B1B2F; --ink: #1B1B2F; --text: #1B1B2F; --dim: #3A3650;
+    --raised: #2E2E4A; --muted: #3A3A58; --soft: #E4E4EE; --track: #F1EEE4;
+    --accent: #FF5A3C; --green: #4ADE80; --blue: #1B3FB5; --sea: #2456E0; --truthText: #0B5E31; --cream: #FFF6D1;
+    --aimBg: #1B1B2F; --finBg: #2456E0; --finTile: #1B3FB5; --finSoft: #E3EAFF;
     --display: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --body: Figtree, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%231B1B2F' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 8h11M9 4l4 4-4 4'/%3E%3C/svg%3E");
+    --top: 0px;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; margin: 0; }
-  body {
-    background: var(--bg);
-    color: var(--text); font-family: var(--body); font-weight: 500;
-    -webkit-user-select: none; user-select: none; touch-action: manipulation; overflow: hidden;
-  }
-  .screen { display: none; position: fixed; inset: 0; padding: 24px 20px calc(20px + env(safe-area-inset-bottom));
-    flex-direction: column; gap: 16px; overflow-y: auto; }
+  body { background: var(--bg); color: var(--text); font-family: var(--body); font-weight: 500;
+    -webkit-user-select: none; user-select: none; touch-action: manipulation; overflow: hidden; }
+  .screen { display: none; position: fixed; inset: 0; padding: calc(20px + var(--top)) 20px calc(16px + env(safe-area-inset-bottom));
+    flex-direction: column; gap: 12px; overflow-y: auto; scrollbar-width: none; }
+  .screen::-webkit-scrollbar { display: none; }
   .screen.on { display: flex; }
-  h1 { font-family: var(--display); font-weight: 800; font-size: 44px; margin: 0; letter-spacing: -1.5px; line-height: 1.05; }
-  h2 { font-family: var(--display); font-weight: 800; font-size: 28px; margin: 0; letter-spacing: -.5px; line-height: 1.1; }
-  .sign { align-self: flex-start; transform: rotate(-4deg); filter: drop-shadow(5px 5px 0 var(--line)); margin: 0 0 4px 2px; }
-  .sign h1 { background: var(--line); padding: 3px 5px 3px 3px; clip-path: polygon(0 0, calc(100% - 30px) 0, 100% 50%, calc(100% - 30px) 100%, 0 100%); }
-  .sign h1 span { display: block; background: #fff; padding: 0 42px 6px 14px; font-size: 62px; clip-path: polygon(0 0, calc(100% - 29px) 0, 100% 50%, calc(100% - 29px) 100%, 0 100%); }
-  .sign i { display: block; width: 10px; height: 26px; background: var(--line); margin-left: 64px; }
-  #homeIntro b { color: var(--text); }
-  p { margin: 0; color: var(--dim); line-height: 1.45; font-size: 16px; }
-  .grow { flex: 1; }
+  .screen > * { flex: none; }
+  h1 { font-family: var(--display); font-weight: 800; font-size: 40px; margin: 0; letter-spacing: -.03em; line-height: 1.1; }
+  h2 { font-family: var(--display); font-weight: 800; font-size: 26px; margin: 0; letter-spacing: -.02em; line-height: 1.15; }
+  p { margin: 0; color: var(--dim); line-height: 1.4; font-size: 15px; }
+  .grow { flex: 1 1 0 !important; min-height: 0; }
   .center { text-align: center; align-items: center; justify-content: center; }
-  button { font: inherit; font-family: var(--display); color: var(--text); background: var(--accent); border: 3px solid var(--line); border-radius: 14px;
-    box-shadow: 4px 4px 0 var(--line); padding: 15px 20px; font-size: 20px; font-weight: 800; width: 100%; flex: none; }
+  .toprow { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding-right: 54px; }
+  #home .toprow { padding-right: 0; min-height: 48px; }
+
+  button { font: inherit; font-family: var(--display); font-weight: 800; font-size: 19px; color: var(--ink); background: var(--accent);
+    border: 3px solid var(--line); border-radius: 18px; box-shadow: 4px 4px 0 var(--line); height: 56px; padding: 0 16px; width: 100%; flex: none;
+    display: flex; align-items: center; justify-content: center; gap: 10px; line-height: 1.15; }
+  button.arrow::after { content: ''; flex: none; width: 18px; height: 18px; background: var(--arrow) center / contain no-repeat; }
   button.ghost { background: #fff; }
-  button:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--line); }
-  button:disabled { background: #e9dfb4; color: var(--dim); box-shadow: none; }
-  .card { background: var(--panel); border: 3px solid var(--line); border-radius: 18px; padding: 16px; box-shadow: 6px 6px 0 var(--line); }
+  button.plain { background: var(--deep); color: var(--text); border: 0; box-shadow: none; height: 48px; font-family: var(--body); font-size: 15px; font-weight: 700; }
+  button.outline { background: transparent; color: #fff; border: 2px solid #9A9ABB; box-shadow: none; height: 48px; font-family: var(--body); font-size: 15px; font-weight: 700; }
+  button.link { background: none; border: 0; box-shadow: none; height: 48px; color: var(--text); font-family: var(--body); font-size: 16px; font-weight: 700; text-decoration: underline; }
+  button:active { transform: translate(2px, 2px); }
+  button:disabled { background: #e9dfb4; color: #5a5670; box-shadow: none; }
+  .card { background: var(--panel); color: var(--ink); border: 3px solid var(--line); border-radius: 28px; padding: 16px; box-shadow: 5px 5px 0 var(--line); }
+  .card p { color: #3A3650; }
   .row { display: flex; gap: 10px; }
-  .row > * { flex: 1; }
-  input, select { font: inherit; font-size: 17px; width: 100%; padding: 14px; border-radius: 12px;
-    border: 3px solid var(--line); background: #fff; color: var(--text); -webkit-user-select: text; user-select: text; }
-  .seg { display: flex; background: #fff; border: 3px solid var(--line); border-radius: 14px; overflow: hidden; flex: none; }
-  .seg button { flex: 1; width: auto; background: transparent; color: var(--text); padding: 12px; font-family: var(--body); font-size: 16px; font-weight: 700; border: 0; border-radius: 0; box-shadow: none; }
+  .row > * { flex: 1; min-width: 0; }
+  input, select { font: inherit; font-size: 16px; width: 100%; height: 46px; padding: 0 14px; border-radius: 16px;
+    border: 2px solid var(--line); background: #fff; color: var(--ink); -webkit-user-select: text; user-select: text; }
+  .seg { display: flex; background: var(--track); border-radius: 999px; padding: 4px; flex: none; }
+  .seg button { flex: 1; width: auto; height: 40px; background: transparent; color: var(--ink); padding: 0 8px; font-family: var(--body); font-size: 15px; font-weight: 700; border: 0; border-radius: 999px; box-shadow: none; gap: 8px; }
   .seg button:active { transform: none; }
-  .seg button.sel { background: var(--line); color: #fff; }
-  .warn { color: #B3261E; font-size: 14px; font-weight: 700; }
+  .seg button.sel { background: var(--ink); color: #fff; }
+  .harder { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--accent); color: var(--ink); border: 2px solid var(--ink); font-size: 13px; line-height: 16px; font-weight: 800; transform: rotate(-4deg); }
+  .warn { color: #9E1F18; font-size: 14px; font-weight: 700; }
   .small { font-size: 14px; }
-  .tag { font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text); }
+  .tag { font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--text); }
+  .tile { background: var(--raised); color: #fff; border-radius: 20px; padding: 10px 14px 12px; min-width: 0; }
+  .tile span { display: block; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); }
+  .tile b { display: block; font-family: var(--display); font-weight: 800; font-size: 19px; line-height: 1.3; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  #aim { padding: 0; gap: 0; }
-  #aimTop { padding: 28px 20px 12px; text-align: center; }
-  #aimWho { display: inline-block; font-size: 14px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 5px 12px; border: 3px solid var(--line); border-radius: 999px; margin-bottom: 8px; }
-  #aimWho:empty { display: none; }
-  #passName { padding: 4px 18px 8px; border: 3px solid var(--line); border-radius: 16px; box-shadow: 5px 5px 0 var(--line); transform: rotate(-2deg); }
-  #aimName { font-family: var(--display); font-size: 46px; font-weight: 800; line-height: 1.05; margin: 10px 0 6px; letter-spacing: -1px; padding: 0 30px; }
-  #aimNote { font-weight: 700; margin-top: 4px; }
-  #aim.globe #aimNote { display: none !important; }
-  #aimHint { font-size: 15px; color: var(--dim); min-height: 20px; }
-  #aimRead { font-size: 17px; line-height: 1.35; color: var(--text); margin-top: 12px; font-variant-numeric: tabular-nums; min-height: 46px; }
-  #aimRead span { font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--dim); margin-right: 4px; }
-  #mapBtn { width: auto; padding: 9px 16px; font-family: var(--body); font-size: 15px; font-weight: 700; margin-top: 14px; border-radius: 12px; box-shadow: 3px 3px 0 var(--line); }
-  #mapBox { display: none; margin-top: 12px; border: 3px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--cream); }
-  #mapBox p { font-size: 13px; padding: 0 10px 10px; }
-  #globe { display: block; width: 100%; max-width: 250px; aspect-ratio: 1; margin: 0 auto; touch-action: none; cursor: grab; }
-  #tutText { font-size: 17px; }
-  #tutLink { background: none; border: 0; box-shadow: none; color: var(--text); font-family: var(--body); font-size: 15px; font-weight: 700; padding: 6px; text-decoration: underline; }
-  /* compact aim screen while the globe is open, so Lock In always stays on screen */
-  #lockBtn { position: sticky; bottom: calc(16px + env(safe-area-inset-bottom)); }
-  #aim.globe #aimTop { padding: 14px 16px 6px; }
-  #aim.globe #aimName { font-size: 30px; margin: 4px 0 0; }
-  #aim.globe #aimHint { display: none; }
-  #aim.globe #mapBox { margin-top: 8px; }
-  #aim.globe #mapBox p { font-size: 12px; padding-bottom: 6px; }
-  #aim.globe #globe { width: max(110px, min(250px, calc(100vh - 370px))); width: max(110px, min(250px, calc(100dvh - 370px))); }
-  #aim.globe #aimRead { margin-top: 6px; font-size: 15px; min-height: 40px; }
-  #aim.globe #lockBtn { min-height: 110px; margin-top: 6px; font-size: 28px; }
-  #aim.globe #lockSub { display: none; }
-  #exitBtn { display: none; position: fixed; top: calc(8px + env(safe-area-inset-top)); right: 10px; z-index: 5; width: 44px; height: 44px;
-    padding: 0; border-radius: 50%; background: #fff; box-shadow: none; font-family: var(--body); font-size: 17px; font-weight: 700; }
-  #reveal { padding-top: 14px; }
-  #contBtn { display: none; }
-  #confirm { display: none; position: fixed; inset: 0; z-index: 8; background: rgba(26,26,46,.65); align-items: center; justify-content: center; padding: 20px; }
-  #confirm.on { display: flex; }
-  #confirm .card { display: flex; flex-direction: column; gap: 14px; max-width: 360px; width: 100%; padding: 22px; }
-  #dailyCard { display: flex; flex-direction: column; gap: 10px; }
-  #dailyCard .tag { color: var(--blue); }
-  #home { gap: 12px; }
-  #home button { padding-top: 13px; padding-bottom: 13px; }
-  #home .seg button { padding: 11px; }
-  #pracTag { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 12px; margin-top: 6px; }
-  #best { color: var(--blue); }
-  #dailyScore { font-family: var(--display); font-size: 40px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
-  #dailyMarks { font-size: 24px; margin: 2px 0 4px; }
-    #dailyMeta { display: flex; flex-direction: column; gap: 6px; border-top: 2px solid var(--line); padding-top: 10px; }
-  .metaline { display: flex; justify-content: space-between; align-items: baseline; font-size: 16px; }
-  .bar { height: 10px; background: var(--cream); border: 2px solid var(--line); border-radius: 5px; overflow: hidden; }
+  /* round progress markers: a tick, dash or cross as well as a colour */
+  .prog { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; }
+  .prog i { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: none; }
+  .prog i svg { width: 14px; height: 14px; }
+  .prog span { margin-left: 6px; }
+  #revProg i { background: var(--ink); }
+  #revProg i.todo { width: 22px; height: 22px; background: none; border: 3px dashed var(--text); opacity: .5; }
+  #aimProg { color: #fff; }
+  #aimProg i.good, #aimProg i.done { background: var(--green); } #aimProg i.ok { background: #FFD23F; } #aimProg i.poor { background: var(--accent); }
+  #aimProg i.todo { background: var(--muted); }
+  #aimProg i.now { width: 38px; height: 22px; border-radius: 999px; border: 3px solid #FFD23F; }
+  #aimProg i.now::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #FFD23F; }
+
+  /* ---------- home ---------- */
+  .sign { position: relative; width: 135px; height: 55px; flex: none; }
+  .sign svg { position: absolute; left: 0; top: 0; }
+  .sign h1 { position: absolute; left: 13px; top: 7px; font-size: 25px; line-height: 1; transform: rotate(-3deg); color: var(--ink); }
+  #rankPill { background: var(--ink); color: #FFD23F; font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 8px 14px; border-radius: 999px; transform: rotate(3deg); }
+  #rankPill:empty { display: none; }
+  #homeIntro, #styleInfo { display: none; }
+  #streakStrip { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 46px; padding: 0 14px; background: var(--deep); border-radius: 18px; }
+  #streakTxt { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; white-space: nowrap; }
+  #streakTxt::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); border: 3px solid var(--ink); flex: none; }
+  #streakDots { display: flex; gap: 5px; align-items: center; }
+  #streakDots i { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: none; font-style: normal; font-size: 11px; }
+  #streakDots i.yes { background: var(--ink); } #streakDots i.yes svg { width: 12px; height: 12px; }
+  #streakDots i.frozen { background: var(--ink); color: #fff; }
+  #streakDots i.today { background: #fff; border: 3px solid var(--ink); } #streakDots i.today::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  #streakDots i.todo { width: 18px; height: 18px; border: 3px dashed var(--text); opacity: .45; }
+  #streakDots i.no { width: 18px; height: 18px; border: 3px solid var(--text); opacity: .3; }
+  #dailyCard { position: relative; margin-top: 22px; background: var(--ink); color: #fff; border: 0; box-shadow: 6px 6px 0 var(--accent); padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 6px; }
+  #dailyCard .tag { color: #FFD23F; }
+  #dailyCard p { color: var(--soft); }
+  #dailyTitle { font-size: 30px; padding-right: 64px; }
+  #dailyStamp { position: absolute; right: 18px; top: -30px; width: 68px; height: 68px; border-radius: 50%; background: #fff; border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); transform: rotate(10deg); display: flex; align-items: center; justify-content: center; z-index: 1; }
+  #dailyStamp div { width: 54px; height: 54px; border-radius: 50%; border: 2px dashed var(--ink); color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #dailyStamp span { font-size: 13px; line-height: 13px; font-weight: 800; letter-spacing: .08em; }
+  #dailyStamp b { font-family: var(--display); font-weight: 800; font-size: 24px; line-height: 26px; letter-spacing: -.03em; }
+  #dailyBtn { margin-top: 8px; height: 54px; border: 0; box-shadow: 4px 4px 0 #FFD23F; }
+  #dailyDone { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 12px; }
+  #dailyScore { font-family: var(--display); font-size: 38px; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; color: #FFD23F; }
+  #dailyMarks { font-size: 20px; }
+  #dailyNext { width: 100%; }
+  #dailyMeta { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+  .metaline { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; gap: 8px; }
+  .bar { height: 10px; background: var(--track); border-radius: 5px; overflow: hidden; }
   .bar i { display: block; height: 100%; background: var(--blue); }
-  #finExtra { color: var(--text); font-size: 17px; line-height: 1.5; }
-  #decErr small { font-size: 24px; letter-spacing: 0; }
-  #decErr { font-family: var(--display); font-size: 84px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
-  .splitv { font-family: var(--display); font-size: 25px; line-height: 1.5; font-weight: 800; font-variant-numeric: tabular-nums; margin: 4px 0; }
-  .badge { display: inline-block; font-size: 11px; border: 2px solid var(--line); border-radius: 6px; padding: 1px 6px; margin-left: 6px; color: var(--dim); font-weight: 600; vertical-align: 2px; }
-  #lockBtn { flex: 1; min-height: 180px; width: auto; margin: 12px 22px calc(16px + env(safe-area-inset-bottom)) 16px; border-radius: 24px; box-shadow: 6px 6px 0 var(--line);
-    font-size: 34px; letter-spacing: 1px; display: flex; align-items: center; justify-content: center;
-    flex-direction: column; gap: 8px; }
-  #lockBtn small { font-family: var(--body); font-size: 15px; font-weight: 500; letter-spacing: 0; }
-  #lockBtn.counting { background: #fff; }
-
-  #quip { flex: none; background: var(--line); color: #fff; border-radius: 18px; padding: 14px 18px; margin: 2px 4px 0 0; transform: rotate(-1.5deg);
-    font-family: var(--display); font-weight: 500; font-size: 19px; line-height: 1.3; }
-  #quip:empty { display: none; }
-  #revKnow { flex: none; background: var(--cream); color: #1A1A2E; border: 3px solid var(--line); border-radius: 16px; padding: 12px 16px; font-size: 17px; line-height: 1.4; box-shadow: 4px 4px 0 var(--line); }
-  #revKnow b { display: block; font-family: var(--display); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #B3261E; margin-bottom: 2px; }
-  #revTitle { font-family: var(--display); font-size: 30px; font-weight: 800; line-height: 1.1; }
-  #revTitle b { color: var(--truthText); }
-  .shot { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 2px solid rgba(26,26,46,.15); }
-  .shot:last-child { border-bottom: 0; }
-  .dot { width: 16px; height: 16px; border-radius: 50%; flex: none; border: 2px solid var(--line); }
-  .shot .who { flex: 1; }
-  .shot .who b { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 17px; }
-  .shot .who .badge { margin-left: 0; vertical-align: 0; white-space: nowrap; font-size: 11px; }
-  .shot .who span { font-size: 13px; color: var(--dim); }
-  .shot .err { font-family: var(--display); font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
-  .shot .pts { font-size: 13px; font-weight: 700; color: var(--dim); text-align: right; white-space: nowrap; }
-  .shot .err { color: var(--blue); text-align: right; }
-  #slice { width: 100%; max-width: 340px; aspect-ratio: 680 / 540; align-self: center; display: block; flex: none; }
-  #sliceCap, #flatCap { text-align: center; font-size: 14px; margin-top: -8px; }
-  #flat { width: 100%; max-width: 360px; aspect-ratio: 680 / 430; align-self: center; display: block; flex: none; border: 3px solid var(--line); border-radius: 14px; }
-  #disc, #tutDisc { width: 100%; max-width: 340px; aspect-ratio: 1; align-self: center; display: block; }
-  #discCap, #tutCap { text-align: center; font-size: 15px; min-height: 22px; }
-  #discCap, #tutCap { font-weight: 700; }
-  #discCap.hit, #tutCap.hit { color: var(--truthText); }
-  .scoreline { display: flex; justify-content: space-between; font-family: var(--display); font-size: 22px; font-weight: 800; padding: 8px 0; }
-  /* ---------- Christmas theme: switched on by date (see XMAS in the script) ---------- */
-  body.xmas { --bg: #0F4D3A; --text: #fff; --dim: #D6E6DF; --accent: #E5383B; --blue: #FFD23F; --truthText: #FFD23F;
-    background-image: radial-gradient(rgba(255,255,255,.5) 2px, transparent 3px), radial-gradient(rgba(255,255,255,.28) 3px, transparent 4px);
-    background-size: 86px 104px, 132px 148px; background-position: 10px 20px, 50px 70px; }
-  body.xmas button, body.xmas .card, body.xmas .seg, body.xmas input, body.xmas select, body.xmas #mapBox, body.xmas .sign {
-    --text: #1A1A2E; --dim: #4B4760; --blue: #B3261E; --truthText: #0F7A40; color: var(--text); }
-  body.xmas #tutLink { --text: #fff; }
-  body.xmas .warn { color: #FFC9C0; }
-  body.xmas::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: 36px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='36' viewBox='0 0 132 36'%3E%3Cpath d='M0 8 Q 33 30 66 12 T 132 8' fill='none' stroke='%231A1A2E' stroke-width='3'/%3E%3Ccircle cx='22' cy='22' r='7' fill='%23FFD23F' stroke='%231A1A2E' stroke-width='3'/%3E%3Ccircle cx='66' cy='17' r='7' fill='%23E5383B' stroke='%231A1A2E' stroke-width='3'/%3E%3Ccircle cx='108' cy='10' r='7' fill='%235BC0EB' stroke='%231A1A2E' stroke-width='3'/%3E%3C/svg%3E") repeat-x; z-index: 4; pointer-events: none; }
-  body.xmas::before { background-color: #0F4D3A; z-index: 5; }
-  body.xmas .screen { padding-top: 50px; }
-  body.xmas #aim { padding-top: 0; }
-  body.xmas #aimTop { padding-top: 46px; }
-  body.xmas #aim.globe #aimTop { padding-top: 38px; }
-  body.xmas #aim.globe #globe { width: max(110px, min(250px, calc(100vh - 394px))); width: max(110px, min(250px, calc(100dvh - 394px))); }
-  body.xmas #exitBtn { top: calc(34px + env(safe-area-inset-top)); }
-  body.xmas #reveal { padding-top: 42px; }
-  body.xmas .sign { position: relative; margin-top: 8px; }
-  body.xmas .sign::before, body.xmas #dailyCard::before, body.xmas #shots::before, body.xmas #finScores::before { content: ''; position: absolute; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -4 244 46' preserveAspectRatio='none'%3E%3Cpath d='M6 20 C6 8 18 2 34 4 C60 -2 90 6 120 3 C160 -2 200 6 226 6 C238 8 240 18 234 24 C230 30 222 28 220 22 C216 34 204 36 200 24 C194 30 180 30 176 22 C170 40 152 40 150 24 C140 30 120 30 114 22 C108 34 92 36 88 24 C80 30 62 30 58 22 C52 38 36 38 34 24 C26 30 10 32 6 20 Z' fill='%23fff' stroke='%231A1A2E' stroke-width='3' stroke-linejoin='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat; pointer-events: none; z-index: 1; }
-  body.xmas .sign::before { left: -8px; top: -15px; width: calc(100% - 20px); height: 42px; }
-  body.xmas #dailyCard, body.xmas #shots, body.xmas #finScores { position: relative; padding-top: 24px; margin-top: 8px; }
-  body.xmas #dailyCard::before, body.xmas #shots::before, body.xmas #finScores::before { left: 10px; right: 10px; top: -15px; height: 32px; }
-  body.xmas .sign i { width: 12px; box-sizing: border-box; border: 3px solid var(--line); border-top: 0; background: repeating-linear-gradient(-45deg, #E5383B 0 6px, #fff 6px 12px); }
-  body.xmas #quip { background: var(--accent); color: #1A1A2E; border: 3px solid var(--line); }
-  #revProg { display: flex; align-items: center; gap: 7px; height: 44px; margin-bottom: -8px; flex: none; font-size: 13px; font-weight: 700; }
-  #revProg i { width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--line); box-sizing: border-box; position: relative; }
-  #revProg i.good { background: #4ade80; } #revProg i.ok { background: #fff; } #revProg i.poor { background: #FF5A3C; } #revProg i.done { background: var(--line); }
-  body.xmas #revProg i { border-radius: 50%; }
-  body.xmas #revProg i:not(.good):not(.ok):not(.poor):not(.done) { background: #1B6B52; }
-  body.xmas #revProg i::before { content: ''; position: absolute; top: -7px; left: 50%; margin-left: -4px; width: 4px; height: 3px; background: #FFD23F; border: 2px solid var(--line); border-radius: 2px; }
+  #freeCard { margin-top: 6px; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+  #pracTag { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  #pracTag h2 { font-size: 20px; }
+  #best { color: var(--blue); font-size: 14px; font-weight: 700; }
+  #freeCard button:not(.seg button) { background: #FFD23F; box-shadow: none; height: 50px; font-size: 17px; }
+  #freeCard #goBtn.ghost { background: #fff; }
+  #contBtn { display: none; flex: 1.4; white-space: nowrap; padding: 0 8px; } #freeCard #contBtn, #freeCard #goBtn.ghost { font-size: 16px; } #goBtn.ghost { white-space: nowrap; padding: 0 8px; }
+  #playRow { display: flex; gap: 10px; } #playRow #goBtn { flex: 1; }
+  #homeFoot { display: flex; gap: 10px; } #homeFoot button { flex: 1; }
   #advent { display: flex; flex-direction: column; gap: 6px; }
   #advent .doors { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; }
-  #advent .doors b { height: 32px; border-radius: 8px; border: 2px solid var(--line); background: #fff; font-size: 13px; display: flex; align-items: center; justify-content: center; }
-  #advent .doors b.open { background: #FFD23F; } #advent .doors b.missed { background: #ddd; color: #666; } #advent .doors b.eve { background: #E5383B; } #advent .doors b.now { border-width: 4px; border-color: #B3261E; } #advent .doors b { cursor: pointer; } #doorFact { color: var(--dim); line-height: 1.4; min-height: 2.8em; }
-  #rotate { display: none; position: fixed; inset: 0; background: var(--bg); z-index: 9; align-items: center;
-    justify-content: center; text-align: center; padding: 20px; font-size: 20px; }
+  #advent .doors b { height: 30px; border-radius: 9px; border: 2px solid #fff; background: #fff; color: var(--ink); font-size: 13px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  #advent .doors b.open { background: #FFD23F; border-color: #FFD23F; } #advent .doors b.missed { background: #ddd; border-color: #ddd; color: #4A4A4A; }
+  #advent .doors b.eve { background: #FF8A80; border-color: #FF8A80; } #advent .doors b.now { box-shadow: 0 0 0 3px #FF8A80; }
+  #doorFact { color: var(--soft); line-height: 1.35; min-height: 2.7em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* ---------- aim and the second-shot choice: ink ground ---------- */
+  #aim, #decide { background: var(--aimBg); color: #fff; }
+  #aimTop { display: flex; flex-direction: column; gap: 2px; }
+  #aimLabel { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  #aimRound { color: #FFD23F; }
+  #aimWho { font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; }
+  #aimWho:empty { display: none; }
+  #aimName { font-family: var(--display); font-size: 64px; font-weight: 800; line-height: 1.03; letter-spacing: -.04em; overflow-wrap: anywhere; }
+  #aimName.m { font-size: 46px; letter-spacing: -.03em; } #aimName.l { font-size: 34px; letter-spacing: -.02em; } #aimName.xl { font-size: 27px; letter-spacing: -.02em; }
+  #aimHint { font-size: 15px; line-height: 1.4; color: var(--soft); margin-top: 4px; }
+  #aimNote { display: none !important; }
+  #aimMid { flex: 1 1 0; min-height: 110px; display: flex; align-items: center; justify-content: center; }
+  #dial { height: 100%; width: 100%; max-width: 320px; display: block; }
+  #aim.globe #dial { display: none; }
+  #mapBox { display: none; position: relative; height: 100%; max-width: 100%; aspect-ratio: 1; border-radius: 28px; overflow: hidden; background: var(--cream); }
+  #mapBox p { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 13px; color: #3A3650; pointer-events: none; }
+  #globe { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  #aimRead { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  #lockBtn { height: 58px; font-size: 21px; border: 0; box-shadow: 4px 4px 0 #FFD23F; margin-bottom: 4px; }
+  #lockBtn.counting { background: #fff; font-size: 30px; }
+  #lockSub { display: none !important; }
+  #decide { justify-content: center; text-align: center; align-items: stretch; }
+  #decide .tag { color: #FFD23F; }
+  #decErr { font-family: var(--display); font-size: 84px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
+  #decErr small { font-size: 22px; letter-spacing: 0; }
+  #decSplit { text-align: left; }
+  #decPts { color: var(--soft); }
+  #keepBtn { border: 0; box-shadow: 4px 4px 0 #FFD23F; margin-top: 8px; }
+  .splitv { font-family: var(--display); font-size: 21px; line-height: 1.25; font-weight: 800; }
+  .tile p { color: var(--soft); font-size: 14px; }
+  #passName { padding: 4px 18px 8px; border: 3px solid var(--line); border-radius: 20px; box-shadow: 5px 5px 0 var(--line); transform: rotate(-2deg); }
+  #pass button { margin-top: 20px; }
+
+  /* ---------- how to play and set-up ---------- */
+  #tutText { font-size: 16px; }
+  #tutDisc { flex: 1 1 0; min-height: 120px; width: 100%; object-fit: contain; display: block; }
+  #tutCap, #discCap { text-align: center; font-size: 15px; min-height: 22px; font-weight: 700; }
+  #discCap.hit, #tutCap.hit { color: var(--truthText); }
+  #setup { justify-content: center; }
+  #setup .card { padding: 14px 16px; }
+
+  /* ---------- reveal ---------- */
+  #revHead { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  #revHeadL { min-width: 0; }
+  #revVerdict { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  #revVerdict b { display: inline-block; background: var(--green); color: var(--ink); border: 3px solid var(--ink); border-radius: 999px; padding: 3px 12px; font-size: 14px; font-weight: 800; transform: rotate(-3deg); }
+  #revVerdict b.ok { background: #fff; } #revVerdict b.poor { background: var(--accent); }
+  .badge { display: inline-block; font-size: 13px; border: 2px solid currentColor; border-radius: 999px; padding: 1px 8px; font-weight: 700; white-space: nowrap; }
+  #revTitle h1 { font-size: 46px; line-height: 1.05; letter-spacing: -.04em; margin-top: 4px; overflow-wrap: anywhere; }
+  #revTitle h1.m { font-size: 34px; letter-spacing: -.03em; } #revTitle h1.l { font-size: 26px; letter-spacing: -.02em; }
+  #revTitle b { display: block; font-size: 16px; line-height: 22px; font-weight: 700; color: var(--truthText); }
+  #revScore { flex: none; width: 92px; height: 92px; border-radius: 50%; background: #fff; color: var(--ink); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; transform: rotate(7deg); margin-right: 6px; }
+  #revScore b { font-family: var(--display); font-weight: 800; font-size: 28px; line-height: 30px; color: #1B3FB5; font-variant-numeric: tabular-nums; }
+  #revScore b.k { font-size: 23px; letter-spacing: -.03em; }
+  #revScore span { font-size: 13px; font-weight: 800; }
+  #shots { padding: 4px 14px; border-radius: 22px; box-shadow: 4px 4px 0 var(--line); }
+  #shots:empty, #revScore:empty { display: none; }
+  .shot { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 2px solid #ECE9DF; }
+  .shot:last-child { border-bottom: 0; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; flex: none; border: 3px solid var(--ink); }
+  .shot .who { flex: 1; min-width: 0; }
+  .shot .who b { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; font-size: 15px; }
+  .shot .who span.d { display: block; font-size: 13px; line-height: 1.3; color: #3A3650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .shot .err { font-family: var(--display); font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; color: #1B3FB5; text-align: right; line-height: 1.1; }
+  .shot .pts { font-size: 13px; font-weight: 700; color: #3A3650; text-align: right; white-space: nowrap; }
+  #quip { background: var(--ink); color: #fff; border-radius: 20px; padding: 10px 16px; transform: rotate(-1deg); font-size: 16px; line-height: 22px; font-weight: 500; }
+  #quip:empty { display: none; }
+  #revTabs { display: flex; padding: 4px; background: var(--deep); border-radius: 999px; }
+  #revTabs button { flex: 1 1 auto; width: auto; height: 40px; padding: 0 10px; background: transparent; color: var(--text); border: 0; border-radius: 999px; box-shadow: none; font-family: var(--body); font-size: 15px; font-weight: 700; white-space: nowrap; }
+  #revTabs button.sel { background: var(--ink); color: #fff; }
+  #revTabs button:active { transform: none; }
+  #revPanels { flex: 1 1 0; margin-right: 5px; }
+  .pane { display: none; flex: 1; min-width: 0; min-height: 0; position: relative; border: 3px solid var(--ink); border-radius: 28px; box-shadow: 5px 5px 0 var(--ink); overflow: hidden; background: var(--cream); color: var(--ink); flex-direction: column; }
+  .pane.on { display: flex; }
+  .pane[data-tab="map"] { background: var(--sea); }
+  #flat { display: block; width: 100%; height: 100%; }
+  #flatCap { display: none; }
+  #flatLegend { position: absolute; left: 10px; right: 10px; bottom: 10px; display: flex; flex-wrap: wrap; gap: 6px; font-size: 14px; font-weight: 700; pointer-events: none; }
+  #flatLegend span { display: flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px 0 9px; background: #fff; border-radius: 999px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  #flatLegend i { width: 10px; height: 10px; border-radius: 50%; border: 3px solid var(--ink); flex: none; box-sizing: content-box; }
+  #flatLegend i.dots { width: 18px; height: 0; border: 0; border-top: 4px dotted var(--ink); border-radius: 0; }
+  #slice, #disc { flex: 1 1 0; min-height: 0; width: 100%; object-fit: contain; display: block; padding: 6px; }
+  #sliceCap, .pane #discCap { padding: 8px 14px 12px; text-align: center; font-size: 14px; color: #3A3650; }
+  .pane[data-tab="side"] { justify-content: center; }
+  .pane[data-tab="know"] { border: 0; box-shadow: none; background: none; overflow: visible; gap: 12px; padding: 0 5px 5px 0; }
+  #revKnow, #revFactCard { background: var(--cream); color: var(--ink); border: 3px solid var(--ink); border-radius: 24px; padding: 12px 16px; font-size: 17px; line-height: 1.4; box-shadow: 4px 4px 0 var(--ink); }
+  #revFactCard { background: #fff; font-size: 15px; } #revFactCard p { font-size: 15px; color: var(--ink); }
+  #revKnow b, #revFactCard b { display: block; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; font-weight: 800; color: #9E1F18; margin-bottom: 2px; }
+  #revFactCard b { color: #3A3650; }
+  #nextBtn { height: 58px; font-size: 21px; margin: 2px 5px 4px 0; width: auto; }
+
+  /* ---------- final ---------- */
+  #final { background: var(--finBg); color: #fff; gap: 10px; }
+  #confetti { position: absolute; right: 0; top: var(--top); pointer-events: none; }
+  #final > :not(#confetti) { position: relative; }
+  #finTag { color: #FFD23F; }
+  #finLine { font-size: 16px; font-weight: 700; }
+  #finTitle { font-size: 96px; line-height: .92; letter-spacing: -.05em; color: #FFD23F; font-variant-numeric: tabular-nums; margin-top: -4px; }
+  #finTitle.words { font-size: 52px; line-height: 1; letter-spacing: -.03em; }
+  #finSub { display: flex; align-items: center; gap: 10px; font-size: 15px; flex-wrap: wrap; }
+  #finNote { color: #fff; }
+  #finBadge { background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: 999px; padding: 2px 10px; font-size: 13px; font-weight: 800; transform: rotate(-3deg); }
+  #finBadge:empty { display: none; }
+  #finScores { padding: 4px 16px; margin: 4px 5px 0 0; }
+  .frow { display: flex; align-items: center; gap: 12px; height: 44px; border-bottom: 2px solid #ECE9DF; }
+  .frow:last-child { border-bottom: 0; }
+  .frow i { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: none; }
+  .frow i svg { width: 14px; height: 14px; }
+  .frow i.good { background: var(--green); } .frow i.ok { background: #FFD23F; } .frow i.poor { background: var(--accent); }
+  .frow span { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .frow b { font-family: var(--display); font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; }
+  #finTiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 4px; }
+  #finTiles:empty { display: none; }
+  #finTiles .tile { background: var(--finTile); } #finTiles .tile span { color: var(--finSoft); }
+  #finExtra { color: var(--finSoft); font-size: 14px; line-height: 1.4; }
+  #finExtra:empty { display: none; }
+  #finMid { text-align: center; color: #fff; }
+  #final button:not(.link) { height: 58px; font-size: 21px; width: auto; margin-right: 4px; }
+  #final .link { color: #fff; margin-top: -2px; }
+
+  /* ---------- overlays ---------- */
+  .sheet { display: none; position: fixed; inset: 0; z-index: 8; background: rgba(27,27,47,.7); align-items: center; justify-content: center; padding: 20px; }
+  .sheet.on { display: flex; }
+  .sheet .card { display: flex; flex-direction: column; gap: 12px; max-width: 360px; width: 100%; padding: 20px; max-height: 100%; overflow-y: auto; }
+  #statsBody { display: flex; flex-direction: column; gap: 8px; }
+  #statsBody .metaline b { font-family: var(--display); font-size: 18px; }
+  #exitBtn { display: none; position: fixed; top: calc(20px + var(--top) + env(safe-area-inset-top)); right: 20px; z-index: 5; width: 44px; height: 44px;
+    padding: 0; border: 0; border-radius: 50%; background: var(--deep); box-shadow: none; }
+  #exitBtn svg { width: 18px; height: 18px; stroke: var(--text); }
+  body[data-screen="aim"] #exitBtn, body[data-screen="decide"] #exitBtn { background: var(--raised); }
+  body[data-screen="final"] #exitBtn { background: var(--finTile); }
+  body[data-screen="aim"] #exitBtn svg, body[data-screen="decide"] #exitBtn svg, body[data-screen="final"] #exitBtn svg { stroke: #fff; }
+  #rotate { display: none; position: fixed; inset: 0; background: var(--bg); z-index: 9; align-items: center; justify-content: center; text-align: center; padding: 20px; font-size: 20px; }
   @media (orientation: landscape) and (max-height: 520px) { #rotate { display: flex; } }
+
+  /* ---------- tighter layouts, switched on only when a screen would otherwise scroll ---------- */
+  .screen.t1 { gap: 9px; padding-top: calc(14px + var(--top)); padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  #home.t1 #homeHead { font-size: 30px; }
+  #home.t1 #dailyCard { padding: 14px 18px 16px; gap: 4px; } #home.t1 #dailyTitle { font-size: 26px; } #home.t1 #dailyBtn { height: 50px; margin-top: 6px; }
+  #home.t1 #freeCard { padding: 12px 14px 14px; gap: 8px; } #home.t1 .seg button { height: 36px; }
+  #home.t1 #freeCard button:not(.seg button) { height: 46px; } #home.t1 #homeFoot button { height: 44px; }
+  #home.t2 #homeHead, #home.t2 #dailyInfo { display: none; } #home.t2 #dailyCard { margin-top: 24px; }
+  #home.t2 #streakStrip { min-height: 40px; } #home.t2 .seg button { height: 34px; } #home.t2 input { height: 40px; }
+  #home.t3 #doorFact, #home.t3 #advent .metaline { display: none; } #home.t3 #dailyNext { display: none; }
+  #home.t3 .toprow { min-height: 44px; } #home.t3 #streakStrip { min-height: 36px; } #home.t3 #pracTag h2 { font-size: 17px; }
+  #home.t3 #dailyBtn, #home.t3 #freeCard button:not(.seg button), #home.t3 #homeFoot button { height: 44px; } #home.t3 .seg button { height: 32px; } #home.t3 .seg { padding: 3px; }
+  @media (max-width: 379px) { #streakDots { gap: 4px; } #streakDots i { width: 20px; height: 20px; } #streakDots i.todo, #streakDots i.no { width: 16px; height: 16px; } #streakStrip { padding: 0 12px; } }
+  #home.t3 { gap: 7px; } #home.t3 #dailyCard { padding: 12px 16px 14px; margin-top: 22px; } #home.t3 #freeCard { padding: 10px 12px 12px; gap: 7px; } #home.t3 #advent .doors b { height: 26px; }
+  #home.t4 #streakStrip { display: none; } #home.t4 #dailyCard { margin-top: 30px; }
+  #reveal.t3 #quip { font-size: 13px; line-height: 17px; padding: 6px 12px; } #reveal.t3 #revTitle h1 { font-size: 27px; } #reveal.t3 #revTitle h1.m, #reveal.t3 #revTitle h1.l { font-size: 22px; }
+  #reveal.t3 #revKnow { font-size: 14px; padding: 8px 12px; } #reveal.t3 #revFactCard, #reveal.t3 #revFactCard p { font-size: 13px; } #reveal.t3 #revFactCard { padding: 8px 12px; } #reveal.t3 .pane[data-tab="know"] { gap: 8px; }
+  #reveal.t3 .shot { padding: 4px 0; } #reveal.t3 #revScore { width: 68px; height: 68px; } #reveal.t3 #revScore b { font-size: 21px; line-height: 22px; } #reveal.t3 #nextBtn { height: 48px; }
+  #reveal.t4 #revFactCard b, #reveal.t4 #revTitle b { display: none; } #reveal.t4 #revTabs button { height: 32px; } #reveal.t4 { gap: 6px; } #reveal.t5 #quip { display: none; }
+  #aim.t1 #aimName { font-size: 44px; } #aim.t1 #aimName.m { font-size: 34px; } #aim.t1 #aimName.l, #aim.t1 #aimName.xl { font-size: 25px; }
+  #aim.t1 .tile { padding: 7px 12px 9px; } #aim.t1 .tile b { font-size: 17px; } #aim.t1 #mapBtn { height: 44px; } #aim.t1 #lockBtn { height: 52px; }
+  #aim.t2 #aimHint { display: none; } #aim.t2 #aimName { font-size: 34px; } #aim.t2 #aimName.l, #aim.t2 #aimName.xl { font-size: 22px; }
+  #reveal.t1 #revTitle h1 { font-size: 34px; } #reveal.t1 #revTitle h1.m { font-size: 27px; } #reveal.t1 #revTitle h1.l { font-size: 22px; }
+  #reveal.t1 #revScore { width: 78px; height: 78px; } #reveal.t1 #revScore b { font-size: 24px; line-height: 26px; }
+  #reveal.t1 #quip { font-size: 14px; line-height: 19px; padding: 8px 14px; } #reveal.t1 #nextBtn { height: 52px; }
+  #reveal.t1 #revKnow { font-size: 15px; padding: 10px 14px; } #reveal.t1 #revFactCard, #reveal.t1 #revFactCard p { font-size: 14px; } #reveal.t1 #revFactCard { padding: 10px 14px; }
+  #reveal.t2 #revTabs button { height: 36px; font-size: 14px; } #reveal.t2 .shot .who span.d { display: none; } 
+  #reveal.t2 #revVerdict b { font-size: 13px; padding: 1px 10px; }
+  #final.t1 #finTitle { font-size: 68px; } #final.t1 .frow { height: 36px; } #final.t1 .frow i { width: 22px; height: 22px; } #final.t1 .tile { padding: 7px 12px 9px; } #final.t1 .tile b { font-size: 18px; }
+  #final.t1 button:not(.link) { height: 52px; } #final.t1 .link { height: 44px; }
+  #final.t2 #finExtra, #final.t2 #finMid { display: none; } #final.t2 #finTitle { font-size: 56px; } #final.t2 .frow { height: 32px; } #final.t2 .frow span { font-size: 15px; }
+  #final.t3 #finTiles, #final.t3 #finLine { display: none; }
+  #tut.t1 #tutText { font-size: 15px; } #tut.t1 h2 { font-size: 22px; }
+  #decide.t1 #decErr { font-size: 60px; }
+
+  /* ---------- Christmas theme: switched on by date (see XMAS in the script) ---------- */
+  body.xmas { --bg: #0F4D3A; --deep: #1B6B52; --text: #fff; --dim: #D6E6DF; --accent: #E5383B; --truthText: #FFD23F; --top: 30px;
+    --aimBg: transparent; --finBg: transparent; --raised: #1B6B52; --muted: #2A7A60; --finTile: #1B6B52; --finSoft: #D6E6DF;
+    background-image: radial-gradient(rgba(255,255,255,.5) 2px, transparent 3px), radial-gradient(rgba(255,255,255,.28) 3px, transparent 4px);
+    background-size: 86px 104px, 132px 148px; background-position: 10px 20px, 50px 70px; }
+  body.xmas .card, body.xmas .seg, body.xmas input, body.xmas select, body.xmas .pane { --text: #1B1B2F; --dim: #3A3650; --truthText: #0B5E31; }
+  body.xmas .warn { color: #FFC9C0; }
+  body.xmas::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: 36px; z-index: 5; pointer-events: none; background: #0F4D3A url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='36' viewBox='0 0 132 36'%3E%3Cpath d='M0 8 Q 33 30 66 12 T 132 8' fill='none' stroke='%231A1A2E' stroke-width='3'/%3E%3Ccircle cx='22' cy='22' r='7' fill='%23FFD23F' stroke='%231A1A2E' stroke-width='3'/%3E%3Ccircle cx='66' cy='17' r='7' fill='%23E5383B' stroke='%231A1A2E' stroke-width='3'/%3E%3Ccircle cx='108' cy='10' r='7' fill='%235BC0EB' stroke='%231A1A2E' stroke-width='3'/%3E%3C/svg%3E") repeat-x; }
+  body.xmas .sign::before, body.xmas #dailyCard::before, body.xmas #finScores::before { content: ''; position: absolute; z-index: 1; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -4 244 46' preserveAspectRatio='none'%3E%3Cpath d='M6 20 C6 8 18 2 34 4 C60 -2 90 6 120 3 C160 -2 200 6 226 6 C238 8 240 18 234 24 C230 30 222 28 220 22 C216 34 204 36 200 24 C194 30 180 30 176 22 C170 40 152 40 150 24 C140 30 120 30 114 22 C108 34 92 36 88 24 C80 30 62 30 58 22 C52 38 36 38 34 24 C26 30 10 32 6 20 Z' fill='%23fff' stroke='%231A1A2E' stroke-width='3' stroke-linejoin='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+  body.xmas .sign::before { left: -4px; top: -9px; width: 104px; height: 17px; }
+  body.xmas #dailyCard::before { left: 14px; right: 96px; top: -14px; height: 30px; }
+  body.xmas #finScores::before { left: 14px; right: 14px; top: -14px; height: 30px; }
+  body.xmas #finScores { padding-top: 14px; margin-top: 12px; }
+  body.xmas #quip { background: #B3261E; color: #fff; }
+  body.xmas #rankPill { background: #fff; color: var(--ink); }
+  body.xmas #revProg i, body.xmas #streakDots i.yes, body.xmas #streakDots i.frozen { box-shadow: 0 0 0 2px #fff; }
+  body.xmas #dailyCard { box-shadow: 6px 6px 0 #E5383B; }
+  body.xmas #freeCard button:not(.seg button) { background: #FFD23F; }
+  body.xmas button.outline { border-color: #D6E6DF; }
+  body.xmas #revVerdict b.poor { background: #FF8A80; }
+
+  /* ---------- pieces added with the screens ---------- */
+  .panel { background: var(--deep); border-radius: 20px; padding: 14px 16px; }
+  .panel p { color: var(--text); }
+  #setup, #tut { padding-top: calc(32px + var(--top)); }
+  #setup button { margin-top: auto; }
+  #tut button { margin-top: 4px; }
+  #aimMid { container-type: size; }
+  #mapBox { width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); }
+  #decide .row { align-items: stretch; }
+  /* reveal panels share one cell, so the tallest one sets the room they all get */
+  #revPanels { display: grid; }
+  .pane { grid-area: 1 / 1; }
+  .pane.has { display: flex; visibility: hidden; }
+  .pane.has.on { visibility: visible; }
+  #flat { position: absolute; inset: 0; }
+  #slice, #disc { height: 0; }
+  .pane[data-tab="radar"] { justify-content: center; }
+  body.xmas #freeCard, body.xmas .sheet .card { --text: #1B1B2F; }
+  body.xmas #setup .panel p, body.xmas #setup .panel b { color: #fff; }
 </style>
 </head>
 <body>
 
 <!-- HOME -->
 <section class="screen on" id="home">
-  <div class="grow"></div>
-  <div class="sign"><h1><span>Yonder</span></h1><i></i></div>
+  <div class="toprow">
+    <div class="sign">
+      <svg width="135" height="55" viewBox="0 0 270 110" aria-hidden="true"><rect x="72" y="76" width="14" height="30" fill="#1B1B2F"/><polygon points="10,20 218,10 252,46 222,80 14,86" fill="#1B1B2F"/><polygon points="4,14 212,4 246,40 216,74 8,80" fill="#FFFFFF" stroke="#1B1B2F" stroke-width="5" stroke-linejoin="round"/></svg>
+      <h1><span>Yonder</span></h1>
+    </div>
+    <div id="rankPill"></div>
+  </div>
+  <h1 id="homeHead">Where to today?</h1>
   <p id="homeIntro">We name a place. You turn the <b>top edge of your phone</b> to face it, then tilt down for how far away it is.</p>
+  <div id="streakStrip"><span id="streakTxt"></span><span id="streakDots" role="img"></span></div>
   <div class="card" id="dailyCard">
-    <div class="tag" id="dailyTag"></div>
-    <p class="small" id="dailyInfo">Five targets, the same for everyone, one go a day. Played in Map mode.</p>
+    <div id="dailyStamp" aria-hidden="true"><div><span>NO.</span><b id="dailyNo"></b></div></div>
+    <div class="tag" id="dailyTag">Daily Five</div>
+    <h2 id="dailyTitle"></h2>
+    <p id="dailyInfo">Five places, the same for everyone. One go a day.</p>
     <div id="dailyDone" style="display:none">
       <div id="dailyScore"></div>
       <div id="dailyMarks"></div>
@@ -195,43 +367,48 @@
     <div id="dailyMeta" style="display:none"></div>
     <button id="dailyBtn"></button>
   </div>
-  <div class="tag" id="pracTag"><span>Practice · play all you like</span><span id="best"></span></div>
-  <div class="seg" id="styleSeg">
-    <button data-m="map">Map</button>
-    <button data-m="globe">Globe · harder</button>
-  </div>
-  <p class="small" id="styleInfo"></p>
-  <div class="seg" id="modeSeg">
-    <button data-n="1" class="sel">Solo</button>
-    <button data-n="2">Head to head</button>
-  </div>
-  <div class="row" id="names" style="display:none">
-    <input id="n1" placeholder="Player 1" maxlength="12" autocomplete="off">
-    <input id="n2" placeholder="Player 2" maxlength="12" autocomplete="off">
-  </div>
-  <button id="contBtn"></button>
-  <button id="goBtn">Start</button>
-  <button id="tutLink">How to play</button>
   <div class="grow"></div>
+  <div class="card" id="freeCard">
+    <div id="pracTag"><h2>Free play</h2><span id="best"></span></div>
+    <div class="seg" id="styleSeg" role="group" aria-label="Map or globe">
+      <button data-m="map">Map</button>
+      <button data-m="globe">Globe <span class="harder">Harder</span></button>
+    </div>
+    <p class="small" id="styleInfo"></p>
+    <div class="seg" id="modeSeg" role="group" aria-label="Players">
+      <button data-n="1" class="sel">Solo</button>
+      <button data-n="2">Head to head</button>
+    </div>
+    <div class="row" id="names" style="display:none">
+      <input id="n1" placeholder="Player 1" maxlength="12" autocomplete="off">
+      <input id="n2" placeholder="Player 2" maxlength="12" autocomplete="off">
+    </div>
+    <div id="playRow">
+      <button id="contBtn"></button>
+      <button id="goBtn" class="arrow">Play a quick round</button>
+    </div>
+  </div>
+  <div id="homeFoot">
+    <button id="tutLink" class="plain">How to play</button>
+    <button id="statsBtn" class="plain">Your stats</button>
+  </div>
 </section>
 
 <!-- SETUP -->
 <section class="screen" id="setup">
-  <div class="grow"></div>
   <h2>Getting your bearings</h2>
-  <div class="card">
-    <p><b style="color:var(--text)">Compass &amp; tilt</b> — <span id="stSensor">waiting…</span></p>
+  <div class="panel">
+    <p><b>Compass &amp; tilt</b> — <span id="stSensor">waiting…</span></p>
   </div>
-  <div class="card">
-    <p><b style="color:var(--text)">Where you are</b> — <span id="stLoc">waiting…</span></p>
+  <div class="panel">
+    <p><b>Where you are</b> — <span id="stLoc">waiting…</span></p>
     <div id="manual" style="display:none; margin-top:12px">
       <select id="citySel"></select>
     </div>
   </div>
   <p class="small">Tip: wave the phone in a figure‑8 a few times to wake the compass up. Works best outdoors, away from metal.</p>
   <p class="warn" id="setupWarn"></p>
-  <button id="setupGo" disabled>Play</button>
-  <div class="grow"></div>
+  <button id="setupGo" class="arrow" disabled>Play</button>
 </section>
 
 <!-- PRACTICE -->
@@ -241,91 +418,131 @@
   <p id="tutText"></p>
   <canvas id="tutDisc" width="680" height="680"></canvas>
   <div id="tutCap"></div>
-  <div class="grow"></div>
   <button id="tutSkip" class="ghost">Skip</button>
 </section>
 
 <!-- AIM -->
 <section class="screen" id="aim">
+  <div class="toprow"><div class="prog" id="aimProg"></div></div>
   <div id="aimTop">
-    <div id="aimWho"></div>
-    <div class="tag" id="aimRound"></div>
+    <div id="aimLabel"><span id="aimWho"></span><span class="tag" id="aimRound"></span></div>
     <div id="aimName"></div>
     <div id="aimHint"></div>
-    <div id="aimNote" class="small" style="display:none">Which way: as on a flat map. How far: the real distance.</div>
-    <button id="mapBtn" class="ghost">🌍 Globe hint · costs 30%</button>
-    <div id="mapBox"><canvas id="globe" width="600" height="600"></canvas><p>You’re standing on top of the world. Drag to spin it.</p></div>
-    <div id="aimRead"></div>
+    <div id="aimNote" style="display:none"></div>
   </div>
-  <button id="lockBtn"><span id="lockTxt">LOCK IN</span><small id="lockSub">Point the top of the phone, then tap anywhere here</small></button>
+  <div id="aimMid" data-want="190">
+    <svg id="dial" viewBox="0 0 300 300" role="img" aria-label="Compass dial showing which way the top of your phone points" font-family="Figtree, sans-serif" font-weight="800" font-size="18" text-anchor="middle" fill="#1B1B2F">
+      <circle cx="150" cy="150" r="146" fill="#FFD23F"/>
+      <circle cx="150" cy="150" r="132" fill="none" stroke="#1B1B2F" stroke-width="10" stroke-dasharray="2.5 32.06"/>
+      <circle cx="150" cy="150" r="84" fill="none" stroke="#1B1B2F" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0.1 8"/>
+      <circle cx="150" cy="150" r="42" fill="none" stroke="#1B1B2F" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0.1 8"/>
+      <text x="150" y="46">N</text><text x="262" y="156">E</text><text x="150" y="268">S</text><text x="38" y="156">W</text>
+      <line x1="150" y1="150" x2="150" y2="60" stroke="#1B1B2F" stroke-width="15" stroke-linecap="round"/>
+      <line x1="150" y1="150" x2="150" y2="60" stroke="#FF5A3C" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="150" cy="150" r="11"/>
+      <circle class="tip" cx="150" cy="60" r="21" fill="#FF5A3C" stroke="#1B1B2F" stroke-width="4"/>
+      <circle class="tip" cx="150" cy="60" r="7" fill="#FFFFFF" stroke="#1B1B2F" stroke-width="3"/>
+    </svg>
+    <div id="mapBox"><canvas id="globe" width="600" height="600"></canvas><p>You’re standing on top of the world. Drag to spin it.</p></div>
+  </div>
+  <div id="aimRead">
+    <div class="tile"><span>Which way</span><b id="aimWay">–</b></div>
+    <div class="tile"><span>How far</span><b id="aimFar">–</b></div>
+  </div>
+  <button id="mapBtn" class="outline">🌍 Globe hint · costs 30%</button>
+  <button id="lockBtn"><span id="lockTxt">Lock in</span><small id="lockSub"></small></button>
 </section>
 
 <!-- DECIDE -->
-<section class="screen center" id="decide">
+<section class="screen" id="decide">
   <div class="tag">Locked in · that’s worth</div>
   <div id="decErr"></div>
-  <div class="row" id="decSplit" style="width:100%">
-    <div class="card"><div class="tag">Which way</div><div class="splitv" id="decTurn"></div><p class="small" id="decTurnSub"></p></div>
-    <div class="card"><div class="tag">How far</div><div class="splitv" id="decTilt"></div><p class="small" id="decTiltSub"></p></div>
+  <div class="row" id="decSplit">
+    <div class="tile"><span>Which way</span><div class="splitv" id="decTurn"></div><p id="decTurnSub"></p></div>
+    <div class="tile"><span>How far</span><div class="splitv" id="decTilt"></div><p id="decTiltSub"></p></div>
   </div>
   <p id="decPts"></p>
-  <div style="height:12px"></div>
   <button id="keepBtn">Keep it</button>
-  <button id="retryBtn" class="ghost">Second shot · costs 30%</button>
+  <button id="retryBtn" class="outline">Second shot · costs 30%</button>
 </section>
 
 <!-- PASS -->
 <section class="screen center" id="pass">
-  <h2>Done 🔒</h2>
+  <h2>Locked in</h2>
   <p>No peeking. Hand the phone to</p>
   <h1 id="passName"></h1>
-  <div style="height:20px"></div>
-  <button id="passGo">I'm ready</button>
+  <button id="passGo" class="arrow">I’m ready</button>
 </section>
 
 <!-- REVEAL -->
 <section class="screen" id="reveal">
-  <div id="revProg"></div>
-  <div id="revTitle"></div>
-  <p id="revFact"></p>
+  <div class="toprow"><div class="prog" id="revProg"></div></div>
+  <div id="revHead">
+    <div id="revHeadL"><div id="revVerdict"></div><div id="revTitle"></div></div>
+    <div id="revScore"></div>
+  </div>
   <div class="card" id="shots"></div>
   <div id="quip"></div>
-  <div id="revKnow"><b>Did you know?</b><span id="revKnowText"></span></div>
-  <canvas id="slice" width="680" height="540"></canvas>
-  <p id="sliceCap">Side view of the Earth. The further away a place is, the steeper down you point.</p>
-  <canvas id="flat" width="680" height="430"></canvas>
-  <p id="flatCap"></p>
-  <canvas id="disc" width="680" height="680"></canvas>
-  <div id="discCap"></div>
-  <button id="nextBtn">Next</button>
+  <div id="revTabs" role="tablist" aria-label="Reveal details"></div>
+  <div id="revPanels" data-want="230">
+    <div class="pane" data-tab="map"><canvas id="flat" role="img"></canvas><div id="flatLegend"></div><p id="flatCap"></p></div>
+    <div class="pane" data-tab="side"><canvas id="slice" width="680" height="540"></canvas><p id="sliceCap">Side view of the Earth. The further away a place is, the steeper down you point.</p></div>
+    <div class="pane" data-tab="radar"><canvas id="disc" width="680" height="680"></canvas><div id="discCap"></div></div>
+    <div class="pane" data-tab="know">
+      <div id="revKnow"><b>Did you know?</b><span id="revKnowText"></span></div>
+      <div id="revFactCard"><b>How far</b><p id="revFact"></p></div>
+    </div>
+  </div>
+  <button id="nextBtn" class="arrow">Next</button>
 </section>
 
 <!-- FINAL -->
-<section class="screen center" id="final">
-  <div class="tag" id="finTag">Final score</div>
+<section class="screen" id="final">
+  <svg id="confetti" width="390" height="250" viewBox="0 0 390 250" aria-hidden="true"><rect x="292" y="84" width="18" height="10" rx="3" fill="#FFD23F" transform="rotate(24 301 89)"/><rect x="340" y="112" width="18" height="10" rx="3" fill="#FF5A3C" transform="rotate(-30 349 117)"/><circle cx="322" cy="142" r="7" fill="#4ADE80"/><rect x="356" y="168" width="16" height="9" rx="3" fill="#FFFFFF" transform="rotate(50 364 172)"/><circle cx="296" cy="188" r="5" fill="#FF5A3C"/><rect x="318" y="206" width="18" height="10" rx="3" fill="#FFD23F" transform="rotate(-16 327 211)"/><circle cx="366" cy="76" r="5" fill="#FFFFFF"/><circle cx="352" cy="226" r="6" fill="#4ADE80"/><path d="M286 124l4 9 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#FFFFFF"/></svg>
+  <div class="toprow"><div class="tag" id="finTag">Final score</div></div>
+  <div id="finLine"></div>
   <h1 id="finTitle"></h1>
-  <div class="card" id="finScores" style="width:100%"></div>
-  <p id="finNote"></p>
+  <div id="finSub"><span id="finNote"></span><span id="finBadge"></span></div>
+  <div class="card" id="finScores"></div>
+  <div id="finTiles"></div>
   <p id="finExtra"></p>
-  <button id="shareBtn" style="display:none">Share result</button>
-  <button id="againBtn">Play again</button>
-  <button id="homeBtn" class="ghost">Back to home</button>
+  <div class="grow"></div>
+  <div id="finMid"></div>
+  <button id="shareBtn" style="display:none">Show off your score</button>
+  <button id="againBtn" class="arrow">Play again</button>
+  <button id="homeBtn" class="link">Back to home</button>
 </section>
 
-<div id="confirm"><div class="card">
+<div id="confirm" class="sheet"><div class="card">
   <h2>Start a new game?</h2>
   <p id="confirmText"></p>
   <button id="confirmKeep">Keep my saved game</button>
   <button id="confirmNew" class="ghost">Start new game</button>
 </div></div>
-<button id="exitBtn" aria-label="Exit to home">✕</button>
+<div id="stats" class="sheet"><div class="card">
+  <h2>Your stats</h2>
+  <div id="statsBody"></div>
+  <button id="statsClose" class="ghost">Done</button>
+</div></div>
+<button id="exitBtn" aria-label="Exit to home"><svg viewBox="0 0 16 16" fill="none" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
 <div id="rotate">Turn your phone upright to play 📱</div>
 
 <script>
 'use strict';
 const D = Math.PI / 180, EARTH = 6371;
 const $ = id => document.getElementById(id);
-const COLORS = ['#FF5A3C', '#2456E0'], ON_COLOR = ['#1A1A2E', '#fff'], INK = '#1A1A2E';
+const COLORS = ['#FF5A3C', '#2456E0'], ON_COLOR = ['#1B1B2F', '#fff'], INK = '#1B1B2F';
+// little line icons, so a round's result is a shape as well as a colour
+const ICON = { tick: 'M3 8.5l3.2 3.2L13 4.8', dash: 'M4 8h8', cross: 'M4 4l8 8M12 4l-8 8', dot: 'M8 8h.01' };
+const icon = (k, col) => '<svg viewBox="0 0 16 16" fill="none" stroke="' + col + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + ICON[k] + '"/></svg>';
+const markClass = p => p >= 650 ? 'good' : p >= 300 ? 'ok' : 'poor', MARK_ICON = { good: 'tick', ok: 'dash', poor: 'cross', done: 'dot' }, MARK_LIGHT = { good: '#4ADE80', ok: '#FFD23F', poor: '#FF7A61', done: '#fff' };
+// The row of round markers. Rounds before `played` show how they went, `now` is the round in play, the rest are still to come.
+function progHtml(onInk, played, now) {
+  return Array.from({ length: ROUNDS }, (_, i) => {
+    const m = G.marks[i]; if (i === now) return '<i class="now"></i>'; if (i >= played || !m) return '<i class="todo"></i>';
+    const k = nPlayers > 1 ? 'done' : markClass(m.p); return '<i class="' + k + '">' + icon(MARK_ICON[k], onInk ? MARK_LIGHT[k] : INK) + '</i>';
+  }).join('') + '<span>' + Math.min(ROUNDS, Math.max(played, now + 1)) + ' of ' + ROUNDS + '</span>';
+}
 const ROUNDS = 5;
 
 // name, lat, lon, tags, optional hint shown while aiming
@@ -733,42 +950,53 @@ function mapDot(v, t) {                                        // Map mode revea
 const landOf = v => isMap() ? (revealTarget && revealTarget.kind === 'place' ? mapDot(v, revealTarget) : landingMap(v)) : landing(v);
 // The flat map on the reveal: the straight map line, the real shortest route, and each shot.
 function drawFlat(t) {
-  const c = $('flat'), ok = t.kind === 'place';
-  c.style.display = $('flatCap').style.display = ok ? '' : 'none'; if (!ok) return;
-  const x = c.getContext('2d'), W = c.width, H = c.height, TOP = merc(83), lon0 = me.lon, map = isMap();
-  const X = lon => (wrap180(lon - lon0) + 180) / 360 * W, Y = lat => (TOP - Math.max(-TOP, Math.min(TOP, merc(lat)))) / (2 * TOP) * H;
-  x.clearRect(0, 0, W, H); x.fillStyle = '#2456E0'; x.fillRect(0, 0, W, H); x.fillStyle = '#fff';
+  const c = $('flat'), box = c.parentElement; if (t.kind !== 'place' || !box.clientWidth || !box.clientHeight) return;
+  const W = box.clientWidth, H = box.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1), map = isMap();
+  c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  // Map units: degrees east of you across, Mercator height in the same units up. One scale both ways, so a direction on the picture is the direction on a map.
+  const mv = lat => merc(Math.max(-83, Math.min(83, lat))) / D, TOP = merc(83) / D, latOf = v => (2 * Math.atan(Math.exp(v * D)) - Math.PI / 2) / D;
+  const here = ecef(me.lat, me.lon), toLL = p => ({ lat: Math.asin(Math.max(-1, Math.min(1, p[2]))) / D, lon: Math.atan2(p[1], p[0]) / D }), meP = { u: 0, v: mv(me.lat) };
+  const gc = to => { const b = ecef(to.lat, to.lon), pts = []; let prev = null;                  // the real shortest route; the pen lifts where it runs off the top or bottom
+    for (let i = 0; i <= 240; i++) { const f = i / 240, q = toLL(unit([here[0] + (b[0] - here[0]) * f, here[1] + (b[1] - here[1]) * f, here[2] + (b[2] - here[2]) * f]));
+      if (Math.abs(q.lat) > 83) { pts.push(null); prev = null; continue; }
+      let u = wrap180(q.lon - me.lon); if (prev != null) { while (u - prev > 180) u -= 360; while (u - prev < -180) u += 360; } prev = u; pts.push({ u, v: mv(q.lat) }); }
+    return pts; };
+  const straight = to => [meP, { u: wrap180(to.lon - me.lon), v: mv(to.lat) }];
+  const draw = map ? straight : gc, other = map ? gc : straight, last = pts => pts.filter(Boolean).pop() || meP;
+  const answer = draw(t), shots = G.shots.map(sh => { const L = landOf(sh.vec) || (map ? rhumbPoint(azOf(sh.vec), 900) : (() => { const a = azOf(sh.vec) * D, cc = 900 / EARTH, la = me.lat * D, lat = Math.asin(Math.sin(la) * Math.cos(cc) + Math.cos(la) * Math.sin(cc) * Math.cos(a));
+      return { lat: lat / D, lon: wrap180(me.lon + Math.atan2(Math.sin(a) * Math.sin(cc) * Math.cos(la), Math.cos(cc) - Math.sin(la) * Math.sin(lat)) / D) }; })());
+    return map && L.dlon != null ? [meP, { u: L.dlon, v: mv(L.lat) }] : draw(L); });         // Map mode: a straight line to the shot's spot on the map
+  const differ = Math.abs(wrap180(azOf(targetDir(t)) - rhumbAz(t))) >= 20;
+  const chip = (dots, col, txt) => '<span><i' + (dots ? ' class="dots"' : ' style="background:' + col + '"') + '></i>' + esc(txt) + '</span>';
+  $('flatLegend').innerHTML = chip(0, '#4ADE80', t.name.replace(/^The /, '')) + G.shots.map((_, i) => chip(0, COLORS[i], nPlayers > 1 ? G.players[i].name : 'Your shot')).join('') + (differ ? chip(1, '', map ? 'Real shortest route' : 'Flat-map line') : '');
+  // zoom to fit you, the place and every shot, leaving room for the names and the legend; never so far out that the map stops filling the card
+  const ends = [meP, last(answer), ...shots.map(last)], us = ends.map(q => q.u), vs = ends.map(q => q.v);
+  const u0 = Math.min(...us), u1 = Math.max(...us), v0 = Math.min(...vs), v1 = Math.max(...vs), padX = 48, padT = 42, padB = $('flatLegend').offsetHeight + 58;
+  const sc = Math.max(W / 360, H / (2 * TOP), Math.min((W - 2 * padX) / Math.max(1, u1 - u0), (H - padT - padB) / Math.max(1, v1 - v0), W / 36));
+  const cu = (u0 + u1) / 2, lim = Math.max(0, TOP - H / (2 * sc)), cv = Math.max(-lim, Math.min(lim, (v0 + v1) / 2 - (padB - padT) / (2 * sc)));
+  const X = u => W / 2 + (u - cu) * sc, Y = v => H / 2 - (v - cv) * sc;
+  x.fillStyle = '#2456E0'; x.fillRect(0, 0, W, H); x.fillStyle = '#fff';
   for (let py = 0; py < H; py += 2) { // land, row by row
-    const lat = (2 * Math.atan(Math.exp(TOP - (py + 1) / H * 2 * TOP)) - Math.PI / 2) / D; let run = -1;
-    for (let px = 0; px <= W; px += 2) { const on = px < W && isLand(lat, wrap180(px / W * 360 - 180 + lon0)); if (on && run < 0) run = px; if (!on && run >= 0) { x.fillRect(run, py, px - run, 2); run = -1; } }
+    const lat = latOf(cv + (H / 2 - py - 1) / sc); let run = -1;
+    for (let px = 0; px <= W; px += 2) { const on = px < W && isLand(lat, wrap180(me.lon + cu + (px + 1 - W / 2) / sc)); if (on && run < 0) run = px; if (!on && run >= 0) { x.fillRect(run, py, px - run, 2); run = -1; } }
   }
   x.lineCap = 'round'; x.lineJoin = 'round';
-  const path = (pts, color, w, dash) => { for (const pass of [[INK, w + 5], [color, w]]) { x.strokeStyle = pass[0]; x.lineWidth = pass[1]; x.setLineDash(dash || []);
-      x.beginPath(); let prev = null; for (const q of pts) { if (Math.abs(q.lat) > 83) { prev = null; continue; }                // off the top or bottom of the map: lift the pen
-        const px = X(q.lon), py = Y(q.lat); if (prev == null || Math.abs(px - prev) > W / 2) x.moveTo(px, py); else x.lineTo(px, py); prev = px; } x.stroke(); } x.setLineDash([]); };
-  const here = ecef(me.lat, me.lon), toLL = p => ({ lat: Math.asin(Math.max(-1, Math.min(1, p[2]))) / D, lon: Math.atan2(p[1], p[0]) / D });
-  const gc = to => { const b = ecef(to.lat, to.lon), pts = []; for (let i = 0; i <= 240; i++) { const f = i / 240; pts.push(toLL(unit([here[0] + (b[0] - here[0]) * f, here[1] + (b[1] - here[1]) * f, here[2] + (b[2] - here[2]) * f]))); } return pts; };
-  const straight = to => { const dl = wrap180(to.lon - me.lon), a = merc(me.lat), b = merc(to.lat), pts = []; for (let i = 0; i <= 40; i++) { const f = i / 40; pts.push({ lat: (2 * Math.atan(Math.exp(a + (b - a) * f)) - Math.PI / 2) / D, lon: me.lon + dl * f }); } return pts; };
-  const draw = map ? straight : gc, other = map ? gc : straight;
-  path(other(t), '#FFD23F', 5, [1, 15]);                 // the other way of looking at it, dashed
-  path(draw(t), '#4ade80', 9);                        // the answer for this mode
-  G.shots.forEach((sh, i) => { const L = landOf(sh.vec) || (map ? rhumbPoint(azOf(sh.vec), 900) : (() => { const a = azOf(sh.vec) * D, cc = 900 / EARTH, la = me.lat * D, lat = Math.asin(Math.sin(la) * Math.cos(cc) + Math.cos(la) * Math.sin(cc) * Math.cos(a));
-      return { lat: lat / D, lon: wrap180(me.lon + Math.atan2(Math.sin(a) * Math.sin(cc) * Math.cos(la), Math.cos(cc) - Math.sin(la) * Math.sin(lat)) / D) }; })());
-    if (map && L.dlon != null) {                         // Map mode: straight line to the shot's spot on the map
-      const sx = X(me.lon), ex = sx + L.dlon / 360 * W, ey = Y(L.lat);
-      for (const off of [0, -W, W]) { for (const pass of [[INK, 10], [COLORS[i], 5]]) { x.strokeStyle = pass[0]; x.lineWidth = pass[1]; x.beginPath(); x.moveTo(sx + off, Y(me.lat)); x.lineTo(ex + off, ey); x.stroke(); }
-        x.fillStyle = COLORS[i]; x.strokeStyle = INK; x.lineWidth = 4; x.beginPath(); x.arc(ex + off, ey, 10, 0, 7); x.fill(); x.stroke(); }
-      return; }
-    path(draw(L), COLORS[i], 5); x.fillStyle = COLORS[i]; x.strokeStyle = INK; x.lineWidth = 4; x.beginPath(); x.arc(X(L.lon), Y(L.lat), 10, 0, 7); x.fill(); x.stroke(); });
-  const blob = (q, color, r) => { x.fillStyle = color; x.strokeStyle = INK; x.lineWidth = 4; x.beginPath(); x.arc(X(q.lon), Y(q.lat), r, 0, 7); x.fill(); x.stroke(); };
-  blob(t, '#4ade80', 15); blob(me, INK, 11);
-  x.font = '700 24px Figtree, system-ui'; x.textBaseline = 'middle'; x.lineWidth = 7; x.strokeStyle = '#fff'; x.fillStyle = INK;
-  const label = (q, txt, below) => { const px = X(q.lon), py = Math.max(18, Math.min(H - 18, Y(q.lat) + (below ? 32 : -30))), w = x.measureText(txt).width; x.textAlign = 'center'; const lx = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, px)); x.strokeText(txt, lx, py); x.fillText(txt, lx, py); };
-  const tight = Math.hypot(X(t.lon) - X(me.lon), Y(t.lat) - Y(me.lat)) < 90, meLow = Y(me.lat) >= Y(t.lat); // keep the two names apart when the place is close
-  label(me, 'You', tight && meLow); label(t, t.name.replace(/^The /, ''), tight && !meLow);
-  const real = compassWord(azOf(targetDir(t))), flat = compassWord(rhumbAz(t)), differ = Math.abs(wrap180(azOf(targetDir(t)) - rhumbAz(t))) >= 20, nm = t.name.replace(/^The /, 'the ');
-  $('flatCap').textContent = map ? 'Green is the straight line on the map. Map mode scores that direction, with the real distance. ' + (differ ? 'The dotted curve is the real shortest route: on a globe, ' + nm + ' is actually ' + real + '.' + (gc(t).some(q => Math.abs(q.lat) > 83) ? ' It runs off the top of the map, over the Arctic, and comes back down.' : '') : 'Here the real shortest route (dotted) runs almost the same way.')
-    : 'Green is the real shortest route. ' + (differ ? 'It looks bent because flat maps stretch the world: the map says ' + flat + ' (dotted), the globe says ' + real + '.' : 'Here a flat map (dotted) agrees with the globe.');
+  // every line gets an ink outline and a white edge outside that, so it reads over sea and land alike
+  const path = (pts, color, w, dash) => { for (const [col, lw] of [['#fff', w + 8], [INK, w + 4], [color, w]]) { x.strokeStyle = col; x.lineWidth = lw; x.setLineDash(dash || []);
+      for (const off of [-360, 0, 360]) { x.beginPath(); let pen = false; for (const q of pts) { if (!q) { pen = false; continue; } if (pen) x.lineTo(X(q.u + off), Y(q.v)); else x.moveTo(X(q.u + off), Y(q.v)); pen = true; } x.stroke(); } } x.setLineDash([]); };
+  const blob = (q, color, r) => { for (const off of [-360, 0, 360]) { x.beginPath(); x.arc(X(q.u + off), Y(q.v), r + 4, 0, 7); x.fillStyle = '#fff'; x.fill(); x.beginPath(); x.arc(X(q.u + off), Y(q.v), r, 0, 7); x.fillStyle = color; x.strokeStyle = INK; x.lineWidth = 3; x.fill(); x.stroke(); } };
+  if (differ) path(other(t), '#FFD23F', 3, [0.1, 9]);          // the other way of looking at it, dotted
+  path(answer, '#4ADE80', 6);                                 // the answer for this mode
+  shots.forEach((pts, i) => { path(pts, COLORS[i], 4); blob(last(pts), COLORS[i], 7); });
+  blob(last(answer), '#4ADE80', 9); blob(meP, INK, 7);
+  x.font = '700 15px Figtree, system-ui'; x.textBaseline = 'middle'; x.textAlign = 'center'; x.lineWidth = 5; x.strokeStyle = '#fff'; x.fillStyle = INK;
+  const label = (q, txt, below) => { const w = x.measureText(txt).width, lx = Math.max(w / 2 + 8, Math.min(W - w / 2 - 8, X(q.u))), ly = Math.max(14, Math.min(H - 14, Y(q.v) + (below ? 24 : -22))); x.strokeText(txt, lx, ly); x.fillText(txt, lx, ly); };
+  const tp = last(answer), nm = t.name.replace(/^The /, ''), meLow = meP.v <= tp.v;
+  label(meP, 'You', meLow); label(tp, nm, !meLow);
+  const real = compassWord(azOf(targetDir(t))), flat = compassWord(rhumbAz(t));
+  $('flatCap').textContent = map ? 'Map of the world. Green is the straight line on the map to ' + nm + ', which Map mode scores, with the real distance.' + (differ ? ' The dotted curve is the real shortest route: on a globe it lies ' + real + '.' : '')
+    : 'Map of the world. Green is the real shortest route to ' + nm + '.' + (differ ? ' The map says ' + flat + ' (dotted), the globe says ' + real + '.' : '');
+  c.setAttribute('aria-label', $('flatCap').textContent);
 }
 
 const turnOff = (shot, truth) => Math.abs(altOf(shot)) < 75 && Math.abs(altOf(truth)) < 75 ? ((azOf(shot) - azOf(truth) + 540) % 360) - 180 : null;
@@ -862,9 +1090,22 @@ let nPlayers = 1;
 
 function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
-  $('exitBtn').style.display = ['aim', 'decide', 'pass', 'reveal', 'final'].includes(id) ? 'block' : 'none';
-  $(id).scrollTop = 0;
+  $('exitBtn').style.display = ['aim', 'decide', 'pass', 'reveal', 'final'].includes(id) ? 'flex' : 'none';
+  document.body.dataset.screen = id;
+  $(id).scrollTop = 0; fit(id);
 }
+// Nothing scrolls: if a screen's contents don't fit, or its picture is squeezed too small, step down through tighter layouts until they do.
+const TIGHT = ['t1', 't2', 't3', 't4', 't5'];
+function fit(id) {
+  const s = $(id); if (!s || !s.classList.contains('on')) return;
+  const tight = () => s.scrollHeight > s.clientHeight + 1 || [...s.querySelectorAll('[data-want]')].some(e => e.clientHeight < +e.dataset.want);
+  s.classList.remove(...TIGHT);
+  for (const c of TIGHT) { if (!tight()) break; s.classList.add(c); }
+  if (id === 'reveal' && revealTarget) drawFlat(revealTarget);
+}
+const refit = () => { const s = document.querySelector('.screen.on'); if (s) fit(s.id); };
+addEventListener('resize', refit);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
 function newGame() {
@@ -962,16 +1203,18 @@ function refreshHome() {
   $('styleInfo').textContent = mapStyle ? 'Map mode: direction as it looks on a flat map, distance as it really is.' : 'Globe mode: the true direction, straight through the Earth. Harder. (The Daily Five is always Map mode.)';
   document.querySelectorAll('#modeSeg button').forEach(o => o.classList.toggle('sel', +o.dataset.n === nPlayers));
   $('names').style.display = nPlayers > 1 ? '' : 'none';
+  // rank and this week's streak, both read from the log of finished dailies
+  const t = today(), done = dailyResult(), ds = loadSave(true), log = dailyLog(), st = streakInfo(), rk = rankInfo();
+  $('rankPill').textContent = rk.idx >= 0 ? rk.name : '';
+  $('streakTxt').textContent = st.streak > 0 ? st.streak + ' day streak' : 'Start a streak today';
+  const wd = (new Date().getDay() + 6) % 7; let dots = '', played = 0;                           // the week runs Monday to Sunday
+  for (let i = 0; i < 7; i++) { const n = t.n - wd + i, hit = !!log[n] || (i === wd && !!done); if (hit) played++;
+    dots += hit ? '<i class="yes">' + icon('tick', '#FFD23F') + '</i>' : i === wd ? '<i class="today"></i>' : i > wd ? '<i class="todo"></i>' : '<i class="no"></i>'; }
+  $('streakDots').innerHTML = dots; $('streakDots').setAttribute('aria-label', 'This week: ' + played + (played === 1 ? ' day' : ' days') + ' played');
   // daily card
-  const t = today(), done = dailyResult(), ds = loadSave(true);
-  $('dailyTag').textContent = 'Daily #' + t.n + ' · ' + t.theme.name;
-  const st = streakInfo(), rk = rankInfo(), num = v => v.toLocaleString('en'); let meta = '';
-  if (st.streak > 0) meta += '<div class="metaline"><span>🔥 <b>' + st.streak + '-day streak</b>' + (st.playedToday ? '' : ' · play today to keep it') + '</span><span title="Streak freezes">' + '❄️'.repeat(st.freezes) + '</span></div>';
+  $('dailyNo').textContent = t.n; $('dailyTitle').textContent = t.theme.name;
+  let meta = adventHtml(t, !!done);
   if (st.frozeYesterday && !st.playedToday) meta += '<p class="small">A freeze covered the day you missed. ' + (st.freezes ? st.freezes + ' left.' : 'None left, so don\u2019t miss today.') + '</p>';
-  if (rk.idx >= 0) meta += '<div class="metaline"><span>🧭 <b>' + rk.name + '</b></span><span class="small">avg ' + num(rk.form) + '</span></div>' +
-    (rk.next ? '<div class="bar"><i style="width:' + Math.round(Math.max(.04, rk.progress) * 100) + '%"></i></div><p class="small">' + esc(rk.next[0]) + ' at a ' + num(rk.next[1]) + ' average over 5 dailies</p>' : '<p class="small">Top rank reached.</p>');
-  else if (rk.played > 0) meta += '<p class="small">🧭 ' + (RANK_AFTER - rk.played) + ' more ' + (RANK_AFTER - rk.played === 1 ? 'daily' : 'dailies') + ' to earn your first rank</p>';
-  meta = adventHtml(t, !!done) + meta;
   $('dailyMeta').innerHTML = meta; $('dailyMeta').style.display = meta ? '' : 'none';
   $('dailyDone').style.display = done ? '' : 'none';
   if (done) {
@@ -981,15 +1224,29 @@ function refreshHome() {
     $('dailyNext').textContent = 'Next five in ' + (mins >= 60 ? Math.floor(mins / 60) + 'h ' : '') + (mins % 60) + 'm';
   }
   $('dailyBtn').textContent = done ? 'Share result' : ds ? 'Continue today’s five · round ' + (ds.round + 1) + ' of ' + ROUNDS : 'Play today’s five';
+  $('dailyBtn').classList.toggle('arrow', !done);
   $('dailyInfo').style.display = done ? 'none' : '';
-  // practice
+  // free play
   const s = loadSave(false);
-  $('contBtn').style.display = s ? 'block' : 'none';
-  if (s) $('contBtn').textContent = 'Continue · round ' + (s.round + 1) + ' of ' + ROUNDS + (s.nPlayers > 1 ? ' · ' + s.players.map(p => p.name).join(' v ') : '');
-  $('goBtn').textContent = s ? 'New game' : 'Start'; $('goBtn').classList.toggle('ghost', !!s);
+  $('contBtn').style.display = s ? 'flex' : 'none';
+  if (s) $('contBtn').textContent = 'Continue · ' + (s.round + 1) + ' of ' + ROUNDS;
+  $('goBtn').textContent = s ? 'New game' : 'Play a quick round'; $('goBtn').classList.toggle('ghost', !!s); $('goBtn').classList.toggle('arrow', !s);
   if (tutSeen()) $('tutLink').style.display = '';
   showBest();
+  fit('home');
 }
+// Your stats: everything here is worked out from what the game already saves
+$('statsBtn').onclick = () => {
+  const st = streakInfo(), rk = rankInfo(), num = v => v.toLocaleString('en'), row = (k, v) => '<div class="metaline"><span>' + k + '</span><b>' + v + '</b></div>';
+  let best = [0, 0]; try { best = [+localStorage.getItem(BESTKEY(true)) || 0, +localStorage.getItem(BESTKEY(false)) || 0]; } catch (e) {}
+  $('statsBody').innerHTML = row('Rank', rk.idx >= 0 ? esc(rk.name) : '–') +
+    (rk.idx < 0 ? '<p class="small">Play ' + (RANK_AFTER - rk.played) + ' more ' + (RANK_AFTER - rk.played === 1 ? 'daily' : 'dailies') + ' to earn your first rank.</p>'
+      : rk.next ? '<div class="bar"><i style="width:' + Math.round(Math.max(.04, rk.progress) * 100) + '%"></i></div><p class="small">' + esc(rk.next[0]) + ' at a ' + num(rk.next[1]) + ' average over 5 dailies. Yours is ' + num(rk.form) + '.</p>' : '<p class="small">Top rank reached.</p>') +
+    row('Streak', st.streak + (st.streak === 1 ? ' day' : ' days')) + row('Longest streak', st.best + (st.best === 1 ? ' day' : ' days')) + row('Streak freezes held', st.freezes) +
+    row('Dailies played', rk.played) + row('Best free play · Map', best[0] ? num(best[0]) : '–') + row('Best free play · Globe', best[1] ? num(best[1]) : '–');
+  $('stats').classList.add('on');
+};
+$('statsClose').onclick = () => $('stats').classList.remove('on');
 $('exitBtn').onclick = () => { locking = false; refreshHome(); show('home'); };
 
 // per-turn help: map hint and second shot each multiply the round's points by HELP_COST
@@ -1068,7 +1325,7 @@ function showGlobe(t) {
   c.addEventListener('pointermove', e => { if (lastX == null || !globeTarget) return; globeSpin += (e.clientX - lastX) * 0.012; lastX = e.clientX; drawGlobe(); });
   const end = () => { lastX = null; }; c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
 })();
-$('mapBtn').onclick = () => { usedMap = true; showGlobe(G.targets[G.round]); saveGame('aim'); };
+$('mapBtn').onclick = () => { usedMap = true; showGlobe(G.targets[G.round]); fit('aim'); saveGame('aim'); };
 
 function showAim(again) {
   const t = G.targets[G.round], p = G.players[G.turn];
@@ -1077,11 +1334,11 @@ function showAim(again) {
   if (again === true && usedMap && t.kind === 'place' && $('mapBox').style.display !== 'block') showGlobe(t); // e.g. resumed game
   $('aimWho').textContent = nPlayers > 1 ? p.name : '';
   $('aimWho').style.background = COLORS[G.turn]; $('aimWho').style.color = ON_COLOR[G.turn];
-  $('aimRound').textContent = (isMap() && t.kind === 'place' ? 'Map mode · ' : '') + (secondShot ? 'Second shot · point at' : 'Round ' + (G.round + 1) + ' of ' + ROUNDS + ' · point at');
-  $('aimNote').style.display = isMap() && t.kind === 'place' ? '' : 'none';
-  $('aimName').textContent = t.name;
-  $('aimHint').textContent = t.hint || '';
-  $('lockTxt').textContent = 'LOCK IN'; $('lockSub').style.display = '';
+  $('aimRound').textContent = secondShot ? 'Second shot · point your phone at' : 'Point your phone at';
+  $('aimProg').innerHTML = progHtml(false, G.round, G.round);
+  $('aimName').textContent = t.name; $('aimName').className = t.name.length > 22 ? 'xl' : t.name.length > 15 ? 'l' : t.name.length > 9 ? 'm' : '';
+  $('aimHint').textContent = t.hint || (t.kind !== 'place' ? '' : isMap() ? 'Face it as it lies on a flat map, then tilt down for how far.' : 'Point straight at it, through the Earth.');
+  $('lockTxt').textContent = 'Lock in';
   $('lockBtn').classList.remove('counting'); locking = false;
   show('aim'); saveGame('aim');
 }
@@ -1090,7 +1347,7 @@ let locking = false;
 $('lockBtn').onclick = () => {
   if (locking || !aimVec) return;
   locking = true;
-  $('lockBtn').classList.add('counting'); $('lockSub').style.display = 'none';
+  $('lockBtn').classList.add('counting');
   let n = 3;
   const tick = () => {
     if (!locking || !$('aim').classList.contains('on')) { locking = false; return; } // player exited mid-countdown
@@ -1229,7 +1486,7 @@ let revealTarget = null;
 function showReveal() {
   const t = G.targets[G.round], truth = aimDir(t);
   revealTarget = t;
-  $('revTitle').innerHTML = esc(t.name) + '<br><b>' + plainAim(truth) + '</b>';
+  $('revTitle').innerHTML = '<h1' + (t.name.length > 20 ? ' class="l"' : t.name.length > 11 ? ' class="m"' : '') + '>' + esc(t.name) + '</h1><b>' + plainAim(truth) + '</b>';
   let fact = '';
   if (t.kind === 'place') {
     const ca = centralAngle(t), surf = ca * D * EARTH, chord = 2 * EARTH * Math.sin(ca * D / 2), depth = EARTH * (1 - Math.cos(ca * D / 2));
@@ -1240,19 +1497,32 @@ function showReveal() {
   $('revFact').textContent = fact;
   $('revKnowText').textContent = FACTS[t.name] || ''; $('revKnow').style.display = FACTS[t.name] ? '' : 'none';
 
+  // one player: the result sits in the header and the speech bubble. Two players: a compact row each.
+  let solo = '';
   $('shots').innerHTML = G.players.map((p, i) => {
     const s = G.shots[i], err = angle(s.vec, truth), pts = Math.round(points(err) * s.mult); p.score += pts;
     if (i === 0) G.marks[G.round] = { p: pts, e: Math.round(err) };
     const tags = (s.map ? '<span class="badge">globe</span>' : '') + (s.second ? '<span class="badge">2nd shot</span>' : '');
-    return '<div class="shot"><div class="dot" style="background:' + COLORS[i] + '"></div><div class="who"><b>' +
-      esc(nPlayers > 1 ? p.name : verdict(err)) + tags + '</b><span>' + (nPlayers > 1 ? verdict(err) + ' · ' : '') + 'You pointed ' + esc(pointedAt(s.vec)) + '. ' + missWords(s.vec, truth, t) +
-      '.</span></div><div><div class="err">+' + pts + '</div><div class="pts">' + Math.round(err) + '° off</div></div></div>';
+    if (nPlayers === 1) {
+      $('revVerdict').innerHTML = '<b class="' + markClass(pts) + '">' + verdict(err) + '</b>' + tags;
+      $('revScore').innerHTML = '<b' + (pts > 999 ? ' class="k"' : '') + '>+' + pts + '</b><span>' + Math.round(err) + '° off</span>';
+      solo = ' You pointed ' + pointedAt(s.vec) + '. ' + missWords(s.vec, truth, t) + '.'; return '';
+    }
+    return '<div class="shot"><div class="dot" style="background:' + COLORS[i] + '"></div><div class="who"><b>' + esc(p.name) + tags + '</b><span class="d">' + verdict(err) + ' · pointed ' + esc(pointedAt(s.vec)) +
+      '</span></div><div><div class="err">+' + pts + '</div><div class="pts">' + Math.round(err) + '° off</div></div></div>';
   }).join('');
-  $('revProg').innerHTML = Array.from({ length: ROUNDS }, (_, i) => { const m = G.marks[i]; return '<i' + (i > G.round ? '' : nPlayers > 1 || !m ? ' class="done"' : ' class="' + (m.p >= 650 ? 'good' : m.p >= 300 ? 'ok' : 'poor') + '"') + '></i>'; }).join('') + '<span>' + (G.round + 1) + ' of ' + ROUNDS + '</span>';
-  $('quip').textContent = roundQuip(truth);
-  drawSlice(t, truth); drawFlat(t);
-  $('disc').style.display = $('discCap').style.display = isMap() && t.kind === 'place' ? 'none' : ''; // the radar shows real directions, so it sits out Map mode
-  $('nextBtn').textContent = G.round < ROUNDS - 1 ? (XMAS ? 'Next stop' : 'Next target') : 'See final score';
+  if (nPlayers > 1) $('revVerdict').innerHTML = $('revScore').innerHTML = '';
+  $('revProg').innerHTML = progHtml(true, G.round + 1, -1);
+  $('quip').textContent = roundQuip(truth) + solo;
+  drawSlice(t, truth);
+  // one picture at a time. The radar shows real directions, so it sits out Map mode.
+  const tabs = []; if (t.kind === 'place') tabs.push(['map', 'Map']); if (t.kind === 'place' || t.kind === 'centre') tabs.push(['side', 'Side view']);
+  if (!(isMap() && t.kind === 'place')) tabs.push(['radar', 'Radar']);
+  tabs.push(['know', FACTS[t.name] ? (tabs.length > 2 ? 'Fact' : 'Did you know?') : 'How far']);
+  $('revTabs').innerHTML = tabs.map(q => '<button role="tab" data-tab="' + q[0] + '">' + q[1] + '</button>').join('');
+  document.querySelectorAll('.pane').forEach(p => p.classList.toggle('has', tabs.some(q => q[0] === p.dataset.tab)));
+  setTab(tabs[0][0]);
+  $('nextBtn').textContent = G.round < ROUNDS - 1 ? (XMAS ? 'Next stop' : 'Next place') : 'See final score';
   show('reveal');
   // the round is scored, so a saved game picks up at the next round (or is over)
   if (G.round < ROUNDS - 1) saveGame('aim', { round: G.round + 1, turn: 0, shots: [], usedMap: false, secondShot: false, pending: null });
@@ -1393,35 +1663,48 @@ $('tutSkip').onclick = () => {
 if (!tutSeen()) $('tutLink').style.display = 'none'; // new players get the practice automatically
 $('tutLink').onclick = () => { startMode = 'practice'; launch(); }; // practice only: returns home, leaves any saved game alone
 
+function setTab(name) {
+  document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.dataset.tab === name));
+  document.querySelectorAll('#revTabs button').forEach(b => { b.classList.toggle('sel', b.dataset.tab === name); b.setAttribute('aria-selected', b.dataset.tab === name); });
+  if (name === 'map' && revealTarget) drawFlat(revealTarget);
+}
+$('revTabs').onclick = e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.tab); };
 $('nextBtn').onclick = () => {
   if (G.round < ROUNDS - 1) { G.round++; startRound(); return; }
-  const max = ROUNDS * 1000;
-  $('finScores').innerHTML = G.players.map((p, i) => '<div class="scoreline"><span style="color:' + COLORS[i] + '">' + esc(p.name) +
-    '</span><span>' + p.score.toLocaleString('en') + '</span></div>').join('');
-  $('shareBtn').style.display = daily ? '' : 'none'; $('shareBtn').textContent = 'Share result';
-  $('againBtn').style.display = daily ? 'none' : ''; $('finExtra').innerHTML = '';
-  $('finTag').textContent = daily ? 'Daily #' + today().n + ' · ' + today().theme.name : isMap() ? 'Final score · Map mode' : 'Final score';
+  const max = ROUNDS * 1000, num = v => v.toLocaleString('en'), rk = rankInfo(), who = rk.idx >= 0 ? ', ' + rk.name : '';
+  const cheer = s => s >= 4500 ? 'Outrageous' + who + '. Are you part compass?' : s >= 3500 ? 'Not bad' + who + '. Not bad at all.' : s >= 2000 ? 'Decent' + who + '. The world is roughly where you left it.' : 'Well' + who + ', the world is bigger than it looks.';
+  const tile = (k, v) => '<div class="tile"><span>' + k + '</span><b>' + esc(v) + '</b></div>';
+  const rounds = () => G.targets.slice(0, ROUNDS).map((t, i) => { const m = G.marks[i] || { p: 0 }, k = markClass(m.p);
+    return '<div class="frow"><i class="' + k + '">' + icon(MARK_ICON[k], INK) + '</i><span>' + esc(t.name) + '</span><b>' + num(m.p) + '</b></div>'; }).join('');
+  $('shareBtn').style.display = daily ? '' : 'none'; $('shareBtn').textContent = 'Show off your score';
+  $('againBtn').style.display = daily ? 'none' : ''; $('finExtra').innerHTML = ''; $('finBadge').textContent = ''; $('finTiles').innerHTML = ''; $('finMid').textContent = '';
+  $('finTag').textContent = daily ? 'Daily no. ' + today().n + ' · ' + today().theme.name : nPlayers > 1 ? 'Head to head' : isMap() ? 'Free play · Map' : 'Free play · Globe';
+  $('finTitle').classList.toggle('words', !daily && nPlayers > 1);
+  $('finNote').textContent = 'out of ' + num(max) + (!daily && nPlayers > 1 ? ' each' : '');
   if (daily) {
-    $('finTitle').textContent = G.players[0].score.toLocaleString('en');
-    $('finScores').innerHTML = '<div style="font-size:30px;letter-spacing:6px;text-align:center">' + G.marks.map(m => markEmoji(m.p)).join('') + '</div>';
-    $('finNote').textContent = 'Out of a possible ' + max.toLocaleString('en') + '. That’s your one go for today — a new five arrives at midnight.';
-    const st = streakInfo(), rk = rankInfo(), lines = [];
-    lines.push('🔥 ' + (st.streak > 1 ? st.streak + '-day streak' : 'Streak started') + (st.streak > 2 && st.streak === st.best ? ' — your longest yet' : ''));
-    if (st.earnedToday) lines.push('❄️ Freeze earned for ' + FREEZE_EVERY + ' dailies played');
-    if (rk.idx >= 0 && rk.idx > rankWas) lines.push((rankWas < 0 ? '🧭 Your first rank: ' : '⬆️ New rank: ') + rk.name);
-    else if (rk.idx < 0) lines.push('🧭 ' + (RANK_AFTER - rk.played) + ' more to earn your first rank');
+    const score = G.players[0].score, log = dailyLog(), n = today().n, week = []; for (let d = n - 6; d <= n; d++) if (log[d]) week.push(log[d].s);
+    $('finTitle').textContent = num(score); $('finLine').textContent = cheer(score); $('finScores').innerHTML = rounds();
+    if (week.length > 1 && score >= Math.max(...week)) $('finBadge').textContent = 'Best this week';
+    const st = streakInfo(), lines = [];
+    $('finTiles').innerHTML = tile('Streak', st.streak + (st.streak === 1 ? ' day' : ' days')) + tile('Rank', rk.idx >= 0 ? rk.name : (RANK_AFTER - rk.played) + ' more to go');
+    $('finMid').textContent = 'A new five arrives at midnight.';
+    if (st.streak > 2 && st.streak === st.best) lines.push('Your longest streak yet.');
+    if (st.earnedToday) lines.push('❄️ Freeze earned for ' + FREEZE_EVERY + ' dailies played.');
+    if (rk.idx >= 0 && rk.idx > rankWas) lines.push((rankWas < 0 ? 'Your first rank: ' : 'New rank: ') + rk.name + '.');
     const adv = new Date(); if (XMAS && adv.getMonth() === 11 && adv.getDate() <= 24) { const c = doorsOpened(today()); lines.push('\ud83c\udf84 ' + (adv.getDate() === 24 ? 'Christmas Eve: you opened ' + c.n + ' of ' + c.of + ' advent doors' : 'Door ' + adv.getDate() + ' opened: ' + DOOR_FACTS[adv.getDate() - 1])); }
-    if (st.streak <= 2) lines.push('<span class="small" style="color:var(--dim)">Miss a day and a freeze ❄️ covers it. You hold ' + st.freezes + ', and earn one back for every ' + FREEZE_EVERY + ' dailies played.</span>');
+    if (st.streak <= 2) lines.push('Miss a day and a freeze ❄️ covers it. You hold ' + st.freezes + ', and earn one back for every ' + FREEZE_EVERY + ' dailies played.');
     $('finExtra').innerHTML = lines.join('<br>');
   } else if (nPlayers > 1) {
     const [a, b] = G.players;
     $('finTitle').textContent = a.score === b.score ? 'Dead heat!' : (a.score > b.score ? a.name : b.name) + ' wins';
-    $('finNote').textContent = 'Out of a possible ' + max.toLocaleString('en') + ' each.';
+    $('finLine').textContent = a.score === b.score ? 'Nothing in it.' : 'By ' + num(Math.abs(a.score - b.score)) + (Math.abs(a.score - b.score) === 1 ? ' point.' : ' points.');
+    $('finScores').innerHTML = G.players.map((p, i) => '<div class="frow"><i style="background:' + COLORS[i] + ';border:3px solid ' + INK + '"></i><span>' + esc(p.name) + '</span><b>' + num(p.score) + '</b></div>').join('');
   } else {
     const s = G.players[0].score; let best = 0;
     try { best = +localStorage.getItem(BESTKEY(isMap())) || 0; if (s > best) localStorage.setItem(BESTKEY(isMap()), s); } catch (e) {}
-    $('finTitle').textContent = s.toLocaleString('en');
-    $('finNote').textContent = (s > best && best ? 'New personal best! ' : best ? 'Your best is ' + Math.max(best, s).toLocaleString('en') + '. ' : '') + 'Out of a possible ' + max.toLocaleString('en') + '.';
+    $('finTitle').textContent = num(s); $('finLine').textContent = cheer(s); $('finScores').innerHTML = rounds();
+    if (s > best && best) $('finBadge').textContent = 'New personal best';
+    $('finTiles').innerHTML = tile('Your best', num(Math.max(best, s))) + tile('Mode', isMap() ? 'Map' : 'Globe');
   }
   show('final');
 };
@@ -1488,7 +1771,14 @@ refreshHome();
 $('setupGo').onclick = begin;
 
 // live readout while aiming
-setInterval(() => { if (aimVec && $('aim').classList.contains('on')) $('aimRead').innerHTML = '<span>Which way</span> <b>' + wayText(aimVec) + '</b><br><span>How far</span> <b>' + farText(aimVec) + '</b>'; }, 150);
+setInterval(() => { if (aimVec && $('aim').classList.contains('on')) { $('aimWay').textContent = wayText(aimVec); $('aimFar').textContent = farText(aimVec).split(' ·')[0].replace(' away', '').replace('about ', ''); } }, 150);
+// the dial: your phone seen from above. The pointer swings with the compass and shortens as the top edge tips down.
+setInterval(() => {
+  if (!aimVec || !$('aim').classList.contains('on') || $('aim').classList.contains('globe')) return;
+  const az = azOf(aimVec) * D, len = 28 + 82 * Math.cos(altOf(aimVec) * D), ex = (150 + Math.sin(az) * len).toFixed(1), ey = (150 - Math.cos(az) * len).toFixed(1);
+  document.querySelectorAll('#dial line').forEach(l => { l.setAttribute('x2', ex); l.setAttribute('y2', ey); });
+  document.querySelectorAll('#dial .tip').forEach(c => { c.setAttribute('cx', ex); c.setAttribute('cy', ey); });
+}, 50);
 </script>
 </body>
 </html>
