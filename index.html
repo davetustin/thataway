@@ -1373,7 +1373,7 @@ function showDecide() {
   $('decTurn').textContent = turn == null ? '–' : outWord(Math.abs(turn), 8, 25, 70);
   $('decTurnSub').textContent = turn == null ? 'no turn needed' : Math.round(Math.abs(turn)) + '° of turn out';
   if (skyTarget(t) || altOf(pending) > 3) { $('decTilt').textContent = outWord(tilt, 8, 25, 50); $('decTiltSub').textContent = Math.round(tilt) + '° of tilt out'; }
-  else { const dk = Math.abs(reachKm(altOf(pending)) - reachKm(altOf(truth))); $('decTilt').textContent = outWord(dk, 800, 3000, 7000); $('decTiltSub').textContent = dk < 800 ? 'right distance' : 'about ' + kmRound(dk) + ' out'; }
+  else { const dk = Math.abs(reachKm(altOf(pending)) - reachKm(altOf(truth))); $('decTilt').textContent = outWord(dk, 500, 1500, 4000); $('decTiltSub').textContent = dk < 500 ? 'right distance' : 'about ' + kmRound(dk) + ' out'; }
   $('decPts').textContent = 'You were ' + Math.round(err) + '° off' + (usedMap ? ' (globe hint used)' : '') + '. Keep it, or have one more go for 30% less?';
   show('decide'); saveGame('decide');
 }
