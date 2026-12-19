@@ -59,6 +59,8 @@
   #aimWho:empty { display: none; }
   #passName { padding: 4px 18px 8px; border: 3px solid var(--line); border-radius: 16px; box-shadow: 5px 5px 0 var(--line); transform: rotate(-2deg); }
   #aimName { font-family: var(--display); font-size: 46px; font-weight: 800; line-height: 1.05; margin: 10px 0 6px; letter-spacing: -1px; padding: 0 30px; }
+  #aimNote { font-weight: 700; margin-top: 4px; }
+  #aim.globe #aimNote { display: none !important; }
   #aimHint { font-size: 15px; color: var(--dim); min-height: 20px; }
   #aimRead { font-size: 17px; line-height: 1.35; color: var(--text); margin-top: 12px; font-variant-numeric: tabular-nums; min-height: 46px; }
   #aimRead span { font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--dim); margin-right: 4px; }
@@ -125,7 +127,8 @@
   .shot .pts { font-size: 13px; font-weight: 700; color: var(--dim); text-align: right; white-space: nowrap; }
   .shot .err { color: var(--blue); text-align: right; }
   #slice { width: 100%; max-width: 340px; aspect-ratio: 680 / 540; align-self: center; display: block; flex: none; }
-  #sliceCap { text-align: center; font-size: 14px; margin-top: -8px; }
+  #sliceCap, #flatCap { text-align: center; font-size: 14px; margin-top: -8px; }
+  #flat { width: 100%; max-width: 360px; aspect-ratio: 680 / 430; align-self: center; display: block; flex: none; border: 3px solid var(--line); border-radius: 14px; }
   #disc, #tutDisc { width: 100%; max-width: 340px; aspect-ratio: 1; align-self: center; display: block; }
   #discCap, #tutCap { text-align: center; font-size: 15px; min-height: 22px; }
   #discCap, #tutCap { font-weight: 700; }
@@ -155,6 +158,11 @@
     <button id="dailyBtn"></button>
   </div>
   <div class="tag" id="pracTag"><span>Practice · play all you like</span><span id="best"></span></div>
+  <div class="seg" id="styleSeg">
+    <button data-m="map">Map · easier</button>
+    <button data-m="globe">Globe · real</button>
+  </div>
+  <p class="small" id="styleInfo"></p>
   <div class="seg" id="modeSeg">
     <button data-n="1" class="sel">Solo</button>
     <button data-n="2">Head to head</button>
@@ -206,6 +214,7 @@
     <div class="tag" id="aimRound"></div>
     <div id="aimName"></div>
     <div id="aimHint"></div>
+    <div id="aimNote" class="small" style="display:none">Which way: as it looks on a flat map. How far: tilt down.</div>
     <button id="mapBtn" class="ghost">🌍 Globe hint · costs 30%</button>
     <div id="mapBox"><canvas id="globe" width="600" height="600"></canvas><p>You’re standing on top of the world. Drag to spin it.</p></div>
     <div id="aimRead"></div>
@@ -244,6 +253,8 @@
   <div id="quip"></div>
   <canvas id="slice" width="680" height="540"></canvas>
   <p id="sliceCap">Side view of the Earth. The further away a place is, the steeper down you point.</p>
+  <canvas id="flat" width="680" height="430"></canvas>
+  <p id="flatCap"></p>
   <canvas id="disc" width="680" height="680"></canvas>
   <div id="discCap"></div>
   <button id="nextBtn">Next</button>
@@ -482,12 +493,70 @@ function landing(v) {
 }
 function pointedAt(v) {
   if (altOf(v) > 3) return 'up into the sky';
-  const L = landing(v); if (!L) return 'along the ground, at somewhere close by';
+  const L = landOf(v); if (!L) return 'along the ground, at somewhere close by';
   const here = ecef(L.lat, L.lon); let best = null, bd = 1e9;
-  for (const q of PLACES) { const d = angle(here, ecef(q.lat, q.lon)) * D * EARTH; if (d < bd) { bd = d; best = q; } }
+  for (const q of PLACES.concat(SPECIALS.filter(o => o.kind === 'place'))) { const d = angle(here, ecef(q.lat, q.lon)) * D * EARTH; if (d < bd) { bd = d; best = q; } }
   const nm = best.name.replace(/^The /, 'the ');
   return bd < 600 ? 'roughly at ' + nm : (isLand(L.lat, L.lon) ? 'on land, ' : 'out at sea, ') + kmRound(bd) + ' from ' + nm;
 }
+// ---------- Map mode: "which way" is the direction on a flat (Mercator) map, "how far" is still the tilt ----------
+let mapStyle = false;                       // the practice toggle on the home screen
+const isMap = () => !daily && !!G.map;      // the Daily Five is always Globe mode
+const merc = lat => Math.log(Math.tan(Math.PI / 4 + Math.max(-89.5, Math.min(89.5, lat)) * D / 2));
+const wrap180 = d => ((d + 540) % 360) - 180;
+const rhumbAz = t => (Math.atan2(wrap180(t.lon - me.lon) * D, merc(t.lat) - merc(me.lat)) / D + 360) % 360; // constant compass bearing = straight line on the map
+const vecOf = (az, alt) => [Math.sin(az * D) * Math.cos(alt * D), Math.cos(az * D) * Math.cos(alt * D), Math.sin(alt * D)];
+const mapDir = t => vecOf(rhumbAz(t), altOf(targetDir(t)));
+const aimDir = t => isMap() && t.kind === 'place' ? mapDir(t) : targetDir(t);   // what the round is scored against
+function rhumbPoint(az, s) { // travel s km from here on a constant bearing
+  const d = s / EARTH, la = me.lat * D, la2 = Math.max(-89.5 * D, Math.min(89.5 * D, la + d * Math.cos(az * D)));
+  const dpsi = merc(la2 / D) - merc(me.lat), q = Math.abs(dpsi) > 1e-9 ? (la2 - la) / dpsi : Math.cos(la);
+  return { lat: la2 / D, lon: wrap180(me.lon + d * Math.sin(az * D) / q / D) };
+}
+// Map mode's version of "where did that shot land": along the map direction, as far away as the tilt reaches
+function landingMap(v) {
+  const alt = altOf(v); if (alt > -1) return null;
+  const reach = reachKm(alt), az = azOf(v), here = ecef(me.lat, me.lon), dist = s => { const q = rhumbPoint(az, s); return angle(here, ecef(q.lat, q.lon)) * D * EARTH; };
+  let lo = 0, hi = 0, bestS = 0, bestD = 0;
+  for (let s = 250; s <= 45000; s += 250) { const d = dist(s); if (d > bestD) { bestD = d; bestS = s; } if (d >= reach) { hi = s; lo = s - 250; break; } }
+  if (!hi) return rhumbPoint(az, bestS);
+  for (let i = 0; i < 20; i++) { const m = (lo + hi) / 2; if (dist(m) < reach) lo = m; else hi = m; }
+  return rhumbPoint(az, hi);
+}
+const landOf = v => isMap() ? landingMap(v) : landing(v);
+// The flat map on the reveal: the straight map line, the real shortest route, and each shot.
+function drawFlat(t) {
+  const c = $('flat'), ok = t.kind === 'place';
+  c.style.display = $('flatCap').style.display = ok ? '' : 'none'; if (!ok) return;
+  const x = c.getContext('2d'), W = c.width, H = c.height, TOP = merc(83), lon0 = me.lon, map = isMap();
+  const X = lon => (wrap180(lon - lon0) + 180) / 360 * W, Y = lat => (TOP - Math.max(-TOP, Math.min(TOP, merc(lat)))) / (2 * TOP) * H;
+  x.clearRect(0, 0, W, H); x.fillStyle = '#2456E0'; x.fillRect(0, 0, W, H); x.fillStyle = '#fff';
+  for (let py = 0; py < H; py += 2) { // land, row by row
+    const lat = (2 * Math.atan(Math.exp(TOP - (py + 1) / H * 2 * TOP)) - Math.PI / 2) / D; let run = -1;
+    for (let px = 0; px <= W; px += 2) { const on = px < W && isLand(lat, wrap180(px / W * 360 - 180 + lon0)); if (on && run < 0) run = px; if (!on && run >= 0) { x.fillRect(run, py, px - run, 2); run = -1; } }
+  }
+  x.lineCap = 'round'; x.lineJoin = 'round';
+  const path = (pts, color, w, dash) => { for (const pass of [[INK, w + 5], [color, w]]) { x.strokeStyle = pass[0]; x.lineWidth = pass[1]; x.setLineDash(dash || []);
+      x.beginPath(); let prev = null; for (const q of pts) { const px = X(q.lon), py = Y(q.lat); if (prev == null || Math.abs(px - prev) > W / 2) x.moveTo(px, py); else x.lineTo(px, py); prev = px; } x.stroke(); } x.setLineDash([]); };
+  const here = ecef(me.lat, me.lon), toLL = p => ({ lat: Math.asin(Math.max(-1, Math.min(1, p[2]))) / D, lon: Math.atan2(p[1], p[0]) / D });
+  const gc = to => { const b = ecef(to.lat, to.lon), pts = []; for (let i = 0; i <= 60; i++) { const f = i / 60; pts.push(toLL(unit([here[0] + (b[0] - here[0]) * f, here[1] + (b[1] - here[1]) * f, here[2] + (b[2] - here[2]) * f]))); } return pts; };
+  const straight = to => { const dl = wrap180(to.lon - me.lon), a = merc(me.lat), b = merc(to.lat), pts = []; for (let i = 0; i <= 40; i++) { const f = i / 40; pts.push({ lat: (2 * Math.atan(Math.exp(a + (b - a) * f)) - Math.PI / 2) / D, lon: me.lon + dl * f }); } return pts; };
+  const draw = map ? straight : gc, other = map ? gc : straight;
+  path(other(t), '#FFD23F', 5, [1, 15]);                 // the other way of looking at it, dashed
+  path(draw(t), '#4ade80', 9);                        // the answer for this mode
+  G.shots.forEach((sh, i) => { const L = landOf(sh.vec) || (map ? rhumbPoint(azOf(sh.vec), 900) : (() => { const a = azOf(sh.vec) * D, cc = 900 / EARTH, la = me.lat * D, lat = Math.asin(Math.sin(la) * Math.cos(cc) + Math.cos(la) * Math.sin(cc) * Math.cos(a));
+      return { lat: lat / D, lon: wrap180(me.lon + Math.atan2(Math.sin(a) * Math.sin(cc) * Math.cos(la), Math.cos(cc) - Math.sin(la) * Math.sin(lat)) / D) }; })());
+    path(draw(L), COLORS[i], 5); x.fillStyle = COLORS[i]; x.strokeStyle = INK; x.lineWidth = 4; x.beginPath(); x.arc(X(L.lon), Y(L.lat), 10, 0, 7); x.fill(); x.stroke(); });
+  const blob = (q, color, r) => { x.fillStyle = color; x.strokeStyle = INK; x.lineWidth = 4; x.beginPath(); x.arc(X(q.lon), Y(q.lat), r, 0, 7); x.fill(); x.stroke(); };
+  blob(t, '#4ade80', 15); blob(me, INK, 11);
+  x.font = '700 24px Figtree, system-ui'; x.textBaseline = 'middle'; x.lineWidth = 7; x.strokeStyle = '#fff'; x.fillStyle = INK;
+  const label = (q, txt) => { const px = X(q.lon), py = Math.max(18, Math.min(H - 18, Y(q.lat) - 30)), w = x.measureText(txt).width; x.textAlign = 'center'; const lx = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, px)); x.strokeText(txt, lx, py); x.fillText(txt, lx, py); };
+  label(me, 'You'); label(t, t.name.replace(/^The /, ''));
+  const real = compassWord(azOf(targetDir(t))), flat = compassWord(rhumbAz(t)), differ = Math.abs(wrap180(azOf(targetDir(t)) - rhumbAz(t))) >= 20, nm = t.name.replace(/^The /, 'the ');
+  $('flatCap').textContent = map ? 'Green is the straight line on the map, which is what Map mode scores. ' + (differ ? 'The dotted curve is the real shortest route: on a globe, ' + nm + ' is actually ' + real + '.' : 'Here the real shortest route (dotted) runs almost the same way.')
+    : 'Green is the real shortest route. ' + (differ ? 'It looks bent because flat maps stretch the world: the map says ' + flat + ' (dotted), the globe says ' + real + '.' : 'Here a flat map (dotted) agrees with the globe.');
+}
+
 const turnOff = (shot, truth) => Math.abs(altOf(shot)) < 75 && Math.abs(altOf(truth)) < 75 ? ((azOf(shot) - azOf(truth) + 540) % 360) - 180 : null;
 const skyTarget = t => t.kind === 'sun' || t.kind === 'moon';
 // the miss in words, saying which way it was out (for the reveal)
@@ -588,11 +657,11 @@ function newGame() {
   if (daily) G.targets = dailyTargets(today());
   else {
     const far = PLACES.filter(p => centralAngle(p) > 0.5); // skip anything within ~50 km
-    const picks = shuffle(far.slice()).slice(0, ROUNDS - 1);
-    picks.push(shuffle(SPECIALS.slice())[0]);
+    const picks = shuffle(far.slice()).slice(0, mapStyle ? ROUNDS : ROUNDS - 1);
+    if (!mapStyle) picks.push(shuffle(SPECIALS.slice())[0]); // the Sun, Moon and so on aren't on a flat map
     G.targets = shuffle(picks);
   }
-  G.round = 0; G.marks = [];
+  G.round = 0; G.marks = []; G.map = !daily && mapStyle;
   G.players.forEach(p => p.score = 0);
   startRound();
 }
@@ -602,7 +671,7 @@ function startRound() { G.turn = 0; G.shots = []; showAim(); }
 const SAVE = (d = daily) => 'thataway-game-' + (d ? 'daily' : nPlayers); // the daily, solo and head-to-head each keep their own saved game
 function saveGame(phase, over) {
   try {
-    localStorage.setItem(SAVE(), JSON.stringify(Object.assign({ v: 1, at: Date.now(), daily, day: today().n, marks: G.marks, nPlayers, players: G.players, targets: G.targets, round: G.round,
+    localStorage.setItem(SAVE(), JSON.stringify(Object.assign({ v: 1, at: Date.now(), daily, day: today().n, marks: G.marks, map: !!G.map, nPlayers, players: G.players, targets: G.targets, round: G.round,
       turn: G.turn, shots: G.shots, usedMap, secondShot, pending, phase }, over || {})));
   } catch (e) {}
 }
@@ -616,14 +685,19 @@ function loadSave(d = daily) {
 }
 function resumeGame() {
   const s = loadSave(); if (!s) return false;
-  nPlayers = s.nPlayers; G.players = s.players; G.targets = s.targets; G.round = s.round; G.turn = s.turn; G.shots = s.shots || []; G.marks = s.marks || [];
+  nPlayers = s.nPlayers; G.players = s.players; G.targets = s.targets; G.round = s.round; G.turn = s.turn; G.shots = s.shots || []; G.marks = s.marks || []; G.map = !!s.map;
   usedMap = !!s.usedMap; secondShot = !!s.secondShot; pending = s.pending || null;
   if (s.phase === 'decide' && pending) showDecide();
   else if (s.phase === 'pass') showPass();
   else { showAim(true); if (usedMap && G.targets[G.round].kind === 'place') showGlobe(G.targets[G.round]); else { $('mapBox').style.display = 'none'; $('aim').classList.remove('globe'); } }
   return true;
 }
+const BESTKEY = m => m ? 'thataway-best-map' : 'thataway-best';
+function showBest() { try { const b = +localStorage.getItem(BESTKEY(mapStyle)); $('best').textContent = b ? 'Best ' + b.toLocaleString('en') : ''; } catch (e) {} }
+try { const st = localStorage.getItem('thataway-style'); mapStyle = st ? st === 'map' : !localStorage.getItem('thataway-tut'); if (!st) localStorage.setItem('thataway-style', mapStyle ? 'map' : 'globe'); } catch (e) {} // brand-new players start on the easier Map mode
 function refreshHome() {
+  document.querySelectorAll('#styleSeg button').forEach(o => o.classList.toggle('sel', (o.dataset.m === 'map') === mapStyle));
+  $('styleInfo').textContent = mapStyle ? 'Map mode: point the way it looks on a flat map, then tilt for how far.' : 'Globe mode: point straight at it through the Earth. The real thing.';
   document.querySelectorAll('#modeSeg button').forEach(o => o.classList.toggle('sel', +o.dataset.n === nPlayers));
   $('names').style.display = nPlayers > 1 ? '' : 'none';
   // daily card
@@ -651,7 +725,7 @@ function refreshHome() {
   if (s) $('contBtn').textContent = 'Continue · round ' + (s.round + 1) + ' of ' + ROUNDS + (s.nPlayers > 1 ? ' · ' + s.players.map(p => p.name).join(' v ') : '');
   $('goBtn').textContent = s ? 'New game' : 'Start'; $('goBtn').classList.toggle('ghost', !!s);
   if (tutSeen()) $('tutLink').style.display = '';
-  try { const b = +localStorage.getItem('thataway-best'); if (b) $('best').textContent = 'Best ' + b.toLocaleString('en'); } catch (e) {}
+  showBest();
 }
 $('exitBtn').onclick = () => { locking = false; refreshHome(); show('home'); };
 
@@ -739,7 +813,8 @@ function showAim(again) {
   if (again === true && usedMap && t.kind === 'place' && $('mapBox').style.display !== 'block') showGlobe(t); // e.g. resumed game
   $('aimWho').textContent = nPlayers > 1 ? p.name : '';
   $('aimWho').style.background = COLORS[G.turn]; $('aimWho').style.color = ON_COLOR[G.turn];
-  $('aimRound').textContent = secondShot ? 'Second shot · point at' : 'Round ' + (G.round + 1) + ' of ' + ROUNDS + ' · point at';
+  $('aimRound').textContent = (isMap() ? 'Map mode · ' : '') + (secondShot ? 'Second shot · point at' : 'Round ' + (G.round + 1) + ' of ' + ROUNDS + ' · point at');
+  $('aimNote').style.display = isMap() ? '' : 'none';
   $('aimName').textContent = t.name;
   $('aimHint').textContent = t.hint || '';
   $('lockTxt').textContent = 'LOCK IN'; $('lockSub').style.display = '';
@@ -764,7 +839,7 @@ $('lockBtn').onclick = () => {
   tick();
 };
 function showDecide() {
-  const truth = targetDir(G.targets[G.round]), err = angle(pending, truth);
+  const truth = aimDir(G.targets[G.round]), err = angle(pending, truth);
   const t = G.targets[G.round], pts = Math.round(points(err) * turnMult());
   $('decErr').innerHTML = pts.toLocaleString('en') + '<small> points</small>';
   // split the miss into "which way" (turn) and "how far" (tilt), in words, without saying which way it's out
@@ -817,11 +892,19 @@ function quip(err, shot, truth, seed) {
   const pool = QUIPS.find(q => err < q[0])[1];
   return pool[(seed + Math.round(err)) % pool.length];
 }
+// Globe mode: did they aim where a flat map says, when the globe says something quite different?
+function flatMapSlip(shot) {
+  const t = G.targets[G.round]; if (isMap() || t.kind !== 'place' || Math.abs(altOf(shot)) > 75) return '';
+  const real = azOf(targetDir(t)), flat = rhumbAz(t), az = azOf(shot);
+  if (Math.abs(wrap180(real - flat)) < 25 || Math.abs(wrap180(az - flat)) > 15 || Math.abs(wrap180(az - real)) < 20) return '';
+  return 'You aimed where a flat map says. The globe disagrees: the short way there is ' + compassWord(real) + '.';
+}
 function roundQuip(truth) {
   const errs = G.shots.map(s => angle(s.vec, truth));
-  if (nPlayers < 2) return quip(errs[0], G.shots[0].vec, truth, G.round);
+  if (nPlayers < 2) return flatMapSlip(G.shots[0].vec) || quip(errs[0], G.shots[0].vec, truth, G.round);
   if (errs[0] < 5 && errs[1] < 5) return 'Two bullseyes. Are you two sharing a compass?';
   if (Math.abs(errs[0] - errs[1]) < 3) return 'Nothing in it. Suspiciously close, you two.';
+  const fm = flatMapSlip(G.shots[nPlayers < 2 ? 0 : (errs[0] > errs[1] ? 0 : 1)].vec); if (fm) return (nPlayers < 2 ? '' : G.players[errs[0] > errs[1] ? 0 : 1].name + ': ') + fm;
   const w = errs[0] > errs[1] ? 1 : 0; // talk to whoever was further off
   return G.players[1 - w].name + ': ' + quip(errs[1 - w], G.shots[1 - w].vec, truth, G.round);
 }
@@ -858,7 +941,7 @@ function drawSlice(t, truth) {
 
 let revealTarget = null;
 function showReveal() {
-  const t = G.targets[G.round], truth = targetDir(t);
+  const t = G.targets[G.round], truth = aimDir(t);
   revealTarget = t;
   $('revTitle').innerHTML = esc(t.name) + '<br><b>' + plainAim(truth) + '</b>';
   let fact = '';
@@ -879,7 +962,8 @@ function showReveal() {
       '.</span></div><div><div class="err">+' + pts + '</div><div class="pts">' + Math.round(err) + '° off</div></div></div>';
   }).join('');
   $('quip').textContent = roundQuip(truth);
-  drawSlice(t, truth);
+  drawSlice(t, truth); drawFlat(t);
+  $('disc').style.display = $('discCap').style.display = isMap() ? 'none' : ''; // the radar shows real directions, so it sits out Map mode
   $('nextBtn').textContent = G.round < ROUNDS - 1 ? 'Next target' : 'See final score';
   show('reveal');
   // the round is scored, so a saved game picks up at the next round (or is over)
@@ -936,7 +1020,7 @@ function drawFinder(c, target, shots) {
 let wasHit = false;
 function drawDisc() {
   if (!$('reveal').classList.contains('on')) return;
-  const err = revealTarget ? drawFinder($('disc'), targetDir(revealTarget), G.shots) : null;
+  const err = revealTarget ? drawFinder($('disc'), aimDir(revealTarget), G.shots) : null;
   if (err != null) {
     const hit = err < 6;
     $('discCap').textContent = hit ? 'That\u2019s it — you\u2019re pointing right at it!' : 'Swing the phone to bring the green ring to the centre · ' + Math.round(err) + '° off';
@@ -1023,7 +1107,7 @@ $('nextBtn').onclick = () => {
     '</span><span>' + p.score.toLocaleString('en') + '</span></div>').join('');
   $('shareBtn').style.display = daily ? '' : 'none'; $('shareBtn').textContent = 'Share result';
   $('againBtn').style.display = daily ? 'none' : ''; $('finExtra').innerHTML = '';
-  $('finTag').textContent = daily ? 'Daily #' + today().n + ' · ' + today().theme.name : 'Final score';
+  $('finTag').textContent = daily ? 'Daily #' + today().n + ' · ' + today().theme.name : isMap() ? 'Final score · Map mode' : 'Final score';
   if (daily) {
     $('finTitle').textContent = G.players[0].score.toLocaleString('en');
     $('finScores').innerHTML = '<div style="font-size:30px;letter-spacing:6px;text-align:center">' + G.marks.map(m => markEmoji(m.p)).join('') + '</div>';
@@ -1041,7 +1125,7 @@ $('nextBtn').onclick = () => {
     $('finNote').textContent = 'Out of a possible ' + max.toLocaleString('en') + ' each.';
   } else {
     const s = G.players[0].score; let best = 0;
-    try { best = +localStorage.getItem('thataway-best') || 0; if (s > best) localStorage.setItem('thataway-best', s); } catch (e) {}
+    try { best = +localStorage.getItem(BESTKEY(isMap())) || 0; if (s > best) localStorage.setItem(BESTKEY(isMap()), s); } catch (e) {}
     $('finTitle').textContent = s.toLocaleString('en');
     $('finNote').textContent = (s > best && best ? 'New personal best! ' : best ? 'Your best is ' + Math.max(best, s).toLocaleString('en') + '. ' : '') + 'Out of a possible ' + max.toLocaleString('en') + '.';
   }
@@ -1051,10 +1135,11 @@ $('againBtn').onclick = () => newGame();
 $('shareBtn').onclick = () => shareDaily($('shareBtn'));
 
 // ---------- home & setup ----------
+document.querySelectorAll('#styleSeg button').forEach(b => b.onclick = () => { mapStyle = b.dataset.m === 'map'; try { localStorage.setItem('thataway-style', mapStyle ? 'map' : 'globe'); } catch (e) {} refreshHome(); });
 document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => {
   nPlayers = +b.dataset.n; refreshHome();
 });
-try { const b = +localStorage.getItem('thataway-best'); if (b) $('best').textContent = 'Best ' + b.toLocaleString('en'); } catch (e) {}
+showBest();
 
 $('citySel').innerHTML = '<option value="">Pick your nearest city…</option>' + CITIES.map((c, i) => '<option value="' + i + '">' + c[0] + '</option>').join('');
 $('citySel').onchange = e => { const c = CITIES[e.target.value]; if (c) { me = { lat: c[1], lon: c[2] }; $('stLoc').textContent = 'near ' + c[0]; checkReady(); } };
