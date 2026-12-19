@@ -214,7 +214,7 @@
     <div class="tag" id="aimRound"></div>
     <div id="aimName"></div>
     <div id="aimHint"></div>
-    <div id="aimNote" class="small" style="display:none">Which way: as it looks on a flat map. How far: tilt down.</div>
+    <div id="aimNote" class="small" style="display:none">Which way: as on a flat map. How far: the real distance.</div>
     <button id="mapBtn" class="ghost">🌍 Globe hint · costs 30%</button>
     <div id="mapBox"><canvas id="globe" width="600" height="600"></canvas><p>You’re standing on top of the world. Drag to spin it.</p></div>
     <div id="aimRead"></div>
@@ -553,7 +553,7 @@ function drawFlat(t) {
   const label = (q, txt) => { const px = X(q.lon), py = Math.max(18, Math.min(H - 18, Y(q.lat) - 30)), w = x.measureText(txt).width; x.textAlign = 'center'; const lx = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, px)); x.strokeText(txt, lx, py); x.fillText(txt, lx, py); };
   label(me, 'You'); label(t, t.name.replace(/^The /, ''));
   const real = compassWord(azOf(targetDir(t))), flat = compassWord(rhumbAz(t)), differ = Math.abs(wrap180(azOf(targetDir(t)) - rhumbAz(t))) >= 20, nm = t.name.replace(/^The /, 'the ');
-  $('flatCap').textContent = map ? 'Green is the straight line on the map, which is what Map mode scores. ' + (differ ? 'The dotted curve is the real shortest route: on a globe, ' + nm + ' is actually ' + real + '.' : 'Here the real shortest route (dotted) runs almost the same way.')
+  $('flatCap').textContent = map ? 'Green is the straight line on the map. Map mode scores that direction, with the real distance. ' + (differ ? 'The dotted curve is the real shortest route: on a globe, ' + nm + ' is actually ' + real + '.' : 'Here the real shortest route (dotted) runs almost the same way.')
     : 'Green is the real shortest route. ' + (differ ? 'It looks bent because flat maps stretch the world: the map says ' + flat + ' (dotted), the globe says ' + real + '.' : 'Here a flat map (dotted) agrees with the globe.');
 }
 
@@ -697,7 +697,7 @@ function showBest() { try { const b = +localStorage.getItem(BESTKEY(mapStyle)); 
 try { const st = localStorage.getItem('thataway-style'); mapStyle = st ? st === 'map' : !localStorage.getItem('thataway-tut'); if (!st) localStorage.setItem('thataway-style', mapStyle ? 'map' : 'globe'); } catch (e) {} // brand-new players start on the easier Map mode
 function refreshHome() {
   document.querySelectorAll('#styleSeg button').forEach(o => o.classList.toggle('sel', (o.dataset.m === 'map') === mapStyle));
-  $('styleInfo').textContent = mapStyle ? 'Map mode: point the way it looks on a flat map, then tilt for how far.' : 'Globe mode: point straight at it through the Earth. The real thing.';
+  $('styleInfo').textContent = mapStyle ? 'Map mode: direction as it looks on a flat map, distance as it really is.' : 'Globe mode: point straight at it through the Earth. The real thing.';
   document.querySelectorAll('#modeSeg button').forEach(o => o.classList.toggle('sel', +o.dataset.n === nPlayers));
   $('names').style.display = nPlayers > 1 ? '' : 'none';
   // daily card
