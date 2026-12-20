@@ -219,14 +219,15 @@
   .pane[data-tab="side"] { justify-content: center; }
   /* the fact springs up over the bottom of the picture a moment after the reveal; Next stays in reach */
   #revPanels { position: relative; }
-  #revKnow { position: absolute; left: 8px; right: 13px; bottom: 12px; z-index: 3; background: var(--cream); color: var(--ink); border: 3px solid var(--ink); border-radius: 22px; padding: 12px 44px 6px 16px;
-    font-size: 16px; line-height: 1.4; box-shadow: 4px 4px 0 var(--ink); opacity: 0; transform: translateY(40px) scale(.9); pointer-events: none; transition: transform .45s cubic-bezier(.2, 1.5, .4, 1), opacity .2s; }
-  #revKnow:not(.on) { visibility: hidden; } #revKnow.on { opacity: 1; transform: none; pointer-events: auto; }
-  #revKnow > b { display: block; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; font-weight: 800; color: #9E1F18; margin-bottom: 2px; }
-  #revKnow span, #revKnow p { display: block; } #revFact { font-size: 15px; color: var(--ink); } #revKnow span:empty, #revFact:empty { display: none; }
-  #knowLink { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 700; color: #1B3FB5; text-decoration: underline; }
-  #knowClose { position: absolute; right: 0; top: 0; width: 48px; height: 48px; padding: 0; background: none; border: 0; box-shadow: none; } #knowClose svg { width: 16px; height: 16px; }
-  @media (prefers-reduced-motion: reduce) { #revKnow { transition: opacity .2s; transform: none; } }
+  #knowBack { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(27, 27, 47, .62); opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; }
+  #knowBack.on { opacity: 1; visibility: visible; }
+  #revKnow { width: 100%; max-width: 340px; background: var(--cream); color: var(--ink); border: 3px solid var(--ink); border-radius: 26px; padding: 22px 20px 18px; text-align: center;
+    font-size: 18px; line-height: 1.4; box-shadow: 6px 6px 0 var(--ink); transform: translateY(40px) scale(.85); transition: transform .45s cubic-bezier(.2, 1.5, .4, 1); }
+  #knowBack.on #revKnow { transform: none; }
+  #revKnow > b { display: block; font-family: 'Bricolage Grotesque', sans-serif; font-size: 24px; font-weight: 800; color: var(--ink); margin-bottom: 8px; }
+  #revKnow span, #revKnow p { display: block; } #revFact { font-size: 16px; color: var(--ink); } #revKnow span:empty, #revFact:empty { display: none; }
+  #knowClose { margin-top: 16px; width: 100%; height: 52px; }
+  @media (prefers-reduced-motion: reduce) { #revKnow { transition: none; transform: none; } }
   #nextBtn { height: 58px; font-size: 21px; margin: 2px 5px 4px 0; width: auto; }
 
   /* ---------- final ---------- */
@@ -290,7 +291,7 @@
   @media (max-width: 379px) { #streakDots { gap: 4px; } #streakDots i { width: 20px; height: 20px; } #streakDots i.todo, #streakDots i.no { width: 16px; height: 16px; } #streakStrip { padding: 0 12px; } }
   #reveal.t3 #quip { font-size: 13px; line-height: 17px; padding: 6px 12px; } #reveal.t3 #revTitle h1 { font-size: 27px; } #reveal.t3 #revTitle h1.m, #reveal.t3 #revTitle h1.l { font-size: 22px; }
   #reveal.t3 .shot { padding: 4px 0; } #reveal.t3 #revScore { width: 68px; height: 68px; } #reveal.t3 #revScore b { font-size: 21px; line-height: 22px; } #reveal.t3 #nextBtn { height: 48px; }
-  #reveal.t4 #revTitle b { display: none; } #reveal.t2 #revKnow { font-size: 15px; } #reveal.t4 #revTabs button { height: 32px; } #reveal.t4 { gap: 6px; } #reveal.t5 #quip { display: none; }
+  #reveal.t4 #revTitle b { display: none; } #reveal.t4 #revTabs button { height: 32px; } #reveal.t4 { gap: 6px; } #reveal.t5 #quip { display: none; }
   #aim.t1 #aimName { font-size: 44px; } #aim.t1 #aimName.m { font-size: 34px; } #aim.t1 #aimName.l, #aim.t1 #aimName.xl { font-size: 25px; }
   #aim.t1 .tile { padding: 7px 12px 9px; } #aim.t1 .tile b { font-size: 17px; } #aim.t1 #dragBtn { height: 44px; } #aim.t1 #aimTabs button { height: 36px; } #aim.t1 #lockBtn { height: 52px; }
   #aim.t2 #aimHint { display: none; } #aim.t2 #aimName { font-size: 34px; } #aim.t2 #aimName.l, #aim.t2 #aimName.xl { font-size: 22px; }
@@ -508,12 +509,6 @@
     <div class="pane" data-tab="map"><canvas id="flat" role="img"></canvas><div id="flatLegend"></div><p id="flatCap"></p></div>
     <div class="pane" data-tab="side"><canvas id="slice" width="680" height="540"></canvas><p id="sliceCap">Side view of the Earth. The further away a place is, the steeper down you point.</p></div>
     <div class="pane" data-tab="radar"><canvas id="disc" width="680" height="680"></canvas><div id="discCap"></div></div>
-    <div id="revKnow" role="dialog" aria-label="Did you know?">
-      <button id="knowClose" aria-label="Close"><svg viewBox="0 0 16 16" fill="none" stroke="#1B1B2F" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
-      <b id="knowHead">Did you know?</b><span id="revKnowText"></span>
-      <p id="revFact"></p>
-      <a id="knowLink" target="_blank" rel="noopener">Read more on Wikipedia</a>
-    </div>
   </div>
   <button id="nextBtn" class="arrow">Next</button>
 </section>
@@ -551,6 +546,11 @@
 <button id="exitBtn" aria-label="Exit to home"><svg viewBox="0 0 16 16" fill="none" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
 <div id="rotate">Turn your phone upright to play 📱</div>
 
+<div id="knowBack"><div id="revKnow" role="dialog" aria-modal="true" aria-labelledby="knowHead">
+  <b id="knowHead">Did you know?</b><span id="revKnowText"></span>
+  <p id="revFact"></p>
+  <button id="knowClose">Got it</button>
+</div></div>
 <script>
 'use strict';
 const D = Math.PI / 180, EARTH = 6371;
@@ -1124,7 +1124,7 @@ let rankWas = -1;
 let daily = false; // playing today's daily five (one attempt) rather than a practice game
 let nPlayers = 1;
 
-function show(id) {
+function show(id) { if (id !== 'reveal') { clearTimeout(knowTimer); $('knowBack').classList.remove('on'); }
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
   $('exitBtn').style.display = ['aim', 'decide', 'pass', 'reveal', 'final'].includes(id) ? 'flex' : 'none';
   document.body.dataset.screen = id;
@@ -1551,8 +1551,7 @@ function showReveal() {
   else if (t.kind === 'moon') fact = (MILES ? 'About 239,000 miles away. ' : 'About 384,000 km away. ') + (truth[2] < 0 ? 'Right now it\u2019s on the far side of the Earth from you.' : 'It\u2019s up in your sky right now, even if you can\u2019t see it.');
   else fact = (MILES ? '3,959 miles' : '6,371 km') + ' straight down. Gravity was the clue.';
   $('revFact').textContent = fact;
-  $('revKnowText').textContent = FACTS[t.name] || ''; $('knowHead').textContent = FACTS[t.name] ? 'Did you know?' : 'How far'; $('revKnow').classList.remove('on');
-  $('knowLink').href = 'https://en.wikipedia.org/wiki/Special:Search?go=Go&search=' + encodeURIComponent(t.name.replace(/^The /, ''));
+  $('revKnowText').textContent = FACTS[t.name] || ''; $('knowHead').textContent = FACTS[t.name] ? 'Did you know?' : 'How far'; $('knowBack').classList.remove('on');
 
   // one player: the result sits in the header and the speech bubble. Two players: a compact row each.
   let solo = '';
@@ -1575,7 +1574,7 @@ function showReveal() {
   drawSlice(t, truth);
   if ($('slice').style.display !== 'none' && t.kind === 'place') { $('sliceCap').textContent = fact.replace(/^./, c => c.toUpperCase()); $('revFact').textContent = ''; }   // the distances sit with the side view, which draws them
   clearTimeout(knowTimer); const rnd = G.round;
-  if (FACTS[t.name]) knowTimer = setTimeout(() => { if ($('reveal').classList.contains('on') && G.round === rnd) $('revKnow').classList.add('on'); }, 1500);
+  if (FACTS[t.name]) knowTimer = setTimeout(() => { if ($('reveal').classList.contains('on') && G.round === rnd) $('knowBack').classList.add('on'); }, 1500);
   // one picture at a time. The radar shows real directions, so it sits out Map mode.
   const tabs = []; if (t.kind === 'place') tabs.push(['map', 'Map']); if (t.kind === 'place' || t.kind === 'centre') tabs.push(['side', 'Side view']);
   if (!(isMap() && t.kind === 'place')) tabs.push(['radar', 'Radar']);
@@ -1729,9 +1728,9 @@ if (!tutSeen()) $('tutLink').style.display = 'none'; // new players get the prac
 $('tutLink').onclick = () => { startMode = 'practice'; launch(); }; // practice only: returns home, leaves any saved game alone
 
 let knowTimer = 0;
-$('knowClose').onclick = () => $('revKnow').classList.remove('on');
+$('knowClose').onclick = () => $('knowBack').classList.remove('on'); $('knowBack').onclick = e => { if (e.target === $('knowBack')) $('knowBack').classList.remove('on'); };
 function setTab(name) {
-  if (name === 'know') { clearTimeout(knowTimer); $('revKnow').classList.toggle('on'); return; }   // not a panel of its own: it opens the fact over whichever picture is showing
+  if (name === 'know') { clearTimeout(knowTimer); $('knowBack').classList.add('on'); return; }   // not a panel of its own: it opens the fact over whichever picture is showing
   document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.dataset.tab === name));
   document.querySelectorAll('#revTabs button').forEach(b => { b.classList.toggle('sel', b.dataset.tab === name); b.setAttribute('aria-selected', b.dataset.tab === name); });
   if (name === 'map' && revealTarget) drawFlat(revealTarget);
