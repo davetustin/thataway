@@ -217,11 +217,16 @@
   #slice, #disc { flex: 1 1 0; min-height: 0; width: 100%; object-fit: contain; display: block; padding: 6px; }
   #sliceCap, .pane #discCap { padding: 8px 14px 12px; text-align: center; font-size: 14px; color: #3A3650; }
   .pane[data-tab="side"] { justify-content: center; }
-  .pane[data-tab="know"] { border: 0; box-shadow: none; background: none; overflow: visible; gap: 12px; padding: 0 5px 5px 0; }
-  #revKnow, #revFactCard { background: var(--cream); color: var(--ink); border: 3px solid var(--ink); border-radius: 24px; padding: 12px 16px; font-size: 17px; line-height: 1.4; box-shadow: 4px 4px 0 var(--ink); }
-  #revFactCard { background: #fff; font-size: 15px; } #revFactCard p { font-size: 15px; color: var(--ink); }
-  #revKnow b, #revFactCard b { display: block; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; font-weight: 800; color: #9E1F18; margin-bottom: 2px; }
-  #revFactCard b { color: #3A3650; }
+  /* the fact springs up over the bottom of the picture a moment after the reveal; Next stays in reach */
+  #revPanels { position: relative; }
+  #revKnow { position: absolute; left: 8px; right: 13px; bottom: 12px; z-index: 3; background: var(--cream); color: var(--ink); border: 3px solid var(--ink); border-radius: 22px; padding: 12px 44px 6px 16px;
+    font-size: 16px; line-height: 1.4; box-shadow: 4px 4px 0 var(--ink); opacity: 0; transform: translateY(40px) scale(.9); pointer-events: none; transition: transform .45s cubic-bezier(.2, 1.5, .4, 1), opacity .2s; }
+  #revKnow:not(.on) { visibility: hidden; } #revKnow.on { opacity: 1; transform: none; pointer-events: auto; }
+  #revKnow > b { display: block; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; font-weight: 800; color: #9E1F18; margin-bottom: 2px; }
+  #revKnow span, #revKnow p { display: block; } #revFact { font-size: 15px; color: var(--ink); } #revKnow span:empty, #revFact:empty { display: none; }
+  #knowLink { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 700; color: #1B3FB5; text-decoration: underline; }
+  #knowClose { position: absolute; right: 0; top: 0; width: 48px; height: 48px; padding: 0; background: none; border: 0; box-shadow: none; } #knowClose svg { width: 16px; height: 16px; }
+  @media (prefers-reduced-motion: reduce) { #revKnow { transition: opacity .2s; transform: none; } }
   #nextBtn { height: 58px; font-size: 21px; margin: 2px 5px 4px 0; width: auto; }
 
   /* ---------- final ---------- */
@@ -284,16 +289,14 @@
   #home.t7 #streakStrip { display: none; } #home.t7 #dailyCard { margin-top: 20px; }
   @media (max-width: 379px) { #streakDots { gap: 4px; } #streakDots i { width: 20px; height: 20px; } #streakDots i.todo, #streakDots i.no { width: 16px; height: 16px; } #streakStrip { padding: 0 12px; } }
   #reveal.t3 #quip { font-size: 13px; line-height: 17px; padding: 6px 12px; } #reveal.t3 #revTitle h1 { font-size: 27px; } #reveal.t3 #revTitle h1.m, #reveal.t3 #revTitle h1.l { font-size: 22px; }
-  #reveal.t3 #revKnow { font-size: 14px; padding: 8px 12px; } #reveal.t3 #revFactCard, #reveal.t3 #revFactCard p { font-size: 13px; } #reveal.t3 #revFactCard { padding: 8px 12px; } #reveal.t3 .pane[data-tab="know"] { gap: 8px; }
   #reveal.t3 .shot { padding: 4px 0; } #reveal.t3 #revScore { width: 68px; height: 68px; } #reveal.t3 #revScore b { font-size: 21px; line-height: 22px; } #reveal.t3 #nextBtn { height: 48px; }
-  #reveal.t4 #revFactCard b, #reveal.t4 #revTitle b { display: none; } #reveal.t4 #revTabs button { height: 32px; } #reveal.t4 { gap: 6px; } #reveal.t5 #quip { display: none; }
+  #reveal.t4 #revTitle b { display: none; } #reveal.t2 #revKnow { font-size: 15px; } #reveal.t4 #revTabs button { height: 32px; } #reveal.t4 { gap: 6px; } #reveal.t5 #quip { display: none; }
   #aim.t1 #aimName { font-size: 44px; } #aim.t1 #aimName.m { font-size: 34px; } #aim.t1 #aimName.l, #aim.t1 #aimName.xl { font-size: 25px; }
   #aim.t1 .tile { padding: 7px 12px 9px; } #aim.t1 .tile b { font-size: 17px; } #aim.t1 #dragBtn { height: 44px; } #aim.t1 #aimTabs button { height: 36px; } #aim.t1 #lockBtn { height: 52px; }
   #aim.t2 #aimHint { display: none; } #aim.t2 #aimName { font-size: 34px; } #aim.t2 #aimName.l, #aim.t2 #aimName.xl { font-size: 22px; }
   #reveal.t1 #revTitle h1 { font-size: 34px; } #reveal.t1 #revTitle h1.m { font-size: 27px; } #reveal.t1 #revTitle h1.l { font-size: 22px; }
   #reveal.t1 #revScore { width: 78px; height: 78px; } #reveal.t1 #revScore b { font-size: 24px; line-height: 26px; }
   #reveal.t1 #quip { font-size: 14px; line-height: 19px; padding: 8px 14px; } #reveal.t1 #nextBtn { height: 52px; }
-  #reveal.t1 #revKnow { font-size: 15px; padding: 10px 14px; } #reveal.t1 #revFactCard, #reveal.t1 #revFactCard p { font-size: 14px; } #reveal.t1 #revFactCard { padding: 10px 14px; }
   #reveal.t2 #revTabs button { height: 36px; font-size: 14px; } #reveal.t2 .shot .who span.d { display: none; } 
   #reveal.t2 #revVerdict b { font-size: 14px; padding: 4px 12px; } #reveal.t2 #revVerdict { margin: 0; }
   #final.t1 #finTitle { font-size: 68px; } #final.t1 .frow { height: 36px; } #final.t1 .frow i { width: 22px; height: 22px; } #final.t1 .tile { padding: 7px 12px 9px; } #final.t1 .tile b { font-size: 18px; }
@@ -331,7 +334,10 @@
   #setup button { margin-top: auto; }
   #tut button { margin-top: auto; }
   #aimMid { container-type: size; gap: 10px; }
-  #aim.drag #dial { touch-action: none; cursor: grab; }
+  #aim.drag #dial { touch-action: none; cursor: grab; max-width: none; }
+  #aim.drag #aimMid, #aim.drag #dragBtn, #aim.drag #lockBtn { order: 1; }   /* the readout moves above the dial, clear of your thumb */
+  #aim.drag #aimName { font-size: 40px; } #aim.drag #aimName.m { font-size: 32px; } #aim.drag #aimName.l, #aim.drag #aimName.xl { font-size: 24px; }
+  #aim.drag.dragged #aimHint { display: none; }
   @container (max-height: 230px) { #dial .km { display: none; } }
   @media (max-width: 379px) { #aim .tile b { font-size: 17px; } }
   #setup #setupDrag { margin-top: auto; } #setup #setupDrag:not([style*="none"]) + #setupGo { margin-top: 0; }
@@ -502,9 +508,11 @@
     <div class="pane" data-tab="map"><canvas id="flat" role="img"></canvas><div id="flatLegend"></div><p id="flatCap"></p></div>
     <div class="pane" data-tab="side"><canvas id="slice" width="680" height="540"></canvas><p id="sliceCap">Side view of the Earth. The further away a place is, the steeper down you point.</p></div>
     <div class="pane" data-tab="radar"><canvas id="disc" width="680" height="680"></canvas><div id="discCap"></div></div>
-    <div class="pane" data-tab="know">
-      <div id="revKnow"><b>Did you know?</b><span id="revKnowText"></span></div>
-      <div id="revFactCard"><b>How far</b><p id="revFact"></p></div>
+    <div id="revKnow" role="dialog" aria-label="Did you know?">
+      <button id="knowClose" aria-label="Close"><svg viewBox="0 0 16 16" fill="none" stroke="#1B1B2F" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
+      <b id="knowHead">Did you know?</b><span id="revKnowText"></span>
+      <p id="revFact"></p>
+      <a id="knowLink" target="_blank" rel="noopener">Read more on Wikipedia</a>
     </div>
   </div>
   <button id="nextBtn" class="arrow">Next</button>
@@ -1374,7 +1382,8 @@ function showAim(again) {
   if (again !== true) { usedMap = false; secondShot = false; aimView = 'dial'; }
   setAimView(aimView);
   const canDrag = isMap() && t.kind === 'place'; dragNow = dragAim && canDrag;
-  if (dragNow && again !== true) dragVec = null;                  // a new turn starts with the pointer parked, so the last answer gives nothing away
+  if (dragNow && again !== true) dragVec = null;
+  $('aim').classList.toggle('dragged', dragNow && !!dragVec);                  // a new turn starts with the pointer parked, so the last answer gives nothing away
   aimVec = dragNow ? dragVec : sensorVec;
   $('aim').classList.toggle('drag', dragNow); $('dragBtn').style.display = canDrag ? '' : 'none';
   $('dragBtn').textContent = dragNow ? 'Point the phone instead' : 'Can\u2019t move? Drag instead';
@@ -1542,7 +1551,8 @@ function showReveal() {
   else if (t.kind === 'moon') fact = (MILES ? 'About 239,000 miles away. ' : 'About 384,000 km away. ') + (truth[2] < 0 ? 'Right now it\u2019s on the far side of the Earth from you.' : 'It\u2019s up in your sky right now, even if you can\u2019t see it.');
   else fact = (MILES ? '3,959 miles' : '6,371 km') + ' straight down. Gravity was the clue.';
   $('revFact').textContent = fact;
-  $('revKnowText').textContent = FACTS[t.name] || ''; $('revKnow').style.display = FACTS[t.name] ? '' : 'none';
+  $('revKnowText').textContent = FACTS[t.name] || ''; $('knowHead').textContent = FACTS[t.name] ? 'Did you know?' : 'How far'; $('revKnow').classList.remove('on');
+  $('knowLink').href = 'https://en.wikipedia.org/wiki/Special:Search?go=Go&search=' + encodeURIComponent(t.name.replace(/^The /, ''));
 
   // one player: the result sits in the header and the speech bubble. Two players: a compact row each.
   let solo = '';
@@ -1563,10 +1573,13 @@ function showReveal() {
   $('revProg').innerHTML = progHtml(true, G.round + 1, -1);
   $('quip').textContent = roundQuip(truth) + solo;
   drawSlice(t, truth);
+  if ($('slice').style.display !== 'none' && t.kind === 'place') { $('sliceCap').textContent = fact.replace(/^./, c => c.toUpperCase()); $('revFact').textContent = ''; }   // the distances sit with the side view, which draws them
+  clearTimeout(knowTimer); const rnd = G.round;
+  if (FACTS[t.name]) knowTimer = setTimeout(() => { if ($('reveal').classList.contains('on') && G.round === rnd) $('revKnow').classList.add('on'); }, 1500);
   // one picture at a time. The radar shows real directions, so it sits out Map mode.
   const tabs = []; if (t.kind === 'place') tabs.push(['map', 'Map']); if (t.kind === 'place' || t.kind === 'centre') tabs.push(['side', 'Side view']);
   if (!(isMap() && t.kind === 'place')) tabs.push(['radar', 'Radar']);
-  tabs.push(['know', FACTS[t.name] ? (tabs.length > 2 ? 'Fact' : 'Did you know?') : 'How far']);
+  if (FACTS[t.name] || $('revFact').textContent) tabs.push(['know', FACTS[t.name] ? (tabs.length > 2 ? 'Fact' : 'Did you know?') : 'How far']);
   $('revTabs').innerHTML = tabs.map(q => '<button role="tab" data-tab="' + q[0] + '">' + q[1] + '</button>').join('');
   document.querySelectorAll('.pane').forEach(p => p.classList.toggle('has', tabs.some(q => q[0] === p.dataset.tab)));
   setTab(tabs[0][0]);
@@ -1715,7 +1728,10 @@ $('tutSkip').onclick = () => {
 if (!tutSeen()) $('tutLink').style.display = 'none'; // new players get the practice automatically
 $('tutLink').onclick = () => { startMode = 'practice'; launch(); }; // practice only: returns home, leaves any saved game alone
 
+let knowTimer = 0;
+$('knowClose').onclick = () => $('revKnow').classList.remove('on');
 function setTab(name) {
+  if (name === 'know') { clearTimeout(knowTimer); $('revKnow').classList.toggle('on'); return; }   // not a panel of its own: it opens the fact over whichever picture is showing
   document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.dataset.tab === name));
   document.querySelectorAll('#revTabs button').forEach(b => { b.classList.toggle('sel', b.dataset.tab === name); b.setAttribute('aria-selected', b.dataset.tab === name); });
   if (name === 'map' && revealTarget) drawFlat(revealTarget);
@@ -1844,16 +1860,21 @@ function drawDialRings() { // three rings at round distances in the chosen units
 }
 drawDialRings();
 { // dragging: wherever your finger is on the dial, that is the pointer's tip
-  const dial = $('dial'); let down = false, step = null;
-  const to = e => { const r = dial.getBoundingClientRect(), k = 300 / Math.min(r.width, r.height), dx = (e.clientX - r.left - r.width / 2) * k, dy = (e.clientY - r.top - r.height / 2) * k;
-    const km = Math.max(0, Math.min(1, (Math.hypot(dx, dy) - DIAL_IN) / (DIAL_OUT - DIAL_IN))) * MAXKM;
-    const az = (Math.atan2(dx, -dy) / D + 360) % 360; aimVec = dragVec = vecOf(az, -Math.min(89.9, km / (2 * D * EARTH)));
+  const dial = $('dial'); let down = false, step = null, tip = [0, -DIAL_IN], raw = [0, 0], from = null, moved = 0;
+  // The pointer moves by as much as your finger moves, so you can drag from anywhere on the dial and never hide the tip under your thumb. A plain tap puts the tip where you tapped.
+  const scale = () => { const r = dial.getBoundingClientRect(); return 300 / Math.min(r.width, r.height); };
+  const set = (x, y) => { let rad = Math.hypot(x, y) || 1; const c = Math.max(DIAL_IN, Math.min(DIAL_OUT, rad)); tip = [x / rad * c, y / rad * c]; rad = c;
+    const km = (rad - DIAL_IN) / (DIAL_OUT - DIAL_IN) * MAXKM, az = (Math.atan2(tip[0], -tip[1]) / D + 360) % 360; aimVec = dragVec = vecOf(az, -Math.min(89.9, km / (2 * D * EARTH)));
+    $('aim').classList.add('dragged');
     // a click under the thumb for every tick mark passed round the dial and every 1,000 km (or 500 miles) in or out; a firmer one on N, E, S, W and on each ring
     const sa = Math.round(az / 15) % 24, sk = Math.round(inUnits(km) / (MILES ? 500 : 1000));
     if (step && (sa !== step[0] || sk !== step[1])) buzz((sa !== step[0] && sa % 6 === 0) || (sk !== step[1] && sk % (MILES ? 6 : 5) === 0) ? 22 : 9);
     step = [sa, sk]; };
-  dial.addEventListener('pointerdown', e => { if (!dragNow || locking) return; down = true; try { dial.setPointerCapture(e.pointerId); } catch (err) {} to(e); e.preventDefault(); });
-  dial.addEventListener('pointermove', e => { if (down && dragNow && !locking) to(e); });
+  dial.addEventListener('pointerdown', e => { if (!dragNow || locking) return; down = true; moved = 0; try { dial.setPointerCapture(e.pointerId); } catch (err) {}
+    if (!dragVec) tip = [0, -DIAL_IN]; else { const a = azOf(dragVec) * D, l = DIAL_IN + (DIAL_OUT - DIAL_IN) * reachKm(altOf(dragVec)) / MAXKM; tip = [Math.sin(a) * l, -Math.cos(a) * l]; }
+    raw = tip.slice(); from = [e.clientX, e.clientY]; e.preventDefault(); });
+  dial.addEventListener('pointermove', e => { if (!down || !dragNow || locking) return; const k = scale(), dx = (e.clientX - from[0]) * k, dy = (e.clientY - from[1]) * k; moved += Math.hypot(dx, dy); from = [e.clientX, e.clientY]; raw[0] += dx; raw[1] += dy; if (moved > 4) set(raw[0], raw[1]); });
+  dial.addEventListener('pointerup', e => { if (down && dragNow && !locking && moved <= 4) { const r = dial.getBoundingClientRect(), k = scale(); set((e.clientX - r.left - r.width / 2) * k, (e.clientY - r.top - r.height / 2) * k); } });
   const end = () => { down = false; step = null; }; dial.addEventListener('pointerup', end); dial.addEventListener('pointercancel', end);
 }
 $('dragBtn').onclick = () => { if (locking) return; dragAim = !dragAim; keepDrag(); dragVec = null; showAim(true); };
