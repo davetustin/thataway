@@ -1029,11 +1029,11 @@ function drawFlat(t) {
   c.setAttribute('aria-label', $('flatCap').textContent);
 }
 
-const turnOff = (shot, truth) => Math.abs(altOf(shot)) < 75 && Math.abs(altOf(truth)) < 75 ? ((azOf(shot) - azOf(truth) + 540) % 360) - 180 : null;
+const turnOff = (shot, truth, drag) => drag || (Math.abs(altOf(shot)) < 75 && Math.abs(altOf(truth)) < 75) ? ((azOf(shot) - azOf(truth) + 540) % 360) - 180 : null;
 const skyTarget = t => t.kind === 'sun' || t.kind === 'moon';
 // the miss in words, saying which way it was out (for the reveal)
-function missWords(shot, truth, t) {
-  const sa = altOf(shot), ta = altOf(truth), parts = [], turn = turnOff(shot, truth);
+function missWords(shot, truth, t, drag) {
+  const sa = altOf(shot), ta = altOf(truth), parts = [], turn = turnOff(shot, truth, drag);
   if (turn != null) { const m = Math.abs(turn); parts.push(m < 8 ? 'right direction' : (m < 25 ? 'a little' : m < 70 ? 'quite a way' : 'way') + ' too far ' + (turn > 0 ? 'right' : 'left')); }
   if (skyTarget(t)) { const d = sa - ta, m = Math.abs(d); parts.push(m < 8 ? 'right height' : (m < 25 ? 'a little' : m < 50 ? 'quite a bit' : 'much') + ' too ' + (d > 0 ? 'high' : 'low')); }
   else if (sa > 3) parts.push('aimed at the sky, not through the ground');
@@ -1244,10 +1244,11 @@ function refreshHome() {
   const t = today(), done = dailyResult(), ds = loadSave(true), log = dailyLog(), st = streakInfo(), rk = rankInfo();
   $('rankPill').textContent = rk.idx >= 0 ? rk.name : '';
   $('streakTxt').textContent = st.streak > 0 ? st.streak + ' day streak' : 'Start a streak today';
-  const wd = (new Date().getDay() + 6) % 7; let dots = '', played = 0;                           // the week runs Monday to Sunday
-  for (let i = 0; i < 7; i++) { const n = t.n - wd + i, hit = !!log[n] || (i === wd && !!done); if (hit) played++;
+  const has = n => !!log[n] || (n === t.n && !!done); let first = has(t.n) ? t.n : has(t.n - 1) ? t.n - 1 : t.n; while (first > t.n - 6 && has(first - 1)) first--;
+  const wd = t.n - first; let dots = '', played = 0;                                           // the row starts on the first day of your run, so it fills from the left
+  for (let i = 0; i < 7; i++) { const n = first + i, hit = has(n); if (hit) played++;
     dots += hit ? '<i class="yes">' + icon('tick', '#FFD23F') + '</i>' : i === wd ? '<i class="today"></i>' : i > wd ? '<i class="todo"></i>' : '<i class="no"></i>'; }
-  $('streakDots').innerHTML = dots; $('streakDots').setAttribute('aria-label', 'This week: ' + played + (played === 1 ? ' day' : ' days') + ' played');
+  $('streakDots').innerHTML = dots; $('streakDots').setAttribute('aria-label', played + (played === 1 ? ' day' : ' days') + ' played in a row');
   // daily card
   $('dailyNo').textContent = t.n; $('dailyTitle').textContent = t.theme.name;
   let meta = adventHtml(t, !!done);
@@ -1416,11 +1417,11 @@ $('lockBtn').onclick = () => {
   tick();
 };
 function showDecide() {
-  const truth = aimDir(G.targets[G.round]), err = angle(pending, truth);
+  const truth = aimDir(G.targets[G.round]), err = missDeg(pending, truth, dragNow);
   const t = G.targets[G.round], pts = Math.round(points(err) * turnMult());
   $('decErr').innerHTML = pts.toLocaleString('en') + '<small> points</small>';
   // split the miss into "which way" (turn) and "how far" (tilt), in words, without saying which way it's out
-  const turn = turnOff(pending, truth), tilt = Math.abs(altOf(pending) - altOf(truth));
+  const turn = turnOff(pending, truth, dragNow), tilt = Math.abs(altOf(pending) - altOf(truth));
   $('decTurn').textContent = turn == null ? '–' : outWord(Math.abs(turn), 8, 25, 70);
   $('decTurnSub').textContent = turn == null ? 'no turn needed' : Math.round(Math.abs(turn)) + '° of turn out';
   if (skyTarget(t) || altOf(pending) > 3) { $('decTilt').textContent = outWord(tilt, 8, 25, 50); $('decTiltSub').textContent = Math.round(tilt) + '° of tilt out'; }
@@ -1438,6 +1439,9 @@ function commit(vec) {
 function showPass() { $('passName').textContent = G.players[G.turn].name; $('passName').style.background = COLORS[G.turn]; $('passName').style.color = ON_COLOR[G.turn]; show('pass'); saveGame('pass'); }
 $('passGo').onclick = () => showAim();
 
+// How far out a shot is, in degrees. Pointing the phone: the real angle between where it pointed and the answer.
+// Dragging: the dial is a flat picture of direction and distance, so both count in full, exactly as the map on the reveal shows them.
+function missDeg(vec, truth, drag) { return drag ? Math.min(180, Math.hypot(wrap180(azOf(vec) - azOf(truth)), altOf(vec) - altOf(truth))) : angle(vec, truth); }
 function points(err) { return err <= 3 ? 1000 : Math.max(0, Math.round(1000 * (1 - (err - 3) / 87))); }
 function verdict(err) {
   return err < 5 ? 'Bullseye!' : err < 15 ? 'Seriously good' : err < 30 ? 'Not bad at all' : err < 50 ? 'Right sort of area'
@@ -1486,7 +1490,7 @@ function flatMapSlip(shot) {
   return 'You aimed where a flat map says. The globe disagrees: the short way there is ' + compassWord(real) + '.';
 }
 function roundQuip(truth) {
-  const errs = G.shots.map(s => angle(s.vec, truth));
+  const errs = G.shots.map(s => missDeg(s.vec, truth, s.drag));
   if (nPlayers < 2) return flatMapSlip(G.shots[0].vec) || quip(errs[0], G.shots[0].vec, truth, G.round);
   if (errs[0] < 5 && errs[1] < 5) return 'Two bullseyes. Are you two sharing a compass?';
   if (Math.abs(errs[0] - errs[1]) < 3) return 'Nothing in it. Suspiciously close, you two.';
@@ -1520,7 +1524,7 @@ function drawSlice(t, truth) {
   const blob = (q, color, r) => { x.fillStyle = color; x.strokeStyle = INK; x.lineWidth = 4; x.beginPath(); x.arc(q[0], q[1], r, 0, 7); x.fill(); x.stroke(); };
   const ca = t.kind === 'centre' ? 0 : centralAngle(t), tp = t.kind === 'centre' ? [cx, cy] : rim(ca, 1);
   const ends = G.shots.map(s => { // each shot is drawn by its tilt; it goes on the far side if it faced away from the place
-    const sa = altOf(s.vec), turn = turnOff(s.vec, truth), side = turn != null && Math.abs(turn) > 90 ? -1 : 1;
+    const sa = altOf(s.vec), turn = turnOff(s.vec, truth, s.drag), side = turn != null && Math.abs(turn) > 90 ? -1 : 1;
     return sa > -1 ? [top[0] + side * 110 * Math.cos(sa * D), top[1] - 110 * Math.sin(sa * D)] : rim(2 * -sa, side);
   });
   line(tp, '#4ade80', 14); blob(tp, '#4ade80', 17); // the true line, drawn wide so a shot on top of it still shows
@@ -1556,14 +1560,14 @@ function showReveal() {
   // one player: the result sits in the header and the speech bubble. Two players: a compact row each.
   let solo = '';
   $('shots').innerHTML = G.players.map((p, i) => {
-    const s = G.shots[i], err = angle(s.vec, truth), pts = Math.round(points(err) * s.mult); p.score += pts;
+    const s = G.shots[i], err = missDeg(s.vec, truth, s.drag), pts = Math.round(points(err) * s.mult); p.score += pts;
     if (i === 0) G.marks[G.round] = { p: pts, e: Math.round(err) };
     const tags = (s.map ? '<span class="badge">globe</span>' : '') + (s.second ? '<span class="badge">2nd shot</span>' : '') + (s.drag ? '<span class="badge">dragged</span>' : '');
     if (s.drag) G.dragged = true;
     if (nPlayers === 1) {
       $('revVerdict').innerHTML = '<b class="' + markClass(pts) + '">' + verdict(err) + '</b>' + tags;
       $('revScore').innerHTML = '<b' + (pts > 999 ? ' class="k"' : '') + '>+' + pts + '</b><span>' + Math.round(err) + '° off</span>';
-      solo = (t.kind === 'place' ? ' ' : ' You pointed ' + pointedAt(s.vec) + '. ') + missWords(s.vec, truth, t) + '.'; return '';
+      solo = (t.kind === 'place' ? ' ' : ' You pointed ' + pointedAt(s.vec) + '. ') + missWords(s.vec, truth, t, s.drag) + '.'; return '';
     }
     return '<div class="shot"><div class="dot" style="background:' + COLORS[i] + '"></div><div class="who"><b>' + esc(p.name) + tags + '</b><span class="d">' + verdict(err) + ' · pointed ' + esc(pointedAt(s.vec)) +
       '</span></div><div><div class="err">+' + pts + '</div><div class="pts">' + Math.round(err) + '° off</div></div></div>';
