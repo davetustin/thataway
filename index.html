@@ -547,6 +547,9 @@
 'use strict';
 const D = Math.PI / 180, EARTH = 6371;
 const $ = id => document.getElementById(id);
+try { // the game used to be called Thataway: carry anything saved under the old name over to the new one, once
+  Object.keys(localStorage).filter(k => k.startsWith('that' + 'away-')).forEach(k => { const n = 'yonder-' + k.slice(9); if (localStorage.getItem(n) == null) localStorage.setItem(n, localStorage.getItem(k)); localStorage.removeItem(k); });
+} catch (e) {}
 const COLORS = ['#FF5A3C', '#2456E0'], ON_COLOR = ['#1B1B2F', '#fff'], INK = '#1B1B2F';
 // little line icons, so a round's result is a shape as well as a colour
 const ICON = { tick: 'M3 8.5l3.2 3.2L13 4.8', dash: 'M4 8h8', cross: 'M4 4l8 8M12 4l-8 8', dot: 'M8 8h.01' };
@@ -802,10 +805,10 @@ function dailyTargets(t) {
 }
 const markEmoji = p => p >= 900 ? '🎯' : p >= 650 ? '🟢' : p >= 400 ? '🟡' : p >= 150 ? '🟠' : '🔴';
 function dailyResult() { // today's finished daily, if any
-  try { const r = JSON.parse(localStorage.getItem('thataway-daily')); return r && r.n === today().n ? r : null; } catch (e) { return null; }
+  try { const r = JSON.parse(localStorage.getItem('yonder-daily')); return r && r.n === today().n ? r : null; } catch (e) { return null; }
 }
 // ---------- streak and rank, both worked out from the log of finished dailies ----------
-function dailyLog() { try { return JSON.parse(localStorage.getItem('thataway-daily-log') || '{}') || {}; } catch (e) { return {}; } }
+function dailyLog() { try { return JSON.parse(localStorage.getItem('yonder-daily-log') || '{}') || {}; } catch (e) { return {}; } }
 const MAX_FREEZES = 2, FREEZE_EVERY = 5;
 // Replays the log day by day. A missed day uses a freeze if one is held; a freeze is earned back for every 5 dailies played.
 function streakInfo(log = dailyLog(), n = today().n) {
@@ -908,7 +911,7 @@ const COMPASS8 = ['north', 'north-east', 'east', 'south-east', 'south', 'south-w
 const compassWord = az => COMPASS8[Math.round(az / 45) % 8];
 const reachKm = alt => 2 * Math.max(0, Math.min(90, -alt)) * D * EARTH; // a line tilted this far down comes out this far away over the surface
 // Distances are worked out in km and shown in the player's choice of km or miles
-let MILES = false; try { MILES = localStorage.getItem('thataway-units') === 'mi'; } catch (e) {}
+let MILES = false; try { MILES = localStorage.getItem('yonder-units') === 'mi'; } catch (e) {}
 const inUnits = n => MILES ? n * 0.621371 : n, unitWord = () => MILES ? ' miles' : ' km';
 const kmRound = n => { n = inUnits(n); return (n < 950 ? Math.max(100, Math.round(n / 100) * 100) : Math.round(n / 500) * 500).toLocaleString('en') + unitWord(); };
 const wayText = v => Math.abs(altOf(v)) > 85 ? '–' : compassWord(azOf(v));
@@ -1038,7 +1041,8 @@ let R = null;            // device->world rotation matrix (rows)
 let aimVec = null;       // the direction being aimed [e,n,u]: the phone's top edge, or the dragged pointer
 let sensorVec = null;    // smoothed direction of the phone's top edge
 // Drag to aim (Map mode, places only): for when you can't turn round, or the compass can't be trusted. dragAim is the player's choice, dragNow says this turn is being dragged.
-let dragAim = false, dragNow = false, dragVec = null;
+let dragAim = false, dragNow = false, dragVec = null; try { dragAim = localStorage.getItem('yonder-drag') === '1'; } catch (e) {}
+const keepDrag = () => { try { localStorage.setItem('yonder-drag', dragAim ? '1' : '0'); } catch (e) {} };
 const MAXKM = Math.PI * EARTH, DIAL_IN = 24, DIAL_OUT = 110;   // the dial: pointer length runs from right here to the far side of the world
 let sensorMode = null;   // 'abs' | 'ios' | 'rel'
 let iosOff = null, haveAbs = false;
@@ -1147,7 +1151,7 @@ function newGame() {
 function startRound() { G.turn = 0; G.shots = []; showAim(); }
 
 // ---------- save & resume (one game in progress, kept on this phone) ----------
-const SAVE = (d = daily) => 'thataway-game-' + (d ? 'daily' : nPlayers); // the daily, solo and head-to-head each keep their own saved game
+const SAVE = (d = daily) => 'yonder-game-' + (d ? 'daily' : nPlayers); // the daily, solo and head-to-head each keep their own saved game
 function saveGame(phase, over) {
   try {
     localStorage.setItem(SAVE(), JSON.stringify(Object.assign({ v: 1, at: Date.now(), daily, day: today().n, marks: G.marks, map: !!G.map, nPlayers, players: G.players, targets: G.targets, round: G.round,
@@ -1171,9 +1175,9 @@ function resumeGame() {
   else { aimView = usedMap ? 'globe' : 'dial'; showAim(true); }
   return true;
 }
-const BESTKEY = m => m ? 'thataway-best-map' : 'thataway-best';
+const BESTKEY = m => m ? 'yonder-best-map' : 'yonder-best';
 function showBest() { try { const b = +localStorage.getItem(BESTKEY(mapStyle)); $('best').textContent = b ? 'Best ' + b.toLocaleString('en') : ''; } catch (e) {} }
-mapStyle = true; try { mapStyle = localStorage.getItem('thataway-mode') !== 'globe'; } catch (e) {} // Map mode unless the player has picked Globe themselves
+mapStyle = true; try { mapStyle = localStorage.getItem('yonder-mode') !== 'globe'; } catch (e) {} // Map mode unless the player has picked Globe themselves
 // Advent doors on the daily card: one per day up to Christmas Eve, gold once that day's five has been played
 const DOOR_FACTS = [                                          // one cracker joke behind each advent door
   'Where do polar bears vote? The North Poll.',
@@ -1201,7 +1205,7 @@ const DOOR_FACTS = [                                          // one cracker jok
   'Why did Rudolph get a bad school report? He went down in history.',
   'What did Adam say on the day before Christmas? “It’s Christmas, Eve.”'
 ];
-function doorLog() { try { return JSON.parse(localStorage.getItem('thataway-daily-log') || '{}'); } catch (e) { return {}; } }
+function doorLog() { try { return JSON.parse(localStorage.getItem('yonder-daily-log') || '{}'); } catch (e) { return {}; } }
 function doorsOpened(t) {                                       // doors opened this December, and how many there have been to open
   const day = Math.min(24, new Date().getDate()), log = doorLog(); let n = 0, of = 0;
   for (let k = 1; k <= day; k++) { const dn = t.n - (new Date().getDate() - k); if (dn >= 1) { of++; if (log[dn]) n++; } }
@@ -1273,7 +1277,7 @@ $('statsBtn').onclick = () => {
 };
 $('statsClose').onclick = () => $('stats').classList.remove('on');
 const showUnits = () => document.querySelectorAll('#unitSeg button').forEach(b => b.classList.toggle('sel', (b.dataset.u === 'mi') === MILES));
-document.querySelectorAll('#unitSeg button').forEach(b => b.onclick = () => { MILES = b.dataset.u === 'mi'; try { localStorage.setItem('thataway-units', MILES ? 'mi' : 'km'); } catch (e) {} showUnits(); drawDialRings(); });
+document.querySelectorAll('#unitSeg button').forEach(b => b.onclick = () => { MILES = b.dataset.u === 'mi'; try { localStorage.setItem('yonder-units', MILES ? 'mi' : 'km'); } catch (e) {} showUnits(); drawDialRings(); });
 showUnits();
 $('exitBtn').onclick = () => { locking = false; refreshHome(); show('home'); };
 
@@ -1575,9 +1579,9 @@ function showReveal() {
     if (daily) try { // today's one attempt is now used; keep the result and a running log for streaks and ranks
       rankWas = rankInfo().idx;
       const t = today(), r = { n: t.n, theme: t.theme.name, score: G.players[0].score, marks: G.marks, drag: !!G.dragged };
-      localStorage.setItem('thataway-daily', JSON.stringify(r));
-      const log = JSON.parse(localStorage.getItem('thataway-daily-log') || '{}'); log[t.n] = { s: r.score, e: G.marks.map(m => m.e) };
-      localStorage.setItem('thataway-daily-log', JSON.stringify(log));
+      localStorage.setItem('yonder-daily', JSON.stringify(r));
+      const log = JSON.parse(localStorage.getItem('yonder-daily-log') || '{}'); log[t.n] = { s: r.score, e: G.marks.map(m => m.e) };
+      localStorage.setItem('yonder-daily-log', JSON.stringify(log));
     } catch (e) {}
   }
   requestAnimationFrame(drawDisc);
@@ -1635,7 +1639,7 @@ function drawDisc() {
 
 // ---------- practice round ----------
 let tutSteps = [], tutI = 0, tutHold = 0, tutDone = false;
-const tutSeen = () => { try { return !!localStorage.getItem('thataway-tut'); } catch (e) { return false; } };
+const tutSeen = () => { try { return !!localStorage.getItem('yonder-tut'); } catch (e) { return false; } };
 let tutStepAt = 0;
 function begin() {
   if ((startMode === 'resume' || startMode === 'daily') && resumeGame()) return;
@@ -1705,7 +1709,7 @@ function tutLoop() {
 $('tutSkip').onclick = () => {
   const s = tutSteps[tutI];
   if (!s.end && !tutSeen()) { tutI++; setTut(); return; } // "Skip this step" for a stuck first-timer
-  if (s.end) { try { localStorage.setItem('thataway-tut', '1'); } catch (e) {} }
+  if (s.end) { try { localStorage.setItem('yonder-tut', '1'); } catch (e) {} }
   if (startMode === 'practice') { refreshHome(); show('home'); } else newGame();
 };
 if (!tutSeen()) $('tutLink').style.display = 'none'; // new players get the practice automatically
@@ -1760,7 +1764,7 @@ $('homeBtn').onclick = () => { refreshHome(); show('home'); };
 $('shareBtn').onclick = () => shareDaily($('shareBtn'));
 
 // ---------- home & setup ----------
-document.querySelectorAll('#styleSeg button').forEach(b => b.onclick = () => { mapStyle = b.dataset.m === 'map'; try { localStorage.setItem('thataway-mode', mapStyle ? 'map' : 'globe'); } catch (e) {} refreshHome(); });
+document.querySelectorAll('#styleSeg button').forEach(b => b.onclick = () => { mapStyle = b.dataset.m === 'map'; try { localStorage.setItem('yonder-mode', mapStyle ? 'map' : 'globe'); } catch (e) {} refreshHome(); });
 document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => {
   nPlayers = +b.dataset.n; refreshHome();
 });
@@ -1772,8 +1776,8 @@ $('citySel').onchange = e => { const c = CITIES[e.target.value]; if (c) { me = {
 let setupAt = 0;
 function checkReady() { $('setupGo').disabled = !(sensorVec && me);
   // no compass after a few seconds: offer to play by dragging (Map mode only)
-  $('setupDrag').style.display = me && !sensorVec && Date.now() - setupAt > 2500 && startMode !== 'practice' && (startMode === 'daily' || mapStyle) ? '' : 'none'; }
-$('setupDrag').onclick = () => { dragAim = true; begin(); };
+  $('setupDrag').style.display = me && !sensorVec && (dragAim || Date.now() - setupAt > 2500) && startMode !== 'practice' && (startMode === 'daily' || mapStyle) ? '' : 'none'; }
+$('setupDrag').onclick = () => { dragAim = true; keepDrag(); begin(); };
 
 let startMode = 'new';
 $('dailyBtn').onclick = () => { if (dailyResult()) { shareDaily($('dailyBtn')); return; } startMode = 'daily'; launch(); };
@@ -1813,10 +1817,10 @@ function launch() {
   }, 300);
 }
 try { // move a save from the old single slot into its own mode's slot, then open on the mode played most recently
-  const old = JSON.parse(localStorage.getItem('thataway-game'));
-  if (old && old.nPlayers) { const k = 'thataway-game-' + old.nPlayers; if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(old)); }
-  localStorage.removeItem('thataway-game');
-  const at = n => { try { return (JSON.parse(localStorage.getItem('thataway-game-' + n)) || {}).at || (localStorage.getItem('thataway-game-' + n) ? 1 : 0); } catch (e) { return 0; } };
+  const old = JSON.parse(localStorage.getItem('yonder-game'));
+  if (old && old.nPlayers) { const k = 'yonder-game-' + old.nPlayers; if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(old)); }
+  localStorage.removeItem('yonder-game');
+  const at = n => { try { return (JSON.parse(localStorage.getItem('yonder-game-' + n)) || {}).at || (localStorage.getItem('yonder-game-' + n) ? 1 : 0); } catch (e) { return 0; } };
   if (at(2) > at(1)) nPlayers = 2;
 } catch (e) {}
 refreshHome();
@@ -1848,7 +1852,7 @@ drawDialRings();
   dial.addEventListener('pointermove', e => { if (down && dragNow && !locking) to(e); });
   const end = () => { down = false; }; dial.addEventListener('pointerup', end); dial.addEventListener('pointercancel', end);
 }
-$('dragBtn').onclick = () => { if (locking) return; dragAim = !dragAim; dragVec = null; showAim(true); };
+$('dragBtn').onclick = () => { if (locking) return; dragAim = !dragAim; keepDrag(); dragVec = null; showAim(true); };
 </script>
 </body>
 </html>
