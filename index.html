@@ -1844,13 +1844,17 @@ function drawDialRings() { // three rings at round distances in the chosen units
 }
 drawDialRings();
 { // dragging: wherever your finger is on the dial, that is the pointer's tip
-  const dial = $('dial'); let down = false;
+  const dial = $('dial'); let down = false, step = null;
   const to = e => { const r = dial.getBoundingClientRect(), k = 300 / Math.min(r.width, r.height), dx = (e.clientX - r.left - r.width / 2) * k, dy = (e.clientY - r.top - r.height / 2) * k;
     const km = Math.max(0, Math.min(1, (Math.hypot(dx, dy) - DIAL_IN) / (DIAL_OUT - DIAL_IN))) * MAXKM;
-    aimVec = dragVec = vecOf((Math.atan2(dx, -dy) / D + 360) % 360, -Math.min(89.9, km / (2 * D * EARTH))); };
+    const az = (Math.atan2(dx, -dy) / D + 360) % 360; aimVec = dragVec = vecOf(az, -Math.min(89.9, km / (2 * D * EARTH)));
+    // a click under the thumb for every tick mark passed round the dial and every 1,000 km (or 500 miles) in or out; a firmer one on N, E, S, W and on each ring
+    const sa = Math.round(az / 15) % 24, sk = Math.round(inUnits(km) / (MILES ? 500 : 1000));
+    if (step && (sa !== step[0] || sk !== step[1])) buzz((sa !== step[0] && sa % 6 === 0) || (sk !== step[1] && sk % (MILES ? 6 : 5) === 0) ? 22 : 9);
+    step = [sa, sk]; };
   dial.addEventListener('pointerdown', e => { if (!dragNow || locking) return; down = true; try { dial.setPointerCapture(e.pointerId); } catch (err) {} to(e); e.preventDefault(); });
   dial.addEventListener('pointermove', e => { if (down && dragNow && !locking) to(e); });
-  const end = () => { down = false; }; dial.addEventListener('pointerup', end); dial.addEventListener('pointercancel', end);
+  const end = () => { down = false; step = null; }; dial.addEventListener('pointerup', end); dial.addEventListener('pointercancel', end);
 }
 $('dragBtn').onclick = () => { if (locking) return; dragAim = !dragAim; keepDrag(); dragVec = null; showAim(true); };
 </script>
